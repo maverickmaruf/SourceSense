@@ -2,17 +2,18 @@
 SourceSense – Source Classifier Service.
 
 Uses a RandomForestClassifier (scikit-learn) trained on synthetic data
-seeded with known pollution source signatures.
+seeded with known pollution source signatures for the 3-MQ ESP32 array.
 
 Labels:
-  construction_dust  – coarse mineral particles, high PM10/PM2.5 ratio
-  vehicle_combustion – elevated MQ7 (CO), MQ2 (LPG/smoke), fine PM
-  waste_burning      – MQ2+MQ135 elevated, mixed PM
-  humid_haze         – high humidity, moderate fine PM, low gas activity
-  clean              – low PM, low gas activity
+  construction_dust    – coarse mineral particles, high PM10/PM2.5 ratio
+  vehicle_combustion   – elevated MQ7 (CO), MQ2 (smoke), fine PM
+  waste_burning        – MQ2 (smoke) + MQ135 (VOCs) elevated, mixed PM
+  industrial_emissions – extreme MQ135 (NH3/VOCs), high fine PM
+  humid_haze           – high humidity, moderate fine PM, low gas activity
+  clean                – low PM, low gas activity
 
-Feature vector (9 features):
-  [pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ4, MQ6, MQ7, MQ8, MQ131, MQ135, humidity]
+Feature vector (7 features):
+  [pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ7, MQ135, humidity]
 """
 import os
 import logging
@@ -43,16 +44,12 @@ def _build_feature_vector(
     pm2_5: Optional[float],
     pm10: Optional[float],
     mq2: float,
-    mq4: float,
-    mq6: float,
     mq7: float,
-    mq8: float,
-    mq131: float,
     mq135: float,
     humidity: float,
 ) -> np.ndarray:
     """
-    Construct the 11-element feature vector.
+    Construct the 7-element feature vector.
     Handles the case where PM2.5 = 0 (ratio undefined → sentinel -1).
     Failed MQ reads should be substituted with 0 before calling this.
     """
@@ -66,7 +63,7 @@ def _build_feature_vector(
 
     return np.array([
         ratio, pm2_5, pm10,
-        mq2, mq4, mq6, mq7, mq8, mq131, mq135,
+        mq2, mq7, mq135,
         humidity,
     ], dtype=np.float32)
 
@@ -101,30 +98,28 @@ def classify(
     pm2_5: Optional[float],
     pm10: Optional[float],
     mq2: float,
-    mq4: float,
-    mq6: float,
     mq7: float,
-    mq8: float,
-    mq131: float,
     mq135: float,
     humidity: float,
     quality_flags: dict,
+    mq4: Optional[float] = None,
+    mq6: Optional[float] = None,
+    mq8: Optional[float] = None,
+    mq131: Optional[float] = None,
 ) -> dict:
     """
-    Classify a sensor reading. Substitutes 0 for failed MQ channels.
+    Classify a sensor reading using the 7-feature ESP32 schema (MQ2, MQ7, MQ135).
+    Substitutes 0 for failed MQ channels. Legacy mq4/mq6/mq8/mq131 args are
+    accepted for backward compatibility and ignored by the 7-feature model.
 
     Returns
     -------
-    dict: label, confidence, feature_used_pm_ratio (bool)
+    dict: label, confidence, pm_ratio_used (bool), all_probabilities (dict)
     """
     # Substitute failed MQ reads with 0 so model still runs
     mq_vals = {
         "mq2": mq2 if quality_flags.get("mq2") != "failed_read" else 0.0,
-        "mq4": mq4 if quality_flags.get("mq4") != "failed_read" else 0.0,
-        "mq6": mq6 if quality_flags.get("mq6") != "failed_read" else 0.0,
         "mq7": mq7 if quality_flags.get("mq7") != "failed_read" else 0.0,
-        "mq8": mq8 if quality_flags.get("mq8") != "failed_read" else 0.0,
-        "mq131": mq131 if quality_flags.get("mq131") != "failed_read" else 0.0,
         "mq135": mq135 if quality_flags.get("mq135") != "failed_read" else 0.0,
     }
 

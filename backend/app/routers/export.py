@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/v1/export", tags=["export"])
 CSV_HEADERS = [
     "Timestamp", "Temperature_C", "Humidity_Percent",
     "PM1.0", "PM2.5", "PM10",
-    "MQ2", "MQ4", "MQ6", "MQ7", "MQ8", "MQ131", "MQ135",
+    "MQ2", "MQ7", "MQ135",
     "PM2.5_corrected", "PM10_corrected",
     "AQI", "AQI_category",
     "classifier_label", "classifier_confidence",
@@ -54,7 +54,7 @@ async def export_csv(
         writer.writerow([
             r.timestamp, r.temperature_c, r.humidity_percent,
             r.pm1_0_raw, r.pm2_5_raw, r.pm10_raw,
-            r.mq2, r.mq4, r.mq6, r.mq7, r.mq8, r.mq131, r.mq135,
+            r.mq2, r.mq7, r.mq135,
             r.pm2_5_corrected, r.pm10_corrected,
             r.aqi, r.aqi_category,
             r.classifier_label, r.classifier_confidence,

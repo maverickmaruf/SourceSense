@@ -231,6 +231,55 @@ class TestClassifier:
         )
         assert result is not None
 
+    def test_3mq_esp32_classification_signatures(self):
+        from app.services.classifier import classify
+
+        dust = classify(pm2_5=15.0, pm10=160.0, mq2=200, mq7=110, mq135=160, humidity=55.0, quality_flags={})
+        assert dust["label"] == "construction_dust"
+
+        traffic = classify(pm2_5=50.0, pm10=140.0, mq2=360, mq7=680, mq135=240, humidity=50.0, quality_flags={})
+        assert traffic["label"] == "vehicle_combustion"
+
+        fire = classify(pm2_5=70.0, pm10=150.0, mq2=640, mq7=310, mq135=460, humidity=45.0, quality_flags={})
+        assert fire["label"] == "waste_burning"
+
+        industrial = classify(pm2_5=130.0, pm10=210.0, mq2=280, mq7=280, mq135=780, humidity=50.0, quality_flags={})
+        assert industrial["label"] == "industrial_emissions"
+
+        haze = classify(pm2_5=25.0, pm10=35.0, mq2=100, mq7=80, mq135=110, humidity=90.0, quality_flags={})
+        assert haze["label"] == "humid_haze"
+
+        clean = classify(pm2_5=5.0, pm10=8.0, mq2=80, mq7=65, mq135=75, humidity=55.0, quality_flags={})
+        assert clean["label"] == "clean"
+
+    def test_3mq_esp32_payload_schema_and_validator(self):
+        from app.schemas.reading import SensorPayload
+        from app.services.validator import validate_reading
+
+        payload = SensorPayload(
+            node_id=30,
+            Timestamp="2026-11-28T00:50:00Z",
+            Temperature_C=28.5,
+            Humidity_Percent=62.0,
+            **{"PM1.0": 18.0, "PM2.5": 28.0, "PM10": 140.0},
+            MQ2=220.0,
+            MQ7=110.0,
+            MQ135=160.0,
+        )
+        assert payload.MQ4 is None
+        assert payload.MQ131 is None
+        flags = validate_reading({
+            "Timestamp": payload.Timestamp,
+            "PM1.0": payload.PM1_0,
+            "PM2.5": payload.PM2_5,
+            "PM10": payload.PM10,
+            "Humidity_Percent": payload.Humidity_Percent,
+            "MQ2": payload.MQ2, "MQ4": payload.MQ4, "MQ6": payload.MQ6,
+            "MQ7": payload.MQ7, "MQ8": payload.MQ8, "MQ131": payload.MQ131,
+            "MQ135": payload.MQ135,
+        })
+        assert flags == {}
+
 
 # ─── History Analysis ──────────────────────────────────────────────────────────
 

@@ -15,13 +15,13 @@ class LabelledRow(BaseModel):
     pm10: Optional[float] = None
     humidity_percent: float
     mq2: float
-    mq4: float
-    mq6: float
+    mq4: Optional[float] = None
+    mq6: Optional[float] = None
     mq7: float
-    mq8: float
-    mq131: float
+    mq8: Optional[float] = None
+    mq131: Optional[float] = None
     mq135: float
-    label: str  # one of the 5 class labels
+    label: str  # one of the 6 class labels
 
 
 class RetrainRequest(BaseModel):

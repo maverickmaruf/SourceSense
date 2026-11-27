@@ -69,11 +69,10 @@ export default function AppNavbar({
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all duration-200 ${
-                  isActive
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all duration-200 ${isActive
                     ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80 font-bold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
-                }`}
+                  }`}
               >
                 <Icon size={14} className={isActive ? 'text-blue-600' : 'text-slate-400'} />
                 <span>{item.label}</span>
@@ -111,11 +110,10 @@ export default function AppNavbar({
           )}
 
           {/* Active Relays Status Pill with Pulse Glow */}
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs shadow-sm transition-all duration-300 backdrop-blur-md ${
-            activeRelaysCount > 0
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs shadow-sm transition-all duration-300 backdrop-blur-md ${activeRelaysCount > 0
               ? 'bg-rose-50/90 border-rose-200 text-rose-700 shadow-rose-500/10 ring-1 ring-rose-500/20'
               : 'bg-slate-50/90 border-slate-200/80 text-slate-600'
-          }`}>
+            }`}>
             <Zap size={13} className={activeRelaysCount > 0 ? 'text-rose-600 animate-pulse' : 'text-slate-400'} />
             <span className="text-[11px] font-medium">Actuators:</span>
             <span className={`font-mono font-bold text-[11px] ${activeRelaysCount > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>

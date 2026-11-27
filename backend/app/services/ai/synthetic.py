@@ -53,10 +53,6 @@ def generate_synthetic_reading(node_id: int, base_time: datetime, current_mode: 
         "PM2.5": round(pm25, 1),
         "PM10": round(pm10, 1),
         "MQ2": 300 if is_spiking else 150 + random.uniform(-10, 10),
-        "MQ4": 200 if is_spiking else 100 + random.uniform(-10, 10),
-        "MQ6": 150 if is_spiking else 80 + random.uniform(-5, 5),
         "MQ7": 300 if is_spiking else 120 + random.uniform(-10, 10),
-        "MQ8": 200 if is_spiking else 100 + random.uniform(-10, 10),
-        "MQ131": 100 if is_spiking else 50 + random.uniform(-5, 5),
-        "MQ135": 150 if is_spiking else 80 + random.uniform(-5, 5),
+        "MQ135": 350 if is_spiking else 110 + random.uniform(-5, 5),
     }

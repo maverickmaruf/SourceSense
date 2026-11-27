@@ -118,11 +118,7 @@ def gen_construction_dust(t):
         "Humidity_Percent": _jitter(62.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(210),            # LPG/smoke moderate (equipment)
-        "MQ4": _jitter(130),
-        "MQ6": _jitter(110),
         "MQ7": _jitter(180),            # CO from diesel equipment
-        "MQ8": _jitter(95),
-        "MQ131": _jitter(60),
         "MQ135": _jitter(160),
     }
 
@@ -138,17 +134,13 @@ def gen_vehicle_combustion(t):
         "Humidity_Percent": _jitter(55.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(350),            # Smoke very high
-        "MQ4": _jitter(160),
-        "MQ6": _jitter(140),
         "MQ7": _jitter(480),            # CO extremely elevated (diesel exhaust)
-        "MQ8": _jitter(110),
-        "MQ131": _jitter(75),
         "MQ135": _jitter(390),          # VOCs high
     }
 
 
 def gen_waste_burning(t):
-    """Node 3 – Garbage fire: all MQ sensors spike, mixed PM, fire control triggered."""
+    """Node 3 – Garbage fire: MQ2 + MQ135 spike, mixed PM, fire control triggered."""
     # Simulate intermittent burn events (active ~40% of the time)
     is_burning = random.random() < 0.55
     base = 2.5 if is_burning else 0.4
@@ -159,13 +151,9 @@ def gen_waste_burning(t):
         "Temperature_C": _jitter(34.0 if is_burning else 30.0),
         "Humidity_Percent": _jitter(48.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
-        "MQ2": _jitter(580 if is_burning else 160),   # LPG/smoke extreme during fire
-        "MQ4": _jitter(290 if is_burning else 90),
-        "MQ6": _jitter(250 if is_burning else 80),
+        "MQ2": _jitter(580 if is_burning else 160),   # Smoke extreme during fire
         "MQ7": _jitter(310 if is_burning else 100),
-        "MQ8": _jitter(200 if is_burning else 70),
-        "MQ131": _jitter(180 if is_burning else 55),
-        "MQ135": _jitter(620 if is_burning else 150), # Air quality index gas extreme
+        "MQ135": _jitter(620 if is_burning else 150), # VOC/gas extreme
     }
 
 
@@ -179,11 +167,7 @@ def gen_humid_haze(t):
         "Humidity_Percent": _jitter(88.0),  # Very high — sea humidity
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(100),            # Gas sensors low (not combustion)
-        "MQ4": _jitter(75),
-        "MQ6": _jitter(65),
         "MQ7": _jitter(80),
-        "MQ8": _jitter(70),
-        "MQ131": _jitter(45),
         "MQ135": _jitter(90),
     }
 
@@ -198,11 +182,7 @@ def gen_clean(t):
         "Humidity_Percent": _jitter(58.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(95),
-        "MQ4": _jitter(65),
-        "MQ6": _jitter(55),
         "MQ7": _jitter(70),
-        "MQ8": _jitter(60),
-        "MQ131": _jitter(40),
         "MQ135": _jitter(75),
     }
 
@@ -220,11 +200,7 @@ def gen_mixed_industrial(t):
         "Humidity_Percent": _jitter(65.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(280),
-        "MQ4": _jitter(150),
-        "MQ6": _jitter(130),
         "MQ7": _jitter(260),            # Moderate CO from both sources
-        "MQ8": _jitter(110),
-        "MQ131": _jitter(65),
         "MQ135": _jitter(230),
     }
 
@@ -250,11 +226,7 @@ def gen_faulty_sensor(t):
         "Humidity_Percent": _jitter(61.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(175),
-        "MQ4": _jitter(110),
-        "MQ6": _jitter(95),
         "MQ7": _jitter(200),
-        "MQ8": _jitter(85),
-        "MQ131": _jitter(55),
         "MQ135": _jitter(165),
         "_is_fault": is_fault,          # internal marker (not sent to API)
     }
@@ -280,11 +252,7 @@ def gen_dust_storm_rising(t):
         "Humidity_Percent": _jitter(52.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(140),
-        "MQ4": _jitter(100),
-        "MQ6": _jitter(85),
         "MQ7": _jitter(120),
-        "MQ8": _jitter(80),
-        "MQ131": _jitter(50),
         "MQ135": _jitter(130),
     }
 
@@ -303,56 +271,56 @@ def gen_demo_alternating(t):
         return {
             "Temperature_C": _jitter(28.5), "Humidity_Percent": _jitter(58.0),
             "PM1.0": _jitter(8.0), "PM2.5": _jitter(18.0), "PM10": _jitter(32.0),
-            "MQ2": _jitter(95), "MQ4": _jitter(65), "MQ6": _jitter(55), "MQ7": _jitter(70), "MQ8": _jitter(60), "MQ131": _jitter(40), "MQ135": _jitter(75)
+            "MQ2": _jitter(95), "MQ7": _jitter(70), "MQ135": _jitter(75)
         }
     elif _demo_state_index == 1:
         # Construction Dust - MODERATE AQI
         return {
             "Temperature_C": _jitter(29.5), "Humidity_Percent": _jitter(62.0),
             "PM1.0": _jitter(14.0), "PM2.5": _jitter(24.0), "PM10": _jitter(140.0),
-            "MQ2": _jitter(220), "MQ4": _jitter(180), "MQ6": _jitter(140), "MQ7": _jitter(110), "MQ8": _jitter(140), "MQ131": _jitter(85), "MQ135": _jitter(160)
+            "MQ2": _jitter(220), "MQ7": _jitter(110), "MQ135": _jitter(160)
         }
     elif _demo_state_index == 2:
         # Construction Dust - HIGH AQI
         return {
             "Temperature_C": _jitter(29.5), "Humidity_Percent": _jitter(62.0),
             "PM1.0": _jitter(18.0), "PM2.5": _jitter(28.0), "PM10": _jitter(245.0),
-            "MQ2": _jitter(290), "MQ4": _jitter(240), "MQ6": _jitter(190), "MQ7": _jitter(140), "MQ8": _jitter(190), "MQ131": _jitter(110), "MQ135": _jitter(210)
+            "MQ2": _jitter(290), "MQ7": _jitter(140), "MQ135": _jitter(210)
         }
     elif _demo_state_index == 3:
         # Vehicle Combustion - MODERATE AQI
         return {
             "Temperature_C": _jitter(31.0), "Humidity_Percent": _jitter(55.0),
             "PM1.0": _jitter(35.0), "PM2.5": _jitter(50.0), "PM10": _jitter(160.0),
-            "MQ2": _jitter(420), "MQ4": _jitter(150), "MQ6": _jitter(120), "MQ7": _jitter(500), "MQ8": _jitter(200), "MQ131": _jitter(100), "MQ135": _jitter(250)
+            "MQ2": _jitter(420), "MQ7": _jitter(500), "MQ135": _jitter(250)
         }
     elif _demo_state_index == 4:
         # Vehicle Combustion - SEVERE AQI
         return {
             "Temperature_C": _jitter(31.0), "Humidity_Percent": _jitter(55.0),
             "PM1.0": _jitter(50.0), "PM2.5": _jitter(75.0), "PM10": _jitter(290.0),
-            "MQ2": _jitter(580), "MQ4": _jitter(190), "MQ6": _jitter(150), "MQ7": _jitter(780), "MQ8": _jitter(290), "MQ131": _jitter(140), "MQ135": _jitter(380)
+            "MQ2": _jitter(580), "MQ7": _jitter(780), "MQ135": _jitter(380)
         }
     elif _demo_state_index == 5:
         # Waste Burning - MODERATE AQI
         return {
             "Temperature_C": _jitter(34.0), "Humidity_Percent": _jitter(48.0),
             "PM1.0": _jitter(45.0), "PM2.5": _jitter(65.0), "PM10": _jitter(170.0),
-            "MQ2": _jitter(500), "MQ4": _jitter(250), "MQ6": _jitter(190), "MQ7": _jitter(300), "MQ8": _jitter(250), "MQ131": _jitter(130), "MQ135": _jitter(400)
+            "MQ2": _jitter(500), "MQ7": _jitter(300), "MQ135": _jitter(400)
         }
     elif _demo_state_index == 6:
         # Waste Burning - SEVERE AQI
         return {
             "Temperature_C": _jitter(34.0), "Humidity_Percent": _jitter(48.0),
             "PM1.0": _jitter(75.0), "PM2.5": _jitter(110.0), "PM10": _jitter(320.0),
-            "MQ2": _jitter(680), "MQ4": _jitter(380), "MQ6": _jitter(280), "MQ7": _jitter(480), "MQ8": _jitter(380), "MQ131": _jitter(190), "MQ135": _jitter(580)
+            "MQ2": _jitter(680), "MQ7": _jitter(480), "MQ135": _jitter(580)
         }
     else:
         # Humid Haze - High AQI (No Action Weather Event)
         return {
             "Temperature_C": _jitter(27.0), "Humidity_Percent": _jitter(92.0),
             "PM1.0": _jitter(70.0), "PM2.5": _jitter(95.0), "PM10": _jitter(135.0),
-            "MQ2": _jitter(100), "MQ4": _jitter(75), "MQ6": _jitter(65), "MQ7": _jitter(80), "MQ8": _jitter(70), "MQ131": _jitter(45), "MQ135": _jitter(90)
+            "MQ2": _jitter(100), "MQ7": _jitter(80), "MQ135": _jitter(90)
         }
 
 
@@ -380,11 +348,7 @@ def gen_faulty_device_degraded(t):
         "PM2.5": pm25,
         "PM10": pm10,
         "MQ2":  _jitter(180, pct=0.8),
-        "MQ4":  _jitter(110, pct=0.8),
-        "MQ6":  _jitter(90,  pct=0.8),
         "MQ7":  _jitter(130, pct=0.8),
-        "MQ8":  _jitter(95,  pct=0.8),
-        "MQ131": _jitter(60, pct=0.8),
         "MQ135": _jitter(140, pct=0.8),
         "_is_fault": True,
     }
@@ -405,21 +369,21 @@ def gen_judge_view_cycling(t):
         return {
             "Temperature_C": _jitter(29.5), "Humidity_Percent": _jitter(58.0),
             "PM1.0": _jitter(25.0), "PM2.5": _jitter(42.0), "PM10": _jitter(270.0),
-            "MQ2": _jitter(280), "MQ4": _jitter(210), "MQ6": _jitter(170), "MQ7": _jitter(130), "MQ8": _jitter(180), "MQ131": _jitter(95), "MQ135": _jitter(190)
+            "MQ2": _jitter(280), "MQ7": _jitter(130), "MQ135": _jitter(190)
         }
     elif slot == 1:
         # Vehicle Combustion - High MQ7 (CO), Moderate PM10 -> Traffic Advisory
         return {
             "Temperature_C": _jitter(31.5), "Humidity_Percent": _jitter(52.0),
             "PM1.0": _jitter(55.0), "PM2.5": _jitter(88.0), "PM10": _jitter(315.0),
-            "MQ2": _jitter(610), "MQ4": _jitter(200), "MQ6": _jitter(160), "MQ7": _jitter(850), "MQ8": _jitter(310), "MQ131": _jitter(150), "MQ135": _jitter(410)
+            "MQ2": _jitter(410), "MQ7": _jitter(850), "MQ135": _jitter(310)
         }
     else:
         # Waste Burning - High MQ2, MQ135, PM2.5, PM10 -> Fire Control Dispatch
         return {
             "Temperature_C": _jitter(34.5), "Humidity_Percent": _jitter(45.0),
             "PM1.0": _jitter(82.0), "PM2.5": _jitter(125.0), "PM10": _jitter(345.0),
-            "MQ2": _jitter(730), "MQ4": _jitter(415), "MQ6": _jitter(315), "MQ7": _jitter(515), "MQ8": _jitter(415), "MQ131": _jitter(215), "MQ135": _jitter(625)
+            "MQ2": _jitter(730), "MQ7": _jitter(380), "MQ135": _jitter(525)
         }
 
 

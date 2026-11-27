@@ -14,11 +14,11 @@ class SensorPayload(BaseModel):
     PM2_5: float = Field(alias="PM2.5")
     PM10: float
     MQ2: float
-    MQ4: float
-    MQ6: float
+    MQ4: Optional[float] = None
+    MQ6: Optional[float] = None
     MQ7: float
-    MQ8: float
-    MQ131: float
+    MQ8: Optional[float] = None
+    MQ131: Optional[float] = None
     MQ135: float
     battery_level: Optional[float] = None
     is_solar_charging: Optional[bool] = None

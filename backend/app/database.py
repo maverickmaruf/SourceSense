@@ -86,25 +86,25 @@ async def seed_essential_nodes():
             if not existing_readings:
                 now = datetime.now(timezone.utc)
                 initial_scenarios = [
-                    ("construction_dust", 260.0, 38.0, 280),
-                    ("vehicle_combustion", 310.0, 85.0, 310),
-                    ("waste_burning", 340.0, 120.0, 340),
-                    ("humid_haze", 180.0, 95.0, 180),
-                    ("clean", 28.0, 15.0, 30),
+                    ("construction_dust", 260.0, 38.0, 280, 210, 110, 160),
+                    ("vehicle_combustion", 310.0, 85.0, 310, 380, 620, 260),
+                    ("waste_burning", 340.0, 120.0, 340, 650, 320, 480),
+                    ("humid_haze", 180.0, 95.0, 180, 105, 85, 110),
+                    ("clean", 28.0, 15.0, 30, 80, 65, 85),
                 ]
-                for idx, (label, pm10, pm25, aqi) in enumerate(initial_scenarios):
+                for idx, (label, pm10, pm25, aqi, mq2, mq7, mq135) in enumerate(initial_scenarios):
                     r = Reading(
                         node_id=judge_node.id,
                         timestamp=now - timedelta(seconds=(5 - idx) * 10),
                         temperature_c=29.5,
-                        humidity_percent=60.0,
+                        humidity_percent=88.0 if label == "humid_haze" else 60.0,
                         pm1_0_raw=pm25 * 0.6,
                         pm2_5_raw=pm25,
                         pm10_raw=pm10,
                         pm2_5_corrected=pm25,
                         pm10_corrected=pm10,
-                        humidity_used=60.0,
-                        mq2=280, mq4=210, mq6=170, mq7=300, mq8=180, mq131=95, mq135=190,
+                        humidity_used=88.0 if label == "humid_haze" else 60.0,
+                        mq2=mq2, mq7=mq7, mq135=mq135,
                         quality_flags={"pm10": "normal", "humidity": "normal"},
                         aqi=aqi,
                         aqi_category="Severe" if aqi > 200 else "Moderate" if aqi > 100 else "Good",

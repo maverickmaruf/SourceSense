@@ -192,12 +192,12 @@ export default function LiveReadingsCard({ reading }) {
             {hasMQData ? (
               <div className="space-y-0.5">
                 <MQRow label="MQ-2 (Combustion/Smoke)" value={reading.mq2} warningAbove={400} color="text-amber-600" />
-                <MQRow label="MQ-4 (Methane Gas)" value={reading.mq4} warningAbove={350} color="text-orange-600" />
-                <MQRow label="MQ-6 (LPG/Butane)" value={reading.mq6} warningAbove={350} color="text-orange-600" />
                 <MQRow label="MQ-7 (Carbon Monoxide)" value={reading.mq7} warningAbove={300} color="text-rose-600" />
-                <MQRow label="MQ-8 (Hydrogen)" value={reading.mq8} warningAbove={400} color="text-purple-600" />
-                <MQRow label="MQ-131 (Oxidizing/Ozone)" value={reading.mq131} warningAbove={300} color="text-emerald-600" />
-                <MQRow label="MQ-135 (Air Quality Index)" value={reading.mq135} warningAbove={400} color="text-blue-600" />
+                <MQRow label="MQ-135 (VOCs / Air Quality)" value={reading.mq135} warningAbove={400} color="text-blue-600" />
+                {reading.mq4 != null && <MQRow label="MQ-4 (Methane Gas)" value={reading.mq4} warningAbove={350} color="text-orange-600" />}
+                {reading.mq6 != null && <MQRow label="MQ-6 (LPG/Butane)" value={reading.mq6} warningAbove={350} color="text-orange-600" />}
+                {reading.mq8 != null && <MQRow label="MQ-8 (Hydrogen)" value={reading.mq8} warningAbove={400} color="text-purple-600" />}
+                {reading.mq131 != null && <MQRow label="MQ-131 (Oxidizing/Ozone)" value={reading.mq131} warningAbove={300} color="text-emerald-600" />}
               </div>
             ) : (
               <div className="text-[11px] text-slate-400 py-4 text-center font-mono">

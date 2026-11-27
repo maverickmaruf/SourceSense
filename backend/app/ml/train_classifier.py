@@ -2,17 +2,20 @@
 SourceSense – ML training module.
 
 Generates synthetic labelled training data based on known pollution source
-signatures observed in Indian urban environments (Mumbai pilot context).
+signatures for the 3-MQ ESP32 sensor array (MQ-2, MQ-7, MQ-135) + PMS7003 + DHT22.
 
-Source signature characteristics used:
-  construction_dust  : high PM10 (50–250), high PM10/PM2.5 ratio (4–10),
-                       moderate MQ2/MQ4, low MQ7 (CO)
-  vehicle_combustion : moderate PM2.5 (20–80), ratio 2–4, very high MQ7 (CO),
-                       elevated MQ2
-  waste_burning      : high MQ2+MQ135 (smoke+VOC), mixed PM, moderate ratio
-  humid_haze         : high humidity (85–100%), elevated fine PM (10–40),
-                       ratio near 1, low gas activity
-  clean              : low PM (<10), low all gas sensors
+Source signature characteristics used (10-bit normalized ADC scale 0-1023):
+  construction_dust    : high PM10 (50–250), high PM10/PM2.5 ratio (4–10),
+                         low-moderate MQ2, low MQ7 (CO), low MQ135
+  vehicle_combustion   : moderate PM2.5 (20–80), ratio 2–4, very high MQ7 (CO),
+                         moderate-high MQ2, moderate MQ135
+  waste_burning        : high MQ2 (dense smoke) + high MQ135 (VOCs), mixed PM,
+                         moderate MQ7
+  industrial_emissions : very high MQ135 (NH3/VOCs), high PM2.5 (70–210),
+                         moderate MQ2 & MQ7
+  humid_haze           : high humidity (80–100%), elevated fine PM (10–40),
+                         ratio near 1, low gas activity across MQ2/MQ7/MQ135
+  clean                : low PM (<10), low all gas sensors (MQ2/MQ7/MQ135)
 """
 import logging
 from pathlib import Path
@@ -42,7 +45,7 @@ def _generate_synthetic_data(n_per_class: int = 400) -> tuple[np.ndarray, np.nda
     """
     Generate synthetic training samples for each pollution source class.
 
-    Feature order: [pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ4, MQ6, MQ7, MQ8, MQ131, MQ135, humidity]
+    Feature order (7 features): [pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ7, MQ135, humidity]
     """
     X, y = [], []
 
@@ -58,13 +61,9 @@ def _generate_synthetic_data(n_per_class: int = 400) -> tuple[np.ndarray, np.nda
     ratio = pm10 / np.maximum(pm2_5, 1)
     add(np.column_stack([
         ratio, pm2_5, pm10,
-        RNG.uniform(150, 300, n),   # MQ2
-        RNG.uniform(120, 250, n),   # MQ4
-        RNG.uniform(100, 200, n),   # MQ6
+        RNG.uniform(150, 300, n),   # MQ2 — low/moderate
         RNG.uniform(80,  150, n),   # MQ7 — low CO
-        RNG.uniform(100, 200, n),   # MQ8
-        RNG.uniform(60,  120, n),   # MQ131
-        RNG.uniform(120, 220, n),   # MQ135
+        RNG.uniform(120, 220, n),   # MQ135 — low VOC
         RNG.uniform(40,  75, n),    # humidity
     ]), "construction_dust")
 
@@ -74,45 +73,33 @@ def _generate_synthetic_data(n_per_class: int = 400) -> tuple[np.ndarray, np.nda
     ratio = pm10 / pm2_5
     add(np.column_stack([
         ratio, pm2_5, pm10,
-        RNG.uniform(300, 600, n),   # MQ2 — high smoke
-        RNG.uniform(100, 200, n),   # MQ4
-        RNG.uniform(80,  160, n),   # MQ6
-        RNG.uniform(400, 800, n),   # MQ7 — very high CO
-        RNG.uniform(150, 300, n),   # MQ8
-        RNG.uniform(80,  150, n),   # MQ131 — NOx elevated
-        RNG.uniform(200, 400, n),   # MQ135
+        RNG.uniform(250, 500, n),   # MQ2 — moderate-high exhaust smoke
+        RNG.uniform(450, 850, n),   # MQ7 — very high CO
+        RNG.uniform(180, 350, n),   # MQ135 — moderate
         RNG.uniform(30,  70, n),    # humidity
     ]), "vehicle_combustion")
 
     # ── waste_burning ─────────────────────────────────────────────────────────
-    pm2_5 = RNG.uniform(30, 120, n)
+    pm2_5 = RNG.uniform(30, 115, n)
     pm10 = pm2_5 * RNG.uniform(1.5, 3, n)
     ratio = pm10 / pm2_5
     add(np.column_stack([
         ratio, pm2_5, pm10,
-        RNG.uniform(400, 700, n),   # MQ2 — very high
-        RNG.uniform(200, 400, n),   # MQ4
-        RNG.uniform(150, 300, n),   # MQ6
-        RNG.uniform(200, 500, n),   # MQ7
-        RNG.uniform(200, 400, n),   # MQ8
-        RNG.uniform(100, 200, n),   # MQ131
-        RNG.uniform(350, 600, n),   # MQ135 — high VOC
+        RNG.uniform(480, 800, n),   # MQ2 — very high dense smoke
+        RNG.uniform(200, 420, n),   # MQ7 — elevated CO
+        RNG.uniform(350, 580, n),   # MQ135 — high VOC/smoke
         RNG.uniform(30,  65, n),    # humidity
     ]), "waste_burning")
 
     # ── industrial_emissions ──────────────────────────────────────────────────
-    pm2_5 = RNG.uniform(60, 200, n)
-    pm10 = pm2_5 * RNG.uniform(1.2, 2.5, n)
+    pm2_5 = RNG.uniform(70, 210, n)
+    pm10 = pm2_5 * RNG.uniform(1.2, 2.2, n)
     ratio = pm10 / pm2_5
     add(np.column_stack([
         ratio, pm2_5, pm10,
-        RNG.uniform(200, 450, n),   # MQ2
-        RNG.uniform(150, 350, n),   # MQ4
-        RNG.uniform(100, 300, n),   # MQ6
-        RNG.uniform(200, 500, n),   # MQ7
-        RNG.uniform(100, 250, n),   # MQ8
-        RNG.uniform(300, 800, n),   # MQ131 — Very high NOx/Ozone
-        RNG.uniform(400, 900, n),   # MQ135 — Very high NH3/VOCs
+        RNG.uniform(180, 380, n),   # MQ2 — moderate
+        RNG.uniform(180, 400, n),   # MQ7 — moderate
+        RNG.uniform(600, 950, n),   # MQ135 — very high NH3/VOCs
         RNG.uniform(30,  65, n),    # humidity
     ]), "industrial_emissions")
 
@@ -123,12 +110,8 @@ def _generate_synthetic_data(n_per_class: int = 400) -> tuple[np.ndarray, np.nda
     add(np.column_stack([
         ratio, pm2_5, pm10,
         RNG.uniform(80,  150, n),   # MQ2 — low
-        RNG.uniform(70,  130, n),   # MQ4
-        RNG.uniform(60,  110, n),   # MQ6
-        RNG.uniform(60,  120, n),   # MQ7
-        RNG.uniform(70,  130, n),   # MQ8
-        RNG.uniform(50,  100, n),   # MQ131
-        RNG.uniform(80,  160, n),   # MQ135
+        RNG.uniform(60,  120, n),   # MQ7 — low
+        RNG.uniform(80,  160, n),   # MQ135 — low
         RNG.uniform(80,  100, n),   # humidity — high
     ]), "humid_haze")
 
@@ -139,11 +122,7 @@ def _generate_synthetic_data(n_per_class: int = 400) -> tuple[np.ndarray, np.nda
     add(np.column_stack([
         ratio, pm2_5, pm10,
         RNG.uniform(50,  120, n),   # MQ2
-        RNG.uniform(50,  110, n),   # MQ4
-        RNG.uniform(40,  100, n),   # MQ6
         RNG.uniform(40,  100, n),   # MQ7
-        RNG.uniform(50,  110, n),   # MQ8
-        RNG.uniform(40,   90, n),   # MQ131
         RNG.uniform(50,  110, n),   # MQ135
         RNG.uniform(30,   80, n),   # humidity
     ]), "clean")
@@ -157,8 +136,8 @@ def train_and_save(model_path: Path) -> RandomForestClassifier:
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
     clf = RandomForestClassifier(
-        n_estimators=200,
-        max_depth=12,
+        n_estimators=120,
+        max_depth=10,
         min_samples_split=4,
         random_state=42,
         n_jobs=-1,
@@ -189,9 +168,10 @@ def train_with_real_data(labelled_data: list[dict], model_path: Path) -> dict:
         ratio = (pm10 / pm2_5) if pm2_5 > 0 else -1.0
         X_real.append([
             ratio, pm2_5, pm10,
-            row.get("mq2", 0), row.get("mq4", 0), row.get("mq6", 0),
-            row.get("mq7", 0), row.get("mq8", 0), row.get("mq131", 0),
-            row.get("mq135", 0), row.get("humidity_percent", 60),
+            row.get("mq2", 0),
+            row.get("mq7", 0),
+            row.get("mq135", 0),
+            row.get("humidity_percent", 60),
         ])
         y_real.append(row["label"])
 
@@ -201,7 +181,7 @@ def train_with_real_data(labelled_data: list[dict], model_path: Path) -> dict:
     X_train, X_test, y_train, y_test = train_test_split(
         X_combined, y_combined, test_size=0.2, random_state=42, stratify=y_combined
     )
-    clf = RandomForestClassifier(n_estimators=200, max_depth=15, random_state=42, n_jobs=-1)
+    clf = RandomForestClassifier(n_estimators=120, max_depth=12, random_state=42, n_jobs=-1)
     clf.fit(X_train, y_train)
     acc = accuracy_score(y_test, clf.predict(X_test))
     joblib.dump(clf, model_path)

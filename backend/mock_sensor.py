@@ -71,30 +71,28 @@ def main():
         if info["type"] == "industrial_emissions":
             pm25 = pm10_val * 0.7  # Industrial has more PM2.5 compared to dust
             pm1_0 = pm25 * 0.8
-            mq131 = 300 + pm10_val/2 # High NOx / Ozone
-            mq135 = 450 + pm10_val   # High NH3 / VOCs
-            mq7 = 150 + pm10_val/3
+            mq2 = 250 + pm10_val / 3
+            mq135 = 620 + pm10_val   # High NH3 / VOCs
+            mq7 = 220 + pm10_val / 3
         elif info["type"] == "construction_dust":
             pm25 = pm10_val * 0.3
             pm1_0 = pm25 * 0.4
-            mq131 = 80
-            mq135 = 100
+            mq135 = 150
             mq7 = 100
-            mq2 = 80
+            mq2 = 180
         elif info["type"] == "waste_burning":
             pm25 = pm10_val * 0.6
             pm1_0 = pm25 * 0.7
-            mq131 = 150
-            mq135 = 350 + pm10_val
-            mq7 = 200 + pm10_val/2
-            mq2 = 300 + pm10_val/1.5
+            mq135 = 390 + pm10_val / 2
+            mq7 = 250 + pm10_val / 2
+            mq2 = 520 + pm10_val / 1.5
         else:
             pm25 = pm10_val * 0.4
             pm1_0 = pm25 * 0.6
-            mq131 = 80 + pm10_val/4
-            mq135 = 100 + pm10_val/3
-            mq7 = 350 + pm10_val # High CO for vehicles
-        
+            mq135 = 200 + pm10_val / 3
+            mq7 = 480 + pm10_val     # High CO for vehicles
+            mq2 = 300 + pm10_val / 2
+
         payload = {
             "node_id": nid,
             "Timestamp": current_time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -103,13 +101,9 @@ def main():
             "PM1.0": pm1_0,
             "PM2.5": pm25,
             "PM10": pm10_val,
-            "MQ2": locals().get("mq2", 150 + pm10_val/2),
-            "MQ4": 100 + pm10_val/3,
-            "MQ6": 80 + pm10_val/4,
+            "MQ2": mq2,
             "MQ7": mq7,
-            "MQ8": 100,
-            "MQ131": mq131,
-            "MQ135": mq135
+            "MQ135": mq135,
         }
         
         if is_faulty:
