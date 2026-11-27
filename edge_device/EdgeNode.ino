@@ -54,10 +54,9 @@ unsigned long lastPMSUpdate = 0;
 // =======================================
 bool isCloudConnected = false;
 unsigned long lastInferenceLoop = 0;
-unsigned long lastCloudSend = 0;
 
-const unsigned long INFERENCE_INTERVAL = 5000;   // 5 sec local edge inference loop
-const unsigned long CLOUD_INTERVAL     = 120000; // 2 min normal telemetry interval
+// Continuous 5s telemetry stream for physical node (bandwidth saving disabled)
+const unsigned long TELEMETRY_INTERVAL = 5000; // 5 sec live inference + cloud upload
 
 // Exponential Moving Average (EMA) smoothing on 10-bit normalized MQ values
 const float EMA_ALPHA = 0.25f;
@@ -294,7 +293,7 @@ void loop() {
   readPMS7003();
 
   unsigned long nowMs = millis();
-  if (nowMs - lastInferenceLoop < INFERENCE_INTERVAL) {
+  if (nowMs - lastInferenceLoop < TELEMETRY_INTERVAL) {
     return;
   }
   lastInferenceLoop = nowMs;
@@ -348,16 +347,12 @@ void loop() {
     digitalWrite(RELAY_PIN, LOW);
   }
 
-  // 7. Dynamic Cloud Telemetry
-  unsigned long currentInterval = (localAqi > 50) ? 0 : CLOUD_INTERVAL;
-  if (nowMs - lastCloudSend >= currentInterval) {
-    if (WiFi.status() == WL_CONNECTED) {
-      isCloudConnected = true;
-      sendToCloud(temp, hum, pm1Val, pm25Val, pm10Val, mq2Val, mq7Val, mq135Val, classification);
-    } else {
-      isCloudConnected = false;
-      Serial.printf("[Node ID: %d] Cloud offline. Relying on Edge-Native Fail-Safe.\n", node_id);
-    }
-    lastCloudSend = nowMs;
+  // 7. Continuous Live Cloud Telemetry (Bandwidth-saving policy disabled)
+  if (WiFi.status() == WL_CONNECTED) {
+    isCloudConnected = true;
+    sendToCloud(temp, hum, pm1Val, pm25Val, pm10Val, mq2Val, mq7Val, mq135Val, classification);
+  } else {
+    isCloudConnected = false;
+    Serial.printf("[Node ID: %d] Cloud offline. Relying on Edge-Native Fail-Safe.\n", node_id);
   }
 }

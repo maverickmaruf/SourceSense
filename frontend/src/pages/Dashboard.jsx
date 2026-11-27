@@ -113,6 +113,38 @@ export default function Dashboard() {
   const currentReading = latestReadings[selectedNodeId];
   const prevReading = prevReadings[selectedNodeId];
 
+  const isPhysicalNode = useMemo(() => {
+    if (!selectedNode) return false;
+    const name = (selectedNode.name || '').toLowerCase();
+    const desc = (selectedNode.description || '').toLowerCase();
+    return (
+      selectedNode.id === 30 ||
+      name.includes('physical') ||
+      name.includes('ai edge test node') ||
+      desc.includes('esp32') ||
+      desc.includes('esp8266') ||
+      desc.includes('hardware')
+    );
+  }, [selectedNode]);
+
+  // Fast live polling fallback (every 3s) for the physical node so continuous 5s packets show immediately
+  useEffect(() => {
+    if (!isPhysicalNode || !selectedNodeId) return;
+    const pollPhysical = () => {
+      api.getReadings(selectedNodeId, 100)
+        .then((data) => {
+          const list = Array.isArray(data) ? data : [];
+          if (list.length > 0) {
+            setReadings(list);
+            setLatestReadings((prev) => ({ ...prev, [selectedNodeId]: list[0] }));
+          }
+        })
+        .catch(() => {});
+    };
+    const timer = setInterval(pollPhysical, 3000);
+    return () => clearInterval(timer);
+  }, [isPhysicalNode, selectedNodeId]);
+
   // Cumulative dust suppressed calculation
   const dustSuppressedKg = useMemo(() => {
     if (!readings || readings.length === 0) return '0.00';
@@ -412,7 +444,9 @@ export default function Dashboard() {
                   <div className="mt-4 p-2.5 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80 font-mono text-[10.5px] text-slate-600 space-y-1">
                     <div className="flex justify-between">
                       <span>Gas Sensor Array:</span>
-                      <span className="text-emerald-700 font-bold">7-Channel Active</span>
+                      <span className="text-emerald-700 font-bold">
+                        {isPhysicalNode || currentReading?.mq4 == null ? '3-Channel ESP32 (MQ-2/7/135)' : '7-Channel Legacy'}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span>Interference Check:</span>
@@ -518,7 +552,12 @@ export default function Dashboard() {
 
         {/* ── Tertiary Row: Live Sensor Telemetry ── */}
         <div className="w-full">
-          <LiveReadingsCard reading={currentReading} />
+          <LiveReadingsCard
+            reading={currentReading}
+            readings={readings}
+            isPhysicalNode={isPhysicalNode}
+            selectedNode={selectedNode}
+          />
         </div>
 
         {/* ── Quaternary Row: PM Timeseries Chart ── */}

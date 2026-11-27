@@ -129,7 +129,7 @@ async def seed_essential_nodes():
                     location_lat=23.8103,
                     location_lon=90.4125,
                     zone="Demo",
-                    description="Hardware ESP8266 Edge Device",
+                    description="Hardware ESP32 Edge Device (3-MQ Continuous Live Stream)",
                     control_mode="AUTONOMOUS",
                     pm10_threshold=100.0,
                     calib_a=0.33,
