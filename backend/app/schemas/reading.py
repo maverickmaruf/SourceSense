@@ -25,6 +25,9 @@ class SensorPayload(BaseModel):
     MQ135: float
     battery_level: Optional[float] = None
     is_solar_charging: Optional[bool] = None
+    # Upload policy of the device: "continuous" (every sample) or
+    # "bandwidth_saver" (on AQI > 100, else a 2 min heartbeat). Optional.
+    upload_mode: Optional[str] = Field(default=None, pattern="^(continuous|bandwidth_saver)$")
 
     model_config = {"populate_by_name": True}
 
@@ -77,6 +80,9 @@ class ReadingOut(BaseModel):
     forecast_10m: Optional[float] = None
     forecast_20m: Optional[float] = None
     forecast_30m: Optional[float] = None
+    forecast_aqi_10m: Optional[int] = None
+    forecast_aqi_20m: Optional[int] = None
+    forecast_aqi_30m: Optional[int] = None
     battery_level: Optional[float] = None
     is_solar_charging: Optional[bool] = None
     power_consumption_w: Optional[float] = None

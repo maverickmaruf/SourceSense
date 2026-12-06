@@ -71,6 +71,7 @@ class NodeOut(BaseModel):
     power_consumption_w: float
     last_cleaning_date: Optional[datetime]
     last_battery_replacement: Optional[datetime]
+    upload_mode: Optional[str] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

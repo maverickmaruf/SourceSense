@@ -1,7 +1,7 @@
 """
 SourceSense – Short-term PM10 outlook (damped trend).
 
-The input slope is a smoothed per-minute PM10 slope from 5 s readings. A raw
+The input slope is a least-squares per-minute PM slope over the last 10 min. A raw
 straight-line extrapolation of a 5 s burst over 30 minutes produced numbers
 like 40 -> 467 ug/m3, so the trend is damped (Holt's damped-trend form) and the
 total change is bounded. This is a trend outlook, not a validated forecast:

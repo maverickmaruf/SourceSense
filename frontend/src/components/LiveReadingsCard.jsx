@@ -247,7 +247,8 @@ export default function LiveReadingsCard({
                     {reading.humidity_percent?.toFixed(1) ?? '—'}%
                   </span>
                 </div>
-                {reading.battery_level != null && (
+                {/* Battery/solar only for simulated units; the ESP32 node is USB/mains powered */}
+                {!isPhysicalNode && reading.battery_level != null && (
                   <>
                     <div className="w-px h-3 bg-slate-200" />
                     <div className="flex items-center gap-1">
@@ -258,7 +259,7 @@ export default function LiveReadingsCard({
                     </div>
                   </>
                 )}
-                {reading.is_solar_charging && (
+                {!isPhysicalNode && reading.is_solar_charging && (
                   <div className="ml-auto flex items-center gap-1 text-[9px] text-amber-700 font-bold bg-amber-50 px-1 py-0.5 rounded border border-amber-200">
                     <Sun size={10} className="text-amber-500 animate-spin" /> SOLAR
                   </div>

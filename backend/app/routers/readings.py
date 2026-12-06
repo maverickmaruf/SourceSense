@@ -6,7 +6,7 @@ GET  /api/v1/readings  — paginated list of readings (optional node_id filter)
 GET  /api/v1/readings/{reading_id} — single reading detail
 """
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -28,6 +28,8 @@ from app.services.aqi_calculator import calculate_aqi
 from app.services.classifier import classify
 from app.routers.label_sessions import get_active_session_id
 from app.services.action_dispatch import dispatch_action
+from app import node_catalog as cat
+from app.services import webhooks
 from app.services import alert_dispatcher
 
 from app.services.trust import calculate_sensor_trust
@@ -42,11 +44,11 @@ router = APIRouter(prefix="/api/v1/readings", tags=["readings"])
 _node_context: dict[int, dict] = {}
 
 
-# Forecast trend: per-minute PM10 slope, smoothed so 5 s sensor noise does not
-# dominate. Gaps longer than this restart the slope (e.g. bandwidth-saver heartbeats
-# are 2 min apart, which is still used).
-_SLOPE_EMA_ALPHA = 0.3
-_SLOPE_MAX_GAP_MIN = 15.0
+# Forecast trend: least-squares PM slope (ug/m3 per minute) over a 10 min window,
+# so 5 s sensor noise does not read as a trend. Bandwidth-saver heartbeats (2 min
+# apart) still give enough points inside the window.
+_SLOPE_WINDOW_MIN = 10.0
+_SLOPE_MIN_POINTS = 3
 
 _PHYSICAL_KEYWORDS = ("hardware", "esp32", "esp8266", "physical")
 
@@ -66,23 +68,48 @@ def _is_demo_sim_node(node: Node) -> bool:
     return "Judge" in (node.name or "") or node.zone in ["Demo", "Judge"]
 
 
-def _update_pm10_slope(ctx: dict, pm10: Optional[float], ts: datetime) -> float:
-    """Return a smoothed PM10 slope in ug/m3 per minute."""
-    prev = ctx.get("slope_prev")
-    slope = ctx.get("slope_ema", 0.0)
-    if pm10 is None:
-        return slope
-    if prev is not None:
-        prev_pm10, prev_ts = prev
-        dt_min = (ts - prev_ts).total_seconds() / 60.0
-        if 0 < dt_min <= _SLOPE_MAX_GAP_MIN:
-            inst = (pm10 - prev_pm10) / dt_min
-            slope = _SLOPE_EMA_ALPHA * inst + (1 - _SLOPE_EMA_ALPHA) * slope
-        elif dt_min > _SLOPE_MAX_GAP_MIN:
-            slope = 0.0
-    ctx["slope_prev"] = (pm10, ts)
-    ctx["slope_ema"] = slope
-    return slope
+def _update_pm10_slope(ctx: dict, pm10: Optional[float], ts: datetime, key: str = "slope") -> float:
+    """Trend of a PM series in ug/m3 per minute (PM10 by default; ``key`` keeps a
+    separate series per pollutant, e.g. "slope25" for PM2.5).
+
+    Least-squares slope over the last ``_SLOPE_WINDOW_MIN`` minutes, so 5 s sensor
+    noise averages out instead of being read as a trend. Needs at least
+    ``_SLOPE_MIN_POINTS`` points spanning a minute; otherwise the trend is 0.
+    Works for both 5 s uploads and 2 min bandwidth-saver heartbeats.
+    """
+    hist = ctx.setdefault(f"{key}_hist", [])
+    if pm10 is not None:
+        if hist and ts <= hist[-1][0]:
+            hist[:] = [h for h in hist if h[0] < ts]   # out-of-order backlog packet
+        hist.append((ts, float(pm10)))
+    cutoff = ts - timedelta(minutes=_SLOPE_WINDOW_MIN)
+    hist[:] = [h for h in hist if h[0] >= cutoff]
+    if len(hist) < _SLOPE_MIN_POINTS:
+        return 0.0
+    t0 = hist[0][0]
+    xs = [(h[0] - t0).total_seconds() / 60.0 for h in hist]
+    if xs[-1] - xs[0] < 1.0:
+        return 0.0
+    ys = [h[1] for h in hist]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sxx = sum((x - mx) ** 2 for x in xs)
+    if sxx <= 0:
+        return 0.0
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+
+
+def _forecast_aqi(pm25_now: Optional[float], pm25_slope: float, pm10_forecast: dict) -> dict:
+    """AQI outlook at +10/+20/+30 min from the PM2.5 and PM10 trends.
+
+    AQI is the worst pollutant sub-index, so a source that mostly raises fine
+    particles (combustion) shows up here even when PM10 barely moves.
+    """
+    pm25_forecast = generate_forecast(pm25_now, pm25_slope, 1.0) if pm25_now is not None else {}
+    out = {}
+    for m in (10, 20, 30):
+        res = calculate_aqi(pm2_5=pm25_forecast.get(f"forecast_{m}m"), pm10=pm10_forecast.get(f"forecast_{m}m"))
+        out[f"forecast_aqi_{m}m"] = res["aqi"]
+    return out
 
 
 def _get_node_context(node_id: int) -> dict:
@@ -112,26 +139,32 @@ async def ingest_reading(
     node: Optional[Node] = result.scalar_one_or_none()
     if not node:
         # Auto-create node for physical hardware devices (e.g. Node 30) to prevent 404
+        is_main = payload.node_id == cat.PHYSICAL_NODE_ID
         node = Node(
             id=payload.node_id,
-            name=f"00 - AI Edge Test Node" if payload.node_id == 30 else f"Physical Edge Node {payload.node_id}",
-            location_lat=23.8103,
-            location_lon=90.4125,
+            name=cat.PHYSICAL_NODE_NAME if is_main else f"Physical ESP32 node {payload.node_id} · Powai",
+            location_lat=cat.PHYSICAL_NODE_LAT if is_main else cat.NETWORK_CENTER_LAT,
+            location_lon=cat.PHYSICAL_NODE_LON if is_main else cat.NETWORK_CENTER_LON,
             zone="Field",
-            description=f"Hardware ESP32 Edge Device (ID: {payload.node_id})",
+            description=cat.PHYSICAL_NODE_DESCRIPTION if is_main else f"Physical ESP32 hardware (ID: {payload.node_id})",
             pm10_threshold=100.0,
             control_mode="AUTONOMOUS",
             calib_a=0.33,
             calib_b=0.17,
             is_active=True,
-            battery_level=payload.battery_level or 100.0,
-            is_charging=payload.is_solar_charging or False,
+            battery_level=payload.battery_level if payload.battery_level is not None else 100.0,
+            is_charging=bool(payload.is_solar_charging),
             health_score=100.0,
         )
         db.add(node)
         await db.commit()
         await db.refresh(node)
         logger.info(f"Auto-created Node {payload.node_id} for physical device")
+
+    # Remember the device's declared upload policy (used for its live/offline status)
+    if payload.upload_mode and node.upload_mode != payload.upload_mode:
+        node.upload_mode = payload.upload_mode
+        await db.commit()
 
     # ── Retransmission guard ─────────────────────────────────────────────────
     # A device resends a packet when it never got an answer (Wi-Fi drop, cold
@@ -273,6 +306,8 @@ async def ingest_reading(
     pm10_slope = _update_pm10_slope(ctx, correction["pm10_corrected"], payload.Timestamp)
     time_factor = 1.0
     forecast_data = generate_forecast(correction["pm10_corrected"], pm10_slope, time_factor)
+    pm25_slope = _update_pm10_slope(ctx, correction["pm2_5_corrected"], payload.Timestamp, key="slope25")
+    forecast_aqi = _forecast_aqi(correction["pm2_5_corrected"], pm25_slope, forecast_data)
 
     # Cloud action plan for this pollution class and situation
     opt_plan = optimize_intervention(
@@ -349,6 +384,9 @@ async def ingest_reading(
         forecast_10m=forecast_data["forecast_10m"],
         forecast_20m=forecast_data["forecast_20m"],
         forecast_30m=forecast_data["forecast_30m"],
+        forecast_aqi_10m=forecast_aqi["forecast_aqi_10m"],
+        forecast_aqi_20m=forecast_aqi["forecast_aqi_20m"],
+        forecast_aqi_30m=forecast_aqi["forecast_aqi_30m"],
         battery_level=payload.battery_level,
         is_solar_charging=payload.is_solar_charging,
     )
@@ -382,7 +420,7 @@ async def ingest_reading(
         await db.flush()
 
         # Record the dispatch (or stand-down) for the responsible city channel
-        dispatch_action(
+        dispatch_entry = dispatch_action(
             node_id=node.id,
             zone=node.zone,
             dispatch=relay_action,
@@ -390,6 +428,28 @@ async def ingest_reading(
             source=clf_result["label"],
             aqi=aqi_result["aqi"],
             reason=safe_decision.get("reason", ""),
+        )
+
+        # Per-class webhook from the Settings page (sent in the background)
+        await webhooks.schedule(
+            db, clf_result["label"],
+            webhooks.build_payload(
+                event="action_dispatched" if relay_action == "ON" else "action_stood_down",
+                node=node,
+                reading={
+                    "timestamp": payload.Timestamp.isoformat() + "Z",
+                    "pm2_5": correction["pm2_5_corrected"], "pm10": correction["pm10_corrected"],
+                    "pm2_5_raw": payload.PM2_5, "pm10_raw": payload.PM10,
+                    "temperature_c": payload.Temperature_C, "humidity_percent": payload.Humidity_Percent,
+                    "mq2": payload.MQ2, "mq7": payload.MQ7, "mq135": payload.MQ135,
+                    "forecast_aqi_30m": forecast_aqi["forecast_aqi_30m"],
+                    "sensor_trust_pct": round(trust_score * 100.0, 1),
+                },
+                plan=event_plan, source=clf_result["label"],
+                confidence=clf_result["confidence"], aqi=aqi_result["aqi"],
+                aqi_category=aqi_result["aqi_category"],
+            ),
+            dispatch_entry,
         )
 
         # Dispatch alerts

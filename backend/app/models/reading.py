@@ -58,6 +58,10 @@ class Reading(Base):
     forecast_10m: Mapped[float] = mapped_column(Float, nullable=True)
     forecast_20m: Mapped[float] = mapped_column(Float, nullable=True)
     forecast_30m: Mapped[float] = mapped_column(Float, nullable=True)
+    # AQI outlook (worst of the PM2.5 and PM10 sub-index trends)
+    forecast_aqi_10m: Mapped[int] = mapped_column(Integer, nullable=True)
+    forecast_aqi_20m: Mapped[int] = mapped_column(Integer, nullable=True)
+    forecast_aqi_30m: Mapped[int] = mapped_column(Integer, nullable=True)
     
     # ── Ground-truth label session (set at ingest while a session is open) ──
     label_session_id: Mapped[int] = mapped_column(

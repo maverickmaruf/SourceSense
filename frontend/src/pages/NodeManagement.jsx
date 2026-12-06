@@ -1,16 +1,19 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, MapPin, Settings, Save, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, MapPin, Settings, Save, X, HeartPulse, SlidersHorizontal } from 'lucide-react';
 import AppNavbar from '../components/AppNavbar';
 import PageHeader from '../components/ui/PageHeader';
 import { api } from '../utils/api';
 import { isPhysicalNode } from '../utils/nodeKind';
+import DeviceHealthMonitor from '../components/DeviceHealthMonitor';
+import NodeStatusPill from '../components/NodeStatusPill';
+import { useNodeStatus } from '../utils/useNodeStatus';
 
 function NodeForm({ initial, onSave, onCancel }) {
   const [form, setForm] = useState(
     initial || {
       name: '',
-      location_lat: 19.076,
-      location_lon: 72.8777,
+      location_lat: 19.1197,
+      location_lon: 72.9081,
       description: '',
       site_manager_name: '',
       site_manager_email: '',
@@ -44,7 +47,7 @@ function NodeForm({ initial, onSave, onCancel }) {
             className="tech-input w-full mt-1 font-mono"
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
-            placeholder="e.g. Dhaka_Gazipur_Node_30"
+            placeholder="e.g. Saki Naka junction"
           />
         </div>
 
@@ -175,6 +178,8 @@ export default function NodeManagement() {
   const [editNode, setEditNode] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [view, setView] = useState('health');
+  const { byId: statusById, ageNow } = useNodeStatus();
 
   const load = () => {
     setLoading(true);
@@ -225,8 +230,8 @@ export default function NodeManagement() {
         {/* Header Ribbon */}
         <PageHeader
           eyebrow="Nodes"
-          title="Sensor nodes and calibration"
-          description="Alarm thresholds and humidity-correction coefficients for each node. Simulated nodes come from the built-in city simulator."
+          title="Sensor nodes, health and calibration"
+          description="Which nodes are live, how complete their data is, and each node's thresholds and humidity-correction coefficients. Simulated nodes come from the built-in Powai city simulator."
           badges={(
             <>
               <span className="tech-badge tech-badge-clean">{physicalCount} physical</span>
@@ -234,7 +239,7 @@ export default function NodeManagement() {
             </>
           )}
           actions={(
-            <button className="tech-btn tech-btn-primary" onClick={() => { setShowForm(true); setEditNode(null); }}>
+            <button className="tech-btn tech-btn-primary" onClick={() => { setView('config'); setShowForm(true); setEditNode(null); }}>
               <Plus size={14} /> Add node
             </button>
           )}
@@ -246,12 +251,33 @@ export default function NodeManagement() {
           </div>
         )}
 
-        {showForm && !editNode && (
+        <div className="flex items-center gap-1 bg-white/70 p-1 rounded-xl border border-slate-200/80 w-fit">
+          {[['health', 'Node health', HeartPulse], ['config', 'Configuration', SlidersHorizontal]].map(([id, label, Icon]) => (
+            <button key={id} onClick={() => setView(id)}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all ${view === id ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80' : 'text-slate-500 hover:text-slate-900'}`}>
+              <Icon size={13} /> {label}
+            </button>
+          ))}
+        </div>
+
+        {view === 'health' && (
+          <div className="tech-card p-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
+              <div>
+                <div className="text-[14px] font-semibold text-slate-900">Node health</div>
+                <div className="text-[12px] text-slate-500">From packets the server received in the last hour. Live means a packet arrived within the node's upload interval.</div>
+              </div>
+            </div>
+            <DeviceHealthMonitor nodes={nodes.filter((n) => n.is_active !== false)} statusById={statusById} ageNow={ageNow} maxHeight={1400} />
+          </div>
+        )}
+
+        {view === 'config' && showForm && !editNode && (
           <NodeForm onSave={handleSave} onCancel={() => setShowForm(false)} />
         )}
 
         {/* Nodes Grid */}
-        {loading ? (
+        {view !== 'config' ? null : loading ? (
           <div className="p-12 text-center text-slate-400 font-mono text-xs">
             Loading hardware node configurations...
           </div>
@@ -282,7 +308,8 @@ export default function NodeManagement() {
                           </div>
                         </div>
 
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100/80 border border-slate-200 text-violet-700">
+                        <NodeStatusPill status={statusById[node.id]} age={ageNow(node.id)} compact />
+                        <span className="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100/80 border border-slate-200 text-violet-700">
                           {(node.control_mode || 'AUTONOMOUS').charAt(0) + (node.control_mode || 'AUTONOMOUS').slice(1).toLowerCase()}
                         </span>
                       </div>

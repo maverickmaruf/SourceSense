@@ -49,7 +49,7 @@ export default function EconomicAnalysis() {
   // Formatting for currency
   const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { 
     style: 'currency', 
-    currency: 'BDT', 
+    currency: 'INR', 
     maximumFractionDigits: 0,
     notation: 'compact'
   }).format(val);

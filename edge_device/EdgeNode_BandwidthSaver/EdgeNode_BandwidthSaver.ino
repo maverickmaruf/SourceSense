@@ -289,7 +289,9 @@ int postSample(const Sample &s) {
   payload += "\"PM10\":" + jsonNum(s.pm10, 1) + ",";
   payload += "\"MQ2\":" + String(s.mq2, 2) + ",";
   payload += "\"MQ7\":" + String(s.mq7, 2) + ",";
-  payload += "\"MQ135\":" + String(s.mq135, 2);
+  payload += "\"MQ135\":" + String(s.mq135, 2) + ",";
+  // Lets the cloud judge live/offline by the right interval (5 s or 2 min heartbeat)
+  payload += "\"upload_mode\":\"" + String(BANDWIDTH_SAVER ? "bandwidth_saver" : "continuous") + "\"";
   // No battery_level / is_solar_charging: this board has no battery monitor,
   // so it reports nothing rather than a fixed number.
   payload += "}";

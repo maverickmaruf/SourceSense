@@ -22,11 +22,14 @@ external_data: dict[str, list] = {
 }
 
 
-def record_dispatch(channel: str, payload: dict) -> None:
+def record_dispatch(channel: str, payload: dict) -> dict:
+    """Store a dispatch entry; returns the stored dict (callers may update it,
+    e.g. with the webhook delivery result)."""
     payload = {**payload, "received_at": datetime.now(timezone.utc).isoformat()}
     log = external_data.setdefault(channel, [])
     log.insert(0, payload)
     del log[MAX_ENTRIES:]
+    return payload
 
 
 @router.get("/logs")

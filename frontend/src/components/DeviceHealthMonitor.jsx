@@ -1,147 +1,162 @@
-import React from 'react';
-import { Battery, Sun, AlertTriangle, CheckCircle, Wrench, Wifi, WifiOff, Activity } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Battery, Sun, AlertTriangle, CheckCircle, Wrench, Wifi, WifiOff, Activity, Database, Plug } from 'lucide-react';
+import NodeStatusPill from './NodeStatusPill';
+import { isPhysicalNode } from '../utils/nodeKind';
+import { modeLabel } from '../utils/useNodeStatus';
 
-function getBatteryScore(level) {
-  if (level == null) return { score: 0, label: 'Unknown', color: '#64748b' };
-  if (level >= 50) return { score: 35, label: 'Healthy', color: '#16a34a' };
-  if (level >= 20) return { score: 20, label: 'Low', color: '#d97706' };
-  if (level >= 10) return { score: 10, label: 'Critical', color: '#ea580c' };
-  return { score: 0, label: 'Dead — Replace', color: '#dc2626' };
-}
+// Node health from what the server actually received in the last hour:
+// is it live, how complete is its data, how much do we trust its sensors.
+// Battery and solar only exist on simulated units; the ESP32 node is
+// USB/mains powered and has no battery monitor, so it is never scored on them.
 
-function getSolarScore(charging) {
-  if (charging == null) return { score: 0, label: 'Unknown', color: '#64748b' };
-  return charging
-    ? { score: 20, label: 'Charging', color: '#16a34a' }
-    : { score: 0, label: 'Panel Offline', color: '#dc2626' };
-}
+const MISSING_TEXT = {
+  pm: 'PM', pm10: 'PM10', pm_dual: 'PM near zero', humidity: 'humidity', temperature: 'temperature',
+  mq2: 'MQ-2', mq7: 'MQ-7', mq135: 'MQ-135',
+};
 
-function getTrustScore(trust) {
-  if (trust == null) return { score: 0, label: 'Not reported', color: '#64748b' };
-  const t = trust;
-  if (t >= 80) return { score: 30, label: 'Good', color: '#16a34a' };
-  if (t >= 50) return { score: 15, label: 'Degraded', color: '#d97706' };
-  return { score: 0, label: 'Faulty', color: '#dc2626' };
-}
-
-function getFreshnessScore(timestamp) {
-  if (!timestamp) return { score: 0, label: 'Offline', color: '#dc2626', ageMin: null };
-  const ageMs = Date.now() - new Date(timestamp).getTime();
-  const ageMin = Math.floor(ageMs / 60000);
-  if (ageMs < 5 * 60 * 1000) return { score: 15, label: 'Live', color: '#16a34a', ageMin };
-  if (ageMs < 15 * 60 * 1000) return { score: 8, label: 'Delayed', color: '#d97706', ageMin };
-  return { score: 0, label: 'Offline', color: '#dc2626', ageMin };
-}
-
-function MetricPill({ icon, label, value, color, subLabel }) {
-  return (
-    <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl p-2 shadow-sm">
-      <div className="flex items-center gap-1.5 mb-1">
-        <span style={{ color }}>{icon}</span>
-        <span className="text-[9px] text-slate-500 font-extrabold uppercase tracking-wider font-mono">{label}</span>
-      </div>
-      <div className="text-xs font-extrabold font-mono" style={{ color }}>{value}</div>
-      <div className="text-[9.5px] text-slate-400 font-medium truncate mt-0.5">{subLabel}</div>
-    </div>
-  );
-}
-
-function NodeHealthRow({ node, reading }) {
-  const battery = getBatteryScore(reading?.battery_level);
-  const solar = getSolarScore(reading?.is_solar_charging);
-  const trust = getTrustScore(reading?.sensor_trust_score);
-  const fresh = getFreshnessScore(reading?.timestamp);
-  // Nodes that report no battery or solar data (mains powered, like the ESP32
-  // node) are scored only on what they report, instead of being penalised.
-  const hasPower = reading?.battery_level != null;
-  const rawScore = battery.score + solar.score + trust.score + fresh.score;
-  const totalScore = hasPower ? rawScore : Math.round(((trust.score + fresh.score) / 45) * 100);
-
-  let status, statusColor, statusBg, StatusIcon;
-  if (totalScore >= 75) {
-    status = 'Healthy'; statusColor = '#16a34a'; statusBg = 'bg-emerald-50/70 border-emerald-200/80'; StatusIcon = CheckCircle;
-  } else if (totalScore >= 50) {
-    status = 'Monitor'; statusColor = '#d97706'; statusBg = 'bg-amber-50/70 border-amber-200/80'; StatusIcon = AlertTriangle;
-  } else if (totalScore >= 25) {
-    status = 'Needs maintenance'; statusColor = '#ea580c'; statusBg = 'bg-orange-50/70 border-orange-200/80'; StatusIcon = Wrench;
-  } else {
-    status = 'Critical'; statusColor = '#dc2626'; statusBg = 'bg-rose-50/70 border-rose-200/80'; StatusIcon = AlertTriangle;
+function scoreNode(node, st) {
+  const physical = isPhysicalNode(node);
+  const conn = st?.status === 'live' ? 40 : st?.status === 'delayed' ? 20 : 0;
+  const complete = st?.complete_pct != null ? st.complete_pct * 0.3 : 0;
+  const trust = st?.avg_trust != null ? Math.min(100, st.avg_trust) * 0.3 : 0;
+  let score = conn + complete + trust;
+  const issues = [];
+  if (!st || st.status === 'never') issues.push('No data received yet');
+  else if (st.status === 'offline') issues.push(physical ? 'Not sending: check power and Wi-Fi' : 'Not sending');
+  else if (st.status === 'delayed') issues.push('Packets are late');
+  if (st?.complete_pct != null && st.complete_pct < 90) issues.push(`Missing values in ${Math.round(100 - st.complete_pct)}% of packets: check sensor wiring`);
+  if (st?.avg_trust != null && st.avg_trust < 50) issues.push('Low sensor trust: clean or recalibrate');
+  if (!physical && st?.battery_level != null) {
+    if (st.battery_level < 20) { score -= 15; issues.push('Battery low: replace'); }
+    if (st.is_solar_charging === false) { score -= 5; issues.push('Solar panel not charging'); }
   }
+  // A single serious problem decides the band, whatever the other parts score
+  if (!st || st.status === 'never' || st.status === 'offline') score = Math.min(score, 20);
+  else if (st.status === 'delayed') score = Math.min(score, 70);
+  if (st?.avg_trust != null && st.avg_trust < 50) score = Math.min(score, 45);
+  if (st?.complete_pct != null && st.complete_pct < 90) score = Math.min(score, 70);
+  if (!physical && st?.battery_level != null && st.battery_level < 20) score = Math.min(score, 45);
+  return { physical, score: Math.max(0, Math.round(score)), issues };
+}
 
-  const isOnline = fresh.score > 0;
+function band(score) {
+  if (score >= 75) return { label: 'Healthy', color: '#16a34a', bg: 'bg-emerald-50/60 border-emerald-200/80', Icon: CheckCircle };
+  if (score >= 50) return { label: 'Monitor', color: '#d97706', bg: 'bg-amber-50/60 border-amber-200/80', Icon: AlertTriangle };
+  if (score >= 25) return { label: 'Needs maintenance', color: '#ea580c', bg: 'bg-orange-50/60 border-orange-200/80', Icon: Wrench };
+  return { label: 'Critical', color: '#dc2626', bg: 'bg-rose-50/60 border-rose-200/80', Icon: AlertTriangle };
+}
 
+function Metric({ icon, label, value, sub, color = '#334155' }) {
   return (
-    <div className={`backdrop-blur-md border rounded-2xl p-3.5 mb-2.5 transition-all duration-200 ${statusBg}`}>
-      <div className="flex items-center justify-between mb-2.5">
-        <div className="flex items-center gap-2">
-          {isOnline ? <Wifi size={14} className="text-emerald-600" /> : <WifiOff size={14} className="text-rose-600" />}
-          <span className="text-xs font-bold text-slate-900 truncate max-w-[200px]">
-            {node?.name ?? 'Unknown Node'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1 text-[11px] font-extrabold font-mono" style={{ color: statusColor }}>
-            <StatusIcon size={12} />
-            {status}
-          </span>
-          <span className="text-[10px] font-mono font-bold text-slate-700 bg-white/80 px-2 py-0.5 rounded-md border border-slate-200/80 shadow-sm">
-            {totalScore}/100
-          </span>
-        </div>
+    <div className="bg-white/80 border border-slate-200/80 rounded-xl p-2 h-full">
+      <div className="flex items-center gap-1.5 text-[10.5px] text-slate-500 font-semibold uppercase tracking-wide">
+        <span style={{ color }}>{icon}</span>{label}
       </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <MetricPill icon={<Battery size={11} />} label="Battery" value={reading?.battery_level != null ? `${reading.battery_level.toFixed(0)}%` : '—'} color={battery.color} subLabel={reading?.battery_level == null ? 'Not reported' : battery.label} />
-        <MetricPill icon={<Sun size={11} />} label="Solar" value={!hasPower || reading?.is_solar_charging == null ? '—' : reading.is_solar_charging ? 'ON' : 'OFF'} color={solar.color} subLabel={!hasPower || reading?.is_solar_charging == null ? 'Not reported' : solar.label} />
-        <MetricPill icon={<Activity size={11} />} label="Trust" value={reading?.sensor_trust_score != null ? `${Number(reading.sensor_trust_score).toFixed(0)}%` : '—'} color={trust.color} subLabel={trust.label} />
-        <MetricPill icon={<Wifi size={11} />} label="Signal" value={fresh.ageMin != null ? `${fresh.ageMin}m ago` : 'Offline'} color={fresh.color} subLabel={fresh.label} />
-      </div>
+      <div className="text-[13px] font-bold tabular-nums mt-0.5" style={{ color }}>{value}</div>
+      {sub && <div className="text-[10.5px] text-slate-400 truncate">{sub}</div>}
     </div>
   );
 }
 
-function SummaryChip({ count, label, color, pulse }) {
+function NodeRow({ node, st, age }) {
+  const { physical, score, issues } = scoreNode(node, st);
+  const b = band(score);
+  const live = st?.status === 'live';
+  const missing = (st?.missing_now || []).map((k) => MISSING_TEXT[k] || k);
   return (
-    <div className="flex-1 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3 text-center relative shadow-sm">
-      {pulse && count > 0 && (
-        <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+    <div className={`border rounded-2xl p-3.5 ${b.bg}`}>
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          {live ? <Wifi size={14} className="text-emerald-600 shrink-0" /> : <WifiOff size={14} className="text-rose-600 shrink-0" />}
+          <span className="text-[13px] font-semibold text-slate-900 truncate">{node.name}</span>
+          <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${physical ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>
+            {physical ? 'Physical' : 'Simulated'}
+          </span>
+          <NodeStatusPill status={st} age={age} />
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1 text-[12px] font-bold" style={{ color: b.color }}><b.Icon size={13} />{b.label}</span>
+          <span className="text-[11px] font-bold text-slate-700 bg-white/80 px-2 py-0.5 rounded-md border border-slate-200/80 tabular-nums">{score}/100</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+        <Metric icon={<Activity size={11} />} label="Packets, last hour" value={st?.packets_1h ?? 0}
+          sub={modeLabel(st?.mode) || '—'} />
+        <Metric icon={<Database size={11} />} label="Complete data"
+          value={st?.complete_pct != null ? `${Math.round(st.complete_pct)}%` : '—'}
+          sub={missing.length ? `Missing now: ${missing.join(', ')}` : 'All sensors reporting'}
+          color={st?.complete_pct == null ? '#64748b' : st.complete_pct >= 90 ? '#16a34a' : '#d97706'} />
+        <Metric icon={<Activity size={11} />} label="Sensor trust"
+          value={st?.avg_trust != null ? `${Math.round(st.avg_trust)}%` : '—'} sub="Average, last hour"
+          color={st?.avg_trust == null ? '#64748b' : st.avg_trust >= 80 ? '#16a34a' : st.avg_trust >= 50 ? '#d97706' : '#dc2626'} />
+        {physical ? (
+          <div className="md:col-span-2">
+            <Metric icon={<Plug size={11} />} label="Power" value="USB / mains" sub="No battery on this board" />
+          </div>
+        ) : (
+          <>
+            <Metric icon={<Battery size={11} />} label="Battery"
+              value={st?.battery_level != null ? `${Math.round(st.battery_level)}%` : '—'}
+              color={st?.battery_level == null ? '#64748b' : st.battery_level >= 50 ? '#16a34a' : st.battery_level >= 20 ? '#d97706' : '#dc2626'}
+              sub="Simulated unit" />
+            <Metric icon={<Sun size={11} />} label="Solar"
+              value={st?.is_solar_charging == null ? '—' : st.is_solar_charging ? 'Charging' : 'Not charging'}
+              color={st?.is_solar_charging === false ? '#dc2626' : '#16a34a'} sub="Simulated unit" />
+          </>
+        )}
+      </div>
+
+      {issues.length > 0 && (
+        <div className="mt-2 text-[12px] text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
+          {issues.map((t) => <span key={t} className="flex items-center gap-1"><Wrench size={11} className="text-slate-400" />{t}</span>)}
+        </div>
       )}
-      <div className="text-xl font-extrabold font-mono" style={{ color }}>{count}</div>
-      <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5" style={{ color }}>{label}</div>
     </div>
   );
 }
 
-export default function DeviceHealthMonitor({ nodes, latestReadings }) {
+function Chip({ count, label, color, active, onClick }) {
+  return (
+    <button onClick={onClick}
+      className={`flex-1 min-w-[120px] bg-white/80 border rounded-2xl p-3 text-center transition-all ${active ? 'border-violet-300 ring-2 ring-violet-100' : 'border-slate-200/80 hover:border-slate-300'}`}>
+      <div className="text-xl font-extrabold tabular-nums" style={{ color }}>{count}</div>
+      <div className="text-[11px] font-semibold mt-0.5" style={{ color }}>{label}</div>
+    </button>
+  );
+}
+
+export default function DeviceHealthMonitor({ nodes, statusById = {}, ageNow = () => null, maxHeight = 520 }) {
+  const [filter, setFilter] = useState('all');
+  const rows = useMemo(() => (nodes || []).map((node) => {
+    const st = statusById[node.id];
+    return { node, st, ...scoreNode(node, st) };
+  }).sort((a, b) => (b.physical - a.physical) || (a.score - b.score)), [nodes, statusById]);
+
   if (!nodes || nodes.length === 0) {
-    return <div className="p-8 text-slate-400 font-mono text-xs text-center">No nodes configured for SCADA monitoring.</div>;
+    return <div className="p-8 text-slate-400 text-[12px] text-center">No nodes yet.</div>;
   }
 
-  const scored = nodes.map((node) => {
-    const reading = latestReadings?.[node.id];
-    const b = getBatteryScore(reading?.battery_level).score;
-    const s = getSolarScore(reading?.is_solar_charging).score;
-    const t = getTrustScore(reading?.sensor_trust_score).score;
-    const f = getFreshnessScore(reading?.timestamp).score;
-    return { node, reading, totalScore: b + s + t + f };
-  }).sort((a, b) => a.totalScore - b.totalScore);
-
-  const criticalCount = scored.filter((s) => s.totalScore < 25).length;
-  const maintenanceCount = scored.filter((s) => s.totalScore >= 25 && s.totalScore < 50).length;
-  const healthyCount = scored.filter((s) => s.totalScore >= 75).length;
+  const notLive = (r) => !r.st || r.st.status !== 'live';
+  const live = rows.filter((r) => !notLive(r)).length;
+  const down = rows.filter(notLive).length;
+  const maint = rows.filter((r) => r.score < 50).length;
+  const shown = rows.filter((r) => filter === 'all'
+    || (filter === 'live' && !notLive(r))
+    || (filter === 'down' && notLive(r))
+    || (filter === 'maint' && r.score < 50));
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-3 mb-3">
-        <SummaryChip count={healthyCount} label="Healthy nodes" color="#16a34a" />
-        <SummaryChip count={maintenanceCount} label="Need maintenance" color="#ea580c" />
-        <SummaryChip count={criticalCount} label="Critical alerts" color="#dc2626" pulse={criticalCount > 0} />
+      <div className="flex gap-3 flex-wrap">
+        <Chip count={rows.length} label="All nodes" color="#475569" active={filter === 'all'} onClick={() => setFilter('all')} />
+        <Chip count={live} label="Live now" color="#16a34a" active={filter === 'live'} onClick={() => setFilter('live')} />
+        <Chip count={down} label="Late or offline" color="#dc2626" active={filter === 'down'} onClick={() => setFilter('down')} />
+        <Chip count={maint} label="Need maintenance" color="#ea580c" active={filter === 'maint'} onClick={() => setFilter('maint')} />
       </div>
-
-      <div className="max-h-[460px] overflow-y-auto pr-1 space-y-1">
-        {scored.map(({ node, reading }) => (
-          <NodeHealthRow key={node.id} node={node} reading={reading} />
-        ))}
+      <div className="overflow-y-auto pr-1 space-y-2.5" style={{ maxHeight }}>
+        {shown.map(({ node, st }) => <NodeRow key={node.id} node={node} st={st} age={ageNow(node.id)} />)}
+        {shown.length === 0 && <div className="p-6 text-center text-[12px] text-slate-400">No nodes in this group.</div>}
       </div>
     </div>
   );

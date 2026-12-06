@@ -118,12 +118,12 @@ export default function AppNavbar({
 
         {/* Status: connection, dispatched actions, local time */}
         <div className="flex items-center gap-1 pl-1.5 pr-1 py-1 rounded-full bg-white/60 border border-white/80 text-[12px] shadow-sm">
-          <span className="flex items-center gap-1.5 px-2" title={wsConnected ? 'Live connection to the server' : 'Not connected'}>
+          <span className="flex items-center gap-1.5 px-2" title={wsConnected ? 'This page has a live connection to the server (node status is shown per node)' : 'This page is not connected to the server'}>
             <span className="relative flex h-2 w-2">
               {wsConnected && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />}
               <span className={`relative inline-flex rounded-full h-2 w-2 ${wsConnected ? 'bg-emerald-500' : 'bg-rose-500'}`} />
             </span>
-            <span className="font-semibold text-slate-700">{wsConnected ? 'Live' : 'Offline'}</span>
+            <span className="font-semibold text-slate-700">{wsConnected ? 'Server live' : 'Server offline'}</span>
           </span>
           <span className="w-px h-4 bg-slate-200" />
           <span className={`flex items-center gap-1.5 px-2 ${activeRelaysCount > 0 ? 'text-rose-600' : 'text-slate-500'}`}
