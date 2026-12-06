@@ -2,13 +2,15 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.database import create_all_tables, seed_essential_nodes
+from app.database import create_all_tables, get_db, seed_essential_nodes
 from app.routers import readings, nodes, events, export, forecast, classifier, ws, label_sessions, external_apis
 from app.routers.evidence import validation_router, impact_router
+from app.routers import settings as settings_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s – %(message)s")
 logger = logging.getLogger(__name__)
@@ -48,8 +50,8 @@ async def lifespan(app: FastAPI):
     from app.security import device_auth_enabled
     if not device_auth_enabled():
         logger.warning(
-            "DEVICE_KEYS is not set: sensor uploads are accepted without a key. "
-            "Set DEVICE_KEYS on any public deployment."
+            "DEVICE_KEYS is not set. Uploads need a key only if device key protection "
+            "is switched on in Settings (keys can be added there too)."
         )
     if not settings.admin_api_key:
         logger.warning("ADMIN_API_KEY is not set: node and training-data changes are only accepted from localhost.")
@@ -93,6 +95,7 @@ app.include_router(label_sessions.router)
 app.include_router(external_apis.router)
 app.include_router(validation_router)
 app.include_router(impact_router)
+app.include_router(settings_router.router)
 
 
 
@@ -103,11 +106,16 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 @app.get("/health", tags=["health"])
-async def health():
-    from app.security import device_auth_enabled
+async def health(db: AsyncSession = Depends(get_db)):
+    from app.security import load_device_auth, merged_keys, protection_active
+    try:
+        protection, stored = await load_device_auth(db)
+        device_auth = "on" if protection_active(protection, merged_keys(stored)) else "off"
+    except Exception:  # health must answer even if the DB is still waking up
+        device_auth = "unknown"
     return {
         "status": "ok",
-        "device_auth": "on" if device_auth_enabled() else "off",
+        "device_auth": device_auth,
         "admin_auth": "key" if settings.admin_api_key else "localhost-only",
         "simulator": "on" if settings.simulator_enabled else "off",
     }

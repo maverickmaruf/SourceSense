@@ -6,6 +6,7 @@ import EventLog from './pages/EventLog';
 import JudgeView from './pages/JudgeView';
 import Validation from './pages/Validation';
 import Impact from './pages/Impact';
+import Settings from './pages/Settings';
 import useInteractiveMotion from './utils/useInteractiveMotion';
 import './index.css';
 
@@ -52,6 +53,7 @@ function AnimatedRoutes() {
         <Route path="/validation" element={<Validation />} />
         <Route path="/impact" element={<Impact />} />
         <Route path="/judge" element={<JudgeView />} />
+        <Route path="/settings" element={<Settings />} />
       </Routes>
     </div>
   );

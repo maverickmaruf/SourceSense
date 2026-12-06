@@ -98,6 +98,20 @@ export const api = {
   deleteImpactRun: (id) => fetch(`${API_BASE}/api/v1/impact/runs/${id}`, {
     method: 'DELETE', headers: adminHeaders()
   }).then(r => { if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Admin key needed' : `HTTP ${r.status}`); }),
+  // Settings page
+  getDeviceAuth: () => fetch(`${API_BASE}/api/v1/settings/device-auth`).then(jsonOrThrow),
+  setDeviceAuth: (enabled) => fetch(`${API_BASE}/api/v1/settings/device-auth`, {
+    method: 'PUT', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ enabled }),
+  }).then(jsonOrThrow),
+  addDeviceKey: (nodeId, key) => fetch(`${API_BASE}/api/v1/settings/device-auth/keys`, {
+    method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(key ? { node_id: String(nodeId), key } : { node_id: String(nodeId) }),
+  }).then(jsonOrThrow),
+  deleteDeviceKey: (nodeId) => fetch(`${API_BASE}/api/v1/settings/device-auth/keys/${encodeURIComponent(nodeId)}`, {
+    method: 'DELETE', headers: adminHeaders(),
+  }).then(jsonOrThrow),
+  getPlaybook: () => fetch(`${API_BASE}/api/v1/settings/playbook`).then(jsonOrThrow),
+  previewPlaybook: (q) => fetch(`${API_BASE}/api/v1/settings/playbook/preview?${new URLSearchParams(q)}`).then(jsonOrThrow),
   datasetCsvUrl: (nodeId) => `${API_BASE}/api/v1/classifier/dataset.csv${nodeId ? `?node_id=${nodeId}` : ''}`,
 };
 

@@ -11,8 +11,10 @@ import {
   List,
   Activity,
   Pause,
-  Play
+  Play,
+  Download,
 } from 'lucide-react';
+import { api } from '../utils/api';
 import QualityFlagBadge from './QualityFlagBadge';
 
 function PMBar({ label, value, maxVal, color, spikeThreshold }) {
@@ -62,7 +64,7 @@ export default function LiveReadingsCard({
   selectedNode = null
 }) {
   // Extra view mode state is only exposed when viewing the physical ESP32 node
-  const [viewMode, setViewMode] = useState('array'); // 'array' | 'stream' | 'esp32'
+  const [viewMode, setViewMode] = useState('array'); // 'array' | 'stream'
   const [streamPaused, setStreamPaused] = useState(false);
   const [frozenStream, setFrozenStream] = useState([]);
 
@@ -104,11 +106,6 @@ export default function LiveReadingsCard({
 
   const streamReadings = (readings && readings.length > 0 ? readings : [reading]).slice(0, 25);
 
-  const esp32Channels = [
-    { pin: 'GPIO 34 (ADC1)', sensor: 'MQ-2', target: 'Smoke / LPG / Combustibles', val: reading.mq2, warn: 400 },
-    { pin: 'GPIO 35 (ADC1)', sensor: 'MQ-7', target: 'Carbon Monoxide (CO)', val: reading.mq7, warn: 300 },
-    { pin: 'GPIO 32 (ADC1)', sensor: 'MQ-135', target: 'VOCs / NH3 / Air Quality', val: reading.mq135, warn: 400 },
-  ];
 
   return (
     <div className="tech-card bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
@@ -156,18 +153,6 @@ export default function LiveReadingsCard({
               >
                 <List size={11} />
                 <span>Packet stream</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('esp32')}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all ${
-                  activeView === 'esp32'
-                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Cpu size={11} />
-                <span>ESP32 pins</span>
               </button>
             </div>
           )}
@@ -325,6 +310,7 @@ export default function LiveReadingsCard({
                 {selectedNode?.name || 'Physical Node'} — Continuous Packet Feed ({streamReadings.length} packets)
               </span>
             </div>
+            <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -340,13 +326,23 @@ export default function LiveReadingsCard({
               {streamPaused ? <Play size={11} className="text-emerald-600" /> : <Pause size={11} className="text-amber-600" />}
               <span>{streamPaused ? 'Resume Feed' : 'Pause View'}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => api.exportCSV(selectedNode?.id)}
+              title="Every packet this node has sent, with date and time, all columns"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold bg-violet-600 border border-violet-600 text-white hover:bg-violet-700"
+            >
+              <Download size={11} />
+              <span>Download all</span>
+            </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto max-h-[270px] overflow-y-auto rounded-lg border border-slate-200/80 bg-white">
             <table className="w-full text-left font-mono text-[10.5px]">
               <thead className="bg-slate-50 text-slate-500 uppercase text-[9.5px] sticky top-0 border-b border-slate-200">
                 <tr>
-                  <th className="p-2">Time</th>
+                  <th className="p-2">Date and time</th>
                   <th className="p-2">PM1.0</th>
                   <th className="p-2">PM2.5</th>
                   <th className="p-2">PM10</th>
@@ -363,7 +359,7 @@ export default function LiveReadingsCard({
                 {(streamPaused ? frozenStream : streamReadings).map((pkt, idx) => (
                   <tr key={pkt.id || idx} className={idx === 0 ? 'bg-emerald-50/40 font-semibold' : 'hover:bg-slate-50/70'}>
                     <td className="p-2 text-slate-600 whitespace-nowrap">
-                      {pkt.timestamp ? new Date(pkt.timestamp).toLocaleTimeString() : '—'}
+                      {pkt.timestamp ? new Date(pkt.timestamp).toLocaleString([], { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}
                     </td>
                     <td className="p-2 text-slate-700">{pkt.pm1_0_raw != null ? Number(pkt.pm1_0_raw).toFixed(1) : '—'}</td>
                     <td className="p-2 text-slate-800">{pkt.pm2_5_raw != null ? Number(pkt.pm2_5_raw).toFixed(1) : '—'}</td>
@@ -389,78 +385,6 @@ export default function LiveReadingsCard({
         </div>
       )}
 
-      {/* VIEW 3: ESP32 Pinout & 12-bit/10-bit ADC Diagnostic Matrix */}
-      {activeView === 'esp32' && isPhysicalNode && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-500 uppercase">
-              <span>ESP32 analog gas channels (12-bit → 10-bit)</span>
-              <span className="text-emerald-700">ADC_11db</span>
-            </div>
-            <div className="space-y-2">
-              {esp32Channels.map((ch) => {
-                const norm10 = ch.val != null ? Number(ch.val) : null;
-                const est12 = norm10 != null ? Math.round(norm10 * 4) : null;
-                const isHigh = norm10 != null && norm10 > ch.warn;
-                return (
-                  <div key={ch.sensor} className="p-2 rounded-lg bg-white border border-slate-200/80 flex items-center justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-extrabold text-xs text-slate-900">{ch.sensor}</span>
-                        <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                          {ch.pin}
-                        </span>
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{ch.target}</div>
-                    </div>
-                    <div className="text-right font-mono">
-                      <div className={`text-xs font-extrabold ${isHigh ? 'text-rose-600' : 'text-slate-900'}`}>
-                        {norm10 != null ? `${norm10.toFixed(1)} / 1023` : '—'}
-                      </div>
-                      <div className="text-[9.5px] text-slate-400">
-                        {est12 != null ? `~${est12} raw (12-bit)` : '—'}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2 font-mono text-[10.5px]">
-            <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase">
-              <span>ESP32 digital bus & stream policy</span>
-              <span className="text-violet-700">NODE #{selectedNode?.id ?? 30}</span>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-slate-200/80 space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-slate-500">PMS7003 UART2 (GPIO 16/17):</span>
-                <span className="font-bold text-slate-800">
-                  {reading.pm2_5_raw != null ? `${Number(reading.pm1_0_raw || 0).toFixed(0)} / ${Number(reading.pm2_5_raw).toFixed(0)} / ${Number(reading.pm10_raw || 0).toFixed(0)} µg/m³` : '—'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">DHT22 Bus (GPIO 4):</span>
-                <span className="font-bold text-slate-800">
-                  {reading.temperature_c != null ? `${Number(reading.temperature_c).toFixed(1)}°C` : '—'} | {reading.humidity_percent != null ? `${Number(reading.humidity_percent).toFixed(1)}%` : '—'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">On-device actuator:</span>
-                <span className="font-bold text-slate-800">None (sensing only, actions dispatched by cloud)</span>
-              </div>
-              <div className="flex justify-between border-t border-slate-100 pt-1.5 mt-1.5">
-                <span className="text-slate-500">Upload policy:</span>
-                <span className="font-extrabold text-emerald-700">Continuous 5s (EdgeNode firmware)</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">TinyML model input:</span>
-                <span className="font-bold text-violet-700">7-Feature (MQ2, MQ7, MQ135)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Quality Flags Ribbon */}
       <div className="mt-3 pt-2.5 border-t border-slate-100">

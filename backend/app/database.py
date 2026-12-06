@@ -32,7 +32,7 @@ async def get_db():
 async def create_all_tables():
     """Create all tables on startup (idempotent)."""
     async with engine.begin() as conn:
-        from app.models import node, reading, event, alert, label_session, impact_run  # noqa: F401 – register models
+        from app.models import node, reading, event, alert, label_session, impact_run, app_setting  # noqa: F401 – register models
         await conn.run_sync(Base.metadata.create_all)
 
     # Auto-migration: add columns that create_all cannot add to existing tables.
