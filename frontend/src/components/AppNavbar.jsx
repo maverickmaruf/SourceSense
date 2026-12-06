@@ -10,6 +10,7 @@ import {
   Clock,
   Scale,
   FlaskConical,
+  Settings2,
 } from 'lucide-react';
 
 // Last position of the active-tab pill. Each page mounts its own navbar, so remembering
@@ -62,6 +63,7 @@ export default function AppNavbar({
     { path: '/validation', label: 'Validation', icon: Scale },
     { path: '/impact', label: 'Impact', icon: FlaskConical },
     { path: '/judge', label: 'Simulation', icon: Sliders },
+    { path: '/settings', label: 'Settings', icon: Settings2 },
   ];
 
   return (

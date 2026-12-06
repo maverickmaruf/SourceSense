@@ -31,7 +31,7 @@ from app.services.action_dispatch import dispatch_action
 from app.services import alert_dispatcher
 
 from app.services.trust import calculate_sensor_trust
-from app.security import check_device_key
+from app.security import check_device_key_db
 from app.services.event_manager import event_manager
 from app.services.ai import generate_forecast, optimize_intervention, safety_gate
 
@@ -106,7 +106,7 @@ async def ingest_reading(
 
     Needs an X-Device-Key header for this node when DEVICE_KEYS is configured.
     """
-    check_device_key(payload.node_id, x_device_key)
+    await check_device_key_db(db, payload.node_id, x_device_key)
     # ── Fetch node ────────────────────────────────────────────────────────────
     result = await db.execute(select(Node).where(Node.id == payload.node_id))
     node: Optional[Node] = result.scalar_one_or_none()

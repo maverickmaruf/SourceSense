@@ -36,7 +36,25 @@ DERIVED_COLUMNS = [
     "quality_flags", "action_plan",
 ]
 
-CSV_HEADERS = [h for h, _ in HARDWARE_COLUMNS] + DERIVED_COLUMNS
+# Date and time in the deployment's local time zone (LOCAL_TIMEZONE, default
+# Asia/Dhaka) right after the UTC timestamp, so a spreadsheet reads naturally.
+LOCAL_COLUMNS = ["Local_date", "Local_time"]
+
+CSV_HEADERS = ["Timestamp"] + LOCAL_COLUMNS + [h for h, _ in HARDWARE_COLUMNS[1:]] + DERIVED_COLUMNS
+
+
+def _local_parts(ts: datetime | None) -> tuple[str, str]:
+    if ts is None:
+        return "", ""
+    from datetime import timezone
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+    from app.config import settings
+    aware = ts if ts.tzinfo is not None else ts.replace(tzinfo=timezone.utc)
+    try:
+        local = aware.astimezone(ZoneInfo(settings.local_timezone or "Asia/Dhaka"))
+    except ZoneInfoNotFoundError:
+        local = aware
+    return local.strftime("%Y-%m-%d"), local.strftime("%H:%M:%S")
 
 
 def iso_utc(ts: datetime | None) -> str | None:
@@ -63,7 +81,8 @@ def reading_to_dict(r: Reading) -> dict[str, Any]:
 
 def reading_to_csv_row(r: Reading) -> list[Any]:
     d = reading_to_dict(r)
-    row: list[Any] = [d[attr] for _, attr in HARDWARE_COLUMNS]
+    row: list[Any] = [d["timestamp"], *_local_parts(r.timestamp)]
+    row += [d[attr] for _, attr in HARDWARE_COLUMNS[1:]]
     for attr in DERIVED_COLUMNS:
         v = d[attr]
         if attr in ("quality_flags", "action_plan"):

@@ -23,8 +23,6 @@ function when(iso) {
 export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connected, packets, lastPacketAt }) {
   const [summary, setSummary] = useState(null);
   const [now, setNow] = useState(Date.now());
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
 
   useEffect(() => {
     if (!nodeId) return undefined;
@@ -84,22 +82,14 @@ export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connecte
       </div>
 
       <div className="flex items-center gap-2 ml-auto">
-        <label className="text-[11px] text-slate-500 flex items-center gap-1">
-          From
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="tech-input text-xs py-1 px-2 w-[130px]" />
-        </label>
-        <label className="text-[11px] text-slate-500 flex items-center gap-1">
-          To
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="tech-input text-xs py-1 px-2 w-[130px]" />
-        </label>
         <button
           className="tech-btn"
           disabled={!nodeId || summary?.count === 0}
-          onClick={() => api.exportCSV(nodeId, { from, to })}
-          title="Every stored reading in the range, all columns. Leave the dates empty for the whole record."
+          onClick={() => api.exportCSV(nodeId)}
+          title="Every reading stored for this node, with date and time, all columns"
         >
           <Download size={13} />
-          <span>{from || to ? 'Download range' : 'Download all'}</span>
+          <span>Download all</span>
         </button>
       </div>
     </div>
