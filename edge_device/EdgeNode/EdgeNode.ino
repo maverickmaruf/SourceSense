@@ -3,6 +3,7 @@
 #include <HTTPClient.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include <esp_system.h>
 #include <sys/time.h>
 #include <time.h>
 #include "model.h"
@@ -395,6 +396,28 @@ void keepWifiAlive(unsigned long nowMs) {
   WiFi.begin(ssid, password);
 }
 
+// Why the board last restarted. "brownout" means the supply voltage dipped:
+// almost always the Wi-Fi radio starting while the MQ heaters and PMS7003
+// pull current from the same weak 5 V line.
+const char *resetReasonText(esp_reset_reason_t r) {
+  switch (r) {
+    case ESP_RST_POWERON:  return "power on";
+    case ESP_RST_BROWNOUT: return "BROWNOUT (supply voltage dipped: check the 5 V supply)";
+    case ESP_RST_PANIC:    return "crash (panic)";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:      return "watchdog";
+    case ESP_RST_SW:       return "software restart";
+    case ESP_RST_EXT:      return "reset pin";
+    case ESP_RST_DEEPSLEEP:return "wake from deep sleep";
+    default:               return "other";
+  }
+}
+
+// Power-up order: let the MQ heaters and PMS7003 fan take their start-up
+// current first, then start Wi-Fi (the radio's own peaks are 300-500 mA).
+const unsigned long POWER_SETTLE_MS = 4000;
+
 // =======================================
 // SETUP
 // =======================================
@@ -418,8 +441,17 @@ void setup() {
   Serial.println("            PMS7003 + DHT22");
   Serial.println("========================================");
 
+  const esp_reset_reason_t resetReason = esp_reset_reason();
+  Serial.printf("Last restart: %s\n", resetReasonText(resetReason));
+
+  // Stagger the start-up load so the supply is not hit by heaters and radio at once.
+  Serial.printf("Letting sensor heaters settle for %lu s before Wi-Fi...\n", POWER_SETTLE_MS / 1000UL);
+  delay(resetReason == ESP_RST_BROWNOUT ? 2 * POWER_SETTLE_MS : POWER_SETTLE_MS);
+
   Serial.print("Connecting to WiFi");
   WiFi.mode(WIFI_STA);
+  // Lower transmit power = smaller current peaks; ample for a router in the same room/hall.
+  WiFi.setTxPower(WIFI_POWER_11dBm);
   WiFi.setAutoReconnect(true);
   WiFi.begin(ssid, password);
   // Start SNTP now; it syncs by itself whenever the network comes up.
