@@ -24,6 +24,16 @@ Bandwidth saver details:
 - The local AQI uses PM2.5/PM10 only (`calculateAQI` in the sketch). The cloud
   recomputes the official CPCB AQI with humidity correction.
 
+## No made-up values
+
+- A failed DHT22 read is sent as `"Temperature_C": null` / `"Humidity_Percent": null`,
+  and a stale PMS7003 frame as `null` PM values. Nothing is replaced by a fixed
+  number (older firmware sent 25 °C / 60 % / PM 0). The cloud flags these as
+  `no_data`, computes no AQI without PM, and the classifier abstains.
+- Local inference is skipped (`Class=no_data`) when its inputs are missing.
+- The board has no battery monitor, so `battery_level` and `is_solar_charging`
+  are not sent at all.
+
 ## No lost packets (store and forward)
 
 Every sample that should go to the cloud is put in a queue in RAM first and is
