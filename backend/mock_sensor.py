@@ -6,6 +6,11 @@ import sys
 
 API_URL = "http://localhost:8000/api/v1"
 
+import os as _os
+# Optional keys for a server that requires them (DEVICE_KEYS / ADMIN_API_KEY).
+DEVICE_HEADERS = {"X-Device-Key": _os.environ["DEVICE_KEY"]} if _os.environ.get("DEVICE_KEY") else {}
+ADMIN_HEADERS = {"X-Admin-Key": _os.environ["ADMIN_API_KEY"]} if _os.environ.get("ADMIN_API_KEY") else {}
+
 # Define our virtual nodes tailored to Gazipur DUET and surroundings
 VIRTUAL_NODES = [
     {"name": "Gazipur City 01", "location_lat": 23.9999, "location_lon": 90.4203, "zone": "Gazipur", "type": "industrial_emissions"},
@@ -22,7 +27,7 @@ def get_or_create_node(node_info):
         nodes = requests.get(f"{API_URL}/nodes").json()
         for n in nodes:
             if n.get("name") == node_info["name"]:
-                requests.patch(f"{API_URL}/nodes/{n['id']}", json={
+                requests.patch(f"{API_URL}/nodes/{n['id']}", headers=ADMIN_HEADERS, json={
                     "name": node_info["name"],
                     "location_lat": node_info["location_lat"],
                     "location_lon": node_info["location_lon"],
@@ -35,7 +40,7 @@ def get_or_create_node(node_info):
                 return n["id"]
         
         # Create it
-        res = requests.post(f"{API_URL}/nodes", json={
+        res = requests.post(f"{API_URL}/nodes", headers=ADMIN_HEADERS, json={
             "name": node_info["name"],
             "location_lat": node_info["location_lat"],
             "location_lon": node_info["location_lon"],
@@ -111,7 +116,7 @@ def main():
             payload["PM10"] = pm10_val + random.uniform(800, 1200)
             
         try:
-            res = requests.post(f"{API_URL}/readings", json=payload)
+            res = requests.post(f"{API_URL}/readings", json=payload, headers=DEVICE_HEADERS)
             if res.status_code != 201:
                 print(f"Error: {res.text}")
         except Exception as e:

@@ -6,6 +6,11 @@ import argparse
 
 API_URL = "http://localhost:8000/api/v1"
 
+import os as _os
+# Optional keys for a server that requires them (DEVICE_KEYS / ADMIN_API_KEY).
+DEVICE_HEADERS = {"X-Device-Key": _os.environ["DEVICE_KEY"]} if _os.environ.get("DEVICE_KEY") else {}
+ADMIN_HEADERS = {"X-Admin-Key": _os.environ["ADMIN_API_KEY"]} if _os.environ.get("ADMIN_API_KEY") else {}
+
 def create_test_node(name, lat, lon, zone):
     try:
         nodes = requests.get(f"{API_URL}/nodes").json()
@@ -14,7 +19,7 @@ def create_test_node(name, lat, lon, zone):
                 print(f"Node '{name}' already exists with ID: {n['id']}")
                 return n["id"]
         
-        res = requests.post(f"{API_URL}/nodes", json={
+        res = requests.post(f"{API_URL}/nodes", headers=ADMIN_HEADERS, json={
             "name": name,
             "location_lat": lat,
             "location_lon": lon,
@@ -81,7 +86,7 @@ def send_test_reading(node_id, pm10_val, event_type="construction_dust"):
         "MQ135": mq135
     }
     
-    res = requests.post(f"{API_URL}/readings", json=payload)
+    res = requests.post(f"{API_URL}/readings", json=payload, headers=DEVICE_HEADERS)
     if res.status_code == 201:
         print(f"Sent reading for {event_type}: PM10={pm10_val}")
     else:

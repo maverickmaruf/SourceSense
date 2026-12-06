@@ -1,9 +1,13 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Box, Sphere } from '@react-three/drei';
-import { Activity, AlertTriangle, Server, Leaf, Settings2, Sliders, CheckCircle, RefreshCcw, Zap, Radio } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
+import { Activity, AlertTriangle, Server, Leaf, Settings2, CheckCircle, RefreshCcw, Zap, Radio } from 'lucide-react';
+import { LineChart, Line, CartesianGrid, Legend, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import AppNavbar from '../components/AppNavbar';
+import PageHeader from '../components/ui/PageHeader';
+import { api } from '../utils/api';
+import { isPhysicalNode } from '../utils/nodeKind';
 
 // --- State Machine Interfaces & Logic ---
 const NODE_STATES = {
@@ -15,9 +19,16 @@ const NODE_STATES = {
 
 const STATE_COLORS = {
   [NODE_STATES.NORMAL]: '#10B981', // Emerald
-  [NODE_STATES.ACTIVE]: '#0284C7', // Blue
+  [NODE_STATES.ACTIVE]: '#7c5cff', // Blue
   [NODE_STATES.PENDING_ACTION]: '#D97706', // Amber
   [NODE_STATES.FAULT]: '#DC2626', // Crimson
+};
+
+const STATE_LABELS = {
+  [NODE_STATES.NORMAL]: 'Normal',
+  [NODE_STATES.ACTIVE]: 'Action dispatched',
+  [NODE_STATES.PENDING_ACTION]: 'Pending (persistence delay)',
+  [NODE_STATES.FAULT]: 'Sensor fault',
 };
 
 const initialNodes = [
@@ -88,7 +99,7 @@ const DigitalTwin = ({ nodeState, overrideLevel }) => {
         />
       </Box>
 
-      {/* Mist Cloud in ACTIVE state */}
+      {/* Pulse cloud while an action is dispatched */}
       {nodeState === NODE_STATES.ACTIVE && (
         <Sphere ref={particleRef} args={[1.5, 32, 32]}>
           <meshStandardMaterial
@@ -109,24 +120,59 @@ export default function JudgeView() {
   const [overrideLevel, setOverrideLevel] = useState(50);
 
   // Derived stats
-  const totalDust = nodes.reduce((acc, n) => acc + n.dustRemoved, 0).toFixed(2);
+  const pendingCount = nodes.filter((n) => n.state === NODE_STATES.PENDING_ACTION).length;
   const activeCount = nodes.filter((n) => n.state === NODE_STATES.ACTIVE).length;
   const faultCount = nodes.filter((n) => n.state === NODE_STATES.FAULT).length;
 
-  // Deterministic Timeseries Data
-  const sparklineData = useMemo(() => {
-    return Array.from({ length: 20 }).map((_, i) => ({
-      time: i,
-      pm25: selectedNode.state === NODE_STATES.FAULT ? 0 : Math.round(selectedNode.pm25 + Math.sin(i * 0.8) * 4),
-      pm10: selectedNode.state === NODE_STATES.FAULT ? 0 : Math.round(selectedNode.pm10 + Math.cos(i * 0.8) * 8),
-    }));
-  }, [selectedNode]);
+  // Real recorded readings from the physical node (not the sandbox), so the page shows what the hardware measures.
+  const [physical, setPhysical] = useState(null);
+  const [recorded, setRecorded] = useState([]);
+  const [transitions, setTransitions] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const list = await api.getNodes();
+        const node = (Array.isArray(list) ? list : []).find(isPhysicalNode);
+        if (!alive) return;
+        setPhysical(node || null);
+        if (!node) return;
+        const rows = await api.getReadings(node.id, 120);
+        if (!alive || !Array.isArray(rows)) return;
+        setRecorded(rows
+          .filter(r => r.is_synthetic !== true)
+          .map(r => ({
+            t: new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(r.timestamp) ? r.timestamp : `${r.timestamp}Z`)
+              .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
+            ts: r.timestamp,
+            pm25: r.pm2_5_corrected ?? r.pm2_5_raw,
+            pm10: r.pm10_corrected ?? r.pm10_raw,
+          }))
+          .sort((a, b) => (a.ts < b.ts ? -1 : 1)));
+      } catch {
+        if (alive) setRecorded([]);
+      }
+    };
+    load();
+    const timer = setInterval(load, 15000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
+
+  const logTransition = (node, to) => {
+    if (node.state === to) return;
+    setTransitions(prev => [
+      { at: new Date().toLocaleTimeString([], { hour12: false }), id: node.id, location: node.location, from: node.state, to },
+      ...prev,
+    ].slice(0, 12));
+  };
 
   const handleNodeClick = (n) => {
     setSelectedNode(n);
   };
 
   const triggerFault = () => {
+    logTransition(selectedNode, NODE_STATES.FAULT);
     const updated = nodes.map((n) =>
       n.id === selectedNode.id ? { ...n, state: NODE_STATES.FAULT, pm25: 0, pm10: 0, flow: 0 } : n
     );
@@ -135,6 +181,7 @@ export default function JudgeView() {
   };
 
   const triggerActive = () => {
+    logTransition(selectedNode, NODE_STATES.ACTIVE);
     const updated = nodes.map((n) =>
       n.id === selectedNode.id ? { ...n, state: NODE_STATES.ACTIVE, pm25: 45, pm10: 80, flow: 120 } : n
     );
@@ -143,6 +190,7 @@ export default function JudgeView() {
   };
 
   const triggerNormal = () => {
+    logTransition(selectedNode, NODE_STATES.NORMAL);
     const updated = nodes.map((n) =>
       n.id === selectedNode.id ? { ...n, state: NODE_STATES.NORMAL, pm25: 15, pm10: 28, flow: 0 } : n
     );
@@ -151,6 +199,7 @@ export default function JudgeView() {
   };
 
   const triggerPending = () => {
+    logTransition(selectedNode, NODE_STATES.PENDING_ACTION);
     const updated = nodes.map((n) =>
       n.id === selectedNode.id ? { ...n, state: NODE_STATES.PENDING_ACTION, pm25: 65, pm10: 110, flow: 0 } : n
     );
@@ -161,10 +210,11 @@ export default function JudgeView() {
   const resetAllNodes = () => {
     setNodes(initialNodes);
     setSelectedNode(initialNodes[1]);
+    setTransitions([]);
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen bg-transparent text-slate-900 flex flex-col font-sans selection:bg-violet-100 selection:text-violet-900">
       <AppNavbar
         nodes={nodes.map((n) => ({ id: n.id, name: `${n.id} - ${n.location}` }))}
         selectedNodeId={selectedNode.id}
@@ -177,41 +227,25 @@ export default function JudgeView() {
 
       <main className="flex-1 max-w-[1780px] w-full mx-auto px-4 py-4 space-y-4">
         {/* Judge Protocol Banner */}
-        <div className="tech-card p-4 bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50/90 border border-blue-200/80 flex items-center justify-center text-blue-700 shadow-sm">
-              <Sliders size={20} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-[15px] text-slate-900 tracking-tight">
-                  SYSTEM SIMULATION & EVALUATION SUITE
-                </span>
-                <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80 uppercase">
-                  SIMULATION SANDBOX
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 m-0">
-                Live State-Machine Simulation, Fault Injection Testing, and Actuation Verification Suite
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
+        <PageHeader
+          eyebrow="Simulation"
+          title="State machine sandbox"
+          description="A scripted, in-browser sandbox (no API data) showing how each node reacts to a dispatched action, a pending delay and an injected sensor fault."
+          badges={<span className="tech-badge tech-badge-cyber">Sandbox</span>}
+          actions={(
             <button onClick={resetAllNodes} className="tech-btn text-xs">
-              <RefreshCcw size={13} />
-              <span>Reset Sandbox</span>
+              <RefreshCcw size={13} /> Reset sandbox
             </button>
-          </div>
-        </div>
+          )}
+        />
 
         {/* Fleet Status KPIs (4 Transparent Glass Cards) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">STATE MACHINE HEALTH</div>
+              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">State machine health</div>
               <div className="text-xl font-mono font-extrabold text-emerald-600 mt-0.5">
-                {faultCount === 0 ? 'NOMINAL (100%)' : `${faultCount} FAULTED`}
+                {faultCount === 0 ? 'No faults' : `${faultCount} faulted`}
               </div>
             </div>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
@@ -221,21 +255,21 @@ export default function JudgeView() {
 
           <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">ACTIVE ACTUATORS</div>
-              <div className="text-xl font-mono font-extrabold text-blue-600 mt-0.5">
+              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Actions dispatched</div>
+              <div className="text-xl font-mono font-extrabold text-violet-600 mt-0.5">
                 {activeCount} / {nodes.length}
               </div>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+            <div className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-600">
               <Activity size={18} />
             </div>
           </div>
 
           <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">SIMULATED EXTRACTION</div>
+              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Pending (persistence delay)</div>
               <div className="text-xl font-mono font-extrabold text-amber-600 mt-0.5">
-                {totalDust} kg
+                {pendingCount} / {nodes.length}
               </div>
             </div>
             <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
@@ -245,7 +279,7 @@ export default function JudgeView() {
 
           <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">INSPECTED NODE</div>
+              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Inspected node</div>
               <div className="text-xl font-mono font-extrabold text-slate-900 mt-0.5">
                 {selectedNode.id}
               </div>
@@ -268,21 +302,21 @@ export default function JudgeView() {
             <div className="tech-card p-4 bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
               <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
                 <span className="text-xs font-mono font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-                  <Radio size={12} className="text-blue-600" />
-                  25-NODE URBAN TOPOLOGY (INTERACTIVE MATRIX)
+                  <Radio size={12} className="text-violet-600" />
+                  25-node sandbox grid (scripted values)
                 </span>
                 <div className="flex items-center gap-3 text-[10.5px] font-mono">
                   <span className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> NORMAL
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> Normal
                   </span>
-                  <span className="flex items-center gap-1.5 text-blue-700 font-bold">
-                    <span className="w-2 h-2 rounded-full bg-blue-600" /> ACTIVE
+                  <span className="flex items-center gap-1.5 text-violet-700 font-bold">
+                    <span className="w-2 h-2 rounded-full bg-violet-600" /> Dispatched
                   </span>
                   <span className="flex items-center gap-1.5 text-amber-700 font-bold">
-                    <span className="w-2 h-2 rounded-full bg-amber-500" /> PENDING
+                    <span className="w-2 h-2 rounded-full bg-amber-500" /> Pending
                   </span>
                   <span className="flex items-center gap-1.5 text-rose-700 font-bold">
-                    <span className="w-2 h-2 rounded-full bg-rose-600" /> FAULT
+                    <span className="w-2 h-2 rounded-full bg-rose-600" /> Fault
                   </span>
                 </div>
               </div>
@@ -299,7 +333,7 @@ export default function JudgeView() {
                       onClick={() => handleNodeClick(node)}
                       className={`p-2.5 rounded-xl border text-left transition-all duration-200 relative overflow-hidden backdrop-blur-md ${
                         isSelected
-                          ? 'bg-blue-50/90 border-blue-400 shadow-md ring-2 ring-blue-500/20'
+                          ? 'bg-violet-50/90 border-violet-400 shadow-md ring-2 ring-violet-500/20'
                           : 'bg-white/80 border-slate-200/80 hover:border-slate-300 hover:bg-white'
                       }`}
                     >
@@ -324,45 +358,54 @@ export default function JudgeView() {
               </div>
             </div>
 
-            {/* Sparkline Telemetry */}
-            <div className="tech-card p-4 bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-mono font-bold text-slate-800 uppercase tracking-wide">
-                  REAL-TIME TELEMETRY STREAM ({selectedNode.id} — {selectedNode.location})
-                </span>
-                <span className="text-[11px] font-mono text-blue-700 font-semibold">PM2.5 (Blue) vs PM10 (Amber)</span>
+            {/* State transitions (sandbox) + real recorded readings (hardware) */}
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
+              <div className="xl:col-span-2 tech-card p-4 bg-white/80 border border-slate-200/80 rounded-2xl">
+                <div className="text-xs font-mono font-bold text-slate-800 uppercase tracking-wide mb-2">State transitions (sandbox)</div>
+                {transitions.length === 0 ? (
+                  <div className="text-[11px] text-slate-400 py-6 text-center">Use the scenario controls; each state change is listed here.</div>
+                ) : (
+                  <ul className="space-y-1.5 text-[11px] m-0 p-0 list-none">
+                    {transitions.map((tr, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <span className="font-mono text-slate-400 w-16 shrink-0">{tr.at}</span>
+                        <span className="font-mono font-bold text-slate-800 w-10 shrink-0">{tr.id}</span>
+                        <span style={{ color: STATE_COLORS[tr.from] }} className="font-semibold">{STATE_LABELS[tr.from]}</span>
+                        <span className="text-slate-400">→</span>
+                        <span style={{ color: STATE_COLORS[tr.to] }} className="font-semibold">{STATE_LABELS[tr.to]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              <div className="h-[200px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={sparklineData}>
-                    <defs>
-                      <linearGradient id="judgePm25" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#0284C7" stopOpacity={0.4} />
-                        <stop offset="95%" stopColor="#0284C7" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="judgePm10" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#D97706" stopOpacity={0.4} />
-                        <stop offset="95%" stopColor="#D97706" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="time" hide />
-                    <YAxis stroke="#94a3b8" fontSize={10} tickFormatter={(val) => `${val}µg`} />
-                    <RechartsTooltip
-                      contentStyle={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                        backdropFilter: 'blur(12px)',
-                        borderColor: '#e2e8f0',
-                        borderRadius: '10px',
-                        color: '#0f172a',
-                        fontSize: '11px',
-                        fontFamily: 'monospace',
-                        boxShadow: '0 8px 24px -3px rgba(15,23,42,0.1)',
-                      }}
-                    />
-                    <Area type="monotone" dataKey="pm25" stroke="#0284C7" fill="url(#judgePm25)" isAnimationActive={false} />
-                    <Area type="monotone" dataKey="pm10" stroke="#D97706" fill="url(#judgePm10)" isAnimationActive={false} />
-                  </AreaChart>
-                </ResponsiveContainer>
+
+              <div className="xl:col-span-3 tech-card p-4 bg-white/80 border border-slate-200/80 rounded-2xl">
+                <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+                  <span className="text-xs font-mono font-bold text-slate-800 uppercase tracking-wide">
+                    Recorded by the physical node{physical ? ` — ${physical.name}` : ''}
+                  </span>
+                  <span className="tech-badge tech-badge-clean">Real data · last {recorded.length} readings</span>
+                </div>
+                {recorded.length === 0 ? (
+                  <div className="h-[200px] flex items-center justify-center text-[11px] text-slate-400 text-center px-6">
+                    {physical ? 'No readings from the physical node yet. Power the ESP32 node and they appear here.' : 'No physical node registered yet.'}
+                  </div>
+                ) : (
+                  <div className="h-[200px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={recorded} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+                        <CartesianGrid stroke="#eef2f7" vertical={false} />
+                        <XAxis dataKey="t" tick={{ fontSize: 10, fill: '#64748b' }} minTickGap={40} />
+                        <YAxis tick={{ fontSize: 10, fill: '#64748b' }} width={36} />
+                        <RechartsTooltip formatter={(v) => (v == null ? '—' : `${Number(v).toFixed(1)} µg/m³`)}
+                          contentStyle={{ borderRadius: 10, fontSize: 11, borderColor: '#e2e8f0' }} />
+                        <Legend verticalAlign="top" height={22} iconSize={8} wrapperStyle={{ fontSize: 11, color: '#334155' }} />
+                        <Line type="monotone" dataKey="pm25" name="PM2.5" stroke="#257de0" strokeWidth={2} dot={false} isAnimationActive={false} />
+                        <Line type="monotone" dataKey="pm10" name="PM10" stroke="#f47230" strokeWidth={2} dot={false} isAnimationActive={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -373,7 +416,7 @@ export default function JudgeView() {
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                   <div>
-                    <div className="text-[10px] font-mono text-slate-500 uppercase">INSPECTED NODE</div>
+                    <div className="text-[10px] font-mono text-slate-500 uppercase">Inspected node</div>
                     <div className="text-lg font-extrabold text-slate-900 font-sans">
                       {selectedNode.id} — {selectedNode.location}
                     </div>
@@ -386,7 +429,7 @@ export default function JudgeView() {
                       background: `${STATE_COLORS[selectedNode.state]}15`,
                     }}
                   >
-                    {selectedNode.state}
+                    {STATE_LABELS[selectedNode.state]}
                   </span>
                 </div>
 
@@ -396,8 +439,8 @@ export default function JudgeView() {
                     <OrbitControls enableZoom={false} autoRotate={selectedNode.state !== NODE_STATES.FAULT} />
                     <DigitalTwin nodeState={selectedNode.state} overrideLevel={overrideLevel} />
                   </Canvas>
-                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-md border border-slate-200/80 font-mono text-[9px] text-blue-700 shadow-sm font-bold">
-                    DIGITAL TWIN SIMULATOR | 60 FPS
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-md border border-slate-200/80 font-mono text-[9px] text-violet-700 shadow-sm font-bold">
+                    State visual (sandbox)
                   </div>
                 </div>
 
@@ -405,10 +448,10 @@ export default function JudgeView() {
                 <div className="p-3.5 bg-slate-50/70 backdrop-blur-md rounded-xl border border-slate-200/80 space-y-3">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-800">
                     <span className="flex items-center gap-1.5">
-                      <Settings2 size={13} className="text-blue-700" />
-                      Manual Override & Fault Injection
+                      <Settings2 size={13} className="text-violet-700" />
+                      Scenario controls
                     </span>
-                    <span className="font-mono text-blue-700 font-bold">{overrideLevel}% Flow</span>
+                    <span className="font-mono text-violet-700 font-bold">{overrideLevel}%</span>
                   </div>
 
                   <div>
@@ -418,7 +461,7 @@ export default function JudgeView() {
                       max="100"
                       value={overrideLevel}
                       onChange={(e) => setOverrideLevel(Number(e.target.value))}
-                      className="w-full accent-blue-600"
+                      className="w-full accent-violet-600"
                     />
                   </div>
 
@@ -428,14 +471,14 @@ export default function JudgeView() {
                       className="tech-btn tech-btn-primary text-xs justify-center py-2"
                     >
                       <Zap size={12} />
-                      <span>Trigger Active (Mist)</span>
+                      <span>Dispatch action</span>
                     </button>
 
                     <button
                       onClick={triggerPending}
                       className="tech-btn text-xs justify-center py-2 text-amber-800 border-amber-300 bg-amber-50/80 hover:bg-amber-100"
                     >
-                      <span>Simulate Delay</span>
+                      <span>Pending delay</span>
                     </button>
 
                     <button
@@ -443,7 +486,7 @@ export default function JudgeView() {
                       className="tech-btn tech-btn-danger text-xs justify-center py-2"
                     >
                       <AlertTriangle size={12} />
-                      <span>Inject Fault (Lock)</span>
+                      <span>Inject sensor fault</span>
                     </button>
 
                     <button
@@ -451,17 +494,22 @@ export default function JudgeView() {
                       className="tech-btn text-xs justify-center py-2 text-emerald-800 border-emerald-300 bg-emerald-50/80 hover:bg-emerald-100"
                     >
                       <CheckCircle size={12} />
-                      <span>Restore Normal</span>
+                      <span>Restore normal</span>
                     </button>
                   </div>
                 </div>
               </div>
 
               <div className="text-[10.5px] text-slate-500 font-mono text-center pt-3 border-t border-slate-100">
-                Safety interlock halts physical relays when FAULT is confirmed.
+                A confirmed sensor fault blocks all dispatches for that node until it recovers.
               </div>
             </div>
           </div>
+        </div>
+        <div className="tech-card p-4 bg-white/80 border border-slate-200/80 rounded-2xl text-xs text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-semibold text-slate-800">Looking for measured evidence?</span>
+          <Link to="/validation" className="text-violet-700 hover:underline">Validation: node vs reference station, classifier model card</Link>
+          <Link to="/impact" className="text-violet-700 hover:underline">Impact: box-test runs, with and without mitigation</Link>
         </div>
       </main>
     </div>

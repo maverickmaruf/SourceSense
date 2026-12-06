@@ -9,10 +9,20 @@
 // =======================================
 // WIFI & CLOUD CONFIGURATION
 // =======================================
-const char *ssid = "Head_Quarter";
-const char *password = "35622659";
-const char *serverUrl = "https://sourcesense-4.onrender.com/api/v1/readings";
-const int node_id = 30;
+// Wi-Fi name/password, server URL and this node's device key live in
+// secrets.h next to this sketch. It is git-ignored: copy secrets.example.h
+// to secrets.h and fill it in. Never commit real values.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#error "secrets.h missing: copy secrets.example.h to secrets.h in this sketch folder and fill it in."
+#endif
+
+const char *ssid = WIFI_SSID;
+const char *password = WIFI_PASSWORD;
+const char *serverUrl = SERVER_URL;
+const char *deviceKey = DEVICE_KEY;   // sent as X-Device-Key; must match DEVICE_KEYS on the server
+const int node_id = NODE_ID;
 
 // =======================================
 // HARDWARE PINOUT (SINGLE ESP32)
@@ -27,7 +37,8 @@ const int node_id = 30;
 #define PMS_RX_PIN 16  // ESP32 RX2 <- PMS7003 TX
 #define PMS_TX_PIN 17  // ESP32 TX2 -> PMS7003 RX
 
-#define RELAY_PIN  26  // Misting / Suppression Relay Output (Active HIGH)
+// No actuator is wired to this node. It is a sensing-only device: every
+// mitigation action is decided and dispatched by the SourceSense cloud.
 
 // =======================================
 // SENSORS & TINYML INSTANCES
@@ -55,8 +66,23 @@ unsigned long lastPMSUpdate = 0;
 bool isCloudConnected = false;
 unsigned long lastInferenceLoop = 0;
 
-// Continuous 5s telemetry stream for physical node (bandwidth saving disabled)
-const unsigned long TELEMETRY_INTERVAL = 5000; // 5 sec live inference + cloud upload
+// =======================================
+// UPLOAD POLICY (the only line that differs between the two firmware variants)
+//   0 = CONTINUOUS      : upload every sample (5 s). Used for live demos and analysis.
+//   1 = BANDWIDTH_SAVER : upload every sample only while local AQI is bad,
+//                         otherwise send one heartbeat every 2 minutes.
+// =======================================
+#define BANDWIDTH_SAVER 0
+
+const unsigned long SAMPLE_INTERVAL    = 5000;    // sensors + TinyML every 5 s (both variants)
+const unsigned long HEARTBEAT_INTERVAL = 120000;  // bandwidth saver: report every 2 min when air is OK
+const int AQI_ALERT_THRESHOLD          = 100;     // bandwidth saver: local AQI above this = "bad", upload immediately
+const int CLEAR_SAMPLES_REQUIRED       = 3;       // bandwidth saver: consecutive OK samples before leaving alert mode
+
+unsigned long lastUploadMs = 0;
+bool hasUploaded = false;
+bool aqiAlertMode = false;
+int clearSampleCount = 0;
 
 // Exponential Moving Average (EMA) smoothing on 10-bit normalized MQ values
 const float EMA_ALPHA = 0.25f;
@@ -176,57 +202,134 @@ int calculateAQI(float pm25Val, float pm10Val) {
 }
 
 // =======================================
-// CLOUD TELEMETRY POST
+// STORE-AND-FORWARD QUEUE
 // =======================================
-void sendToCloud(float temp, float hum, float pm1Val, float pm25Val, float pm10Val,
-                 float mq2Val, float mq7Val, float mq135Val, const String &classification) {
-  WiFiClientSecure client;
-  client.setInsecure();
+// Every sample meant for the cloud is queued first and only removed once the
+// server answers 2xx. A Wi-Fi drop or a slow cold start therefore delays
+// packets instead of losing them. The server keeps one copy of an exact
+// repeat, so resending a packet that was in fact stored is harmless.
+struct Sample {
+  unsigned long ms;  // millis() when measured
+  time_t epoch;      // UTC seconds when measured, 0 if the clock was not set yet
+  float temp, hum, pm1, pm25, pm10, mq2, mq7, mq135;
+};
+
+const int QUEUE_SIZE = 360;          // 30 min of 5 s samples (~17 KB RAM); oldest dropped when full
+const int MAX_SENDS_PER_LOOP = 6;    // catch up a backlog without starving sampling
+const int SEND_NOT_READY = -100;     // no valid clock yet, keep the packet
+Sample sampleQueue[QUEUE_SIZE];
+int queueHead = 0;                   // index of the oldest sample
+int queueCount = 0;
+unsigned long droppedSamples = 0;
+
+bool clockIsSet() { return time(nullptr) > 1577836800; }  // after 2020-01-01
+
+void enqueueSample(const Sample &s) {
+  if (queueCount == QUEUE_SIZE) {  // full: drop the oldest so the newest is kept
+    queueHead = (queueHead + 1) % QUEUE_SIZE;
+    queueCount--;
+    droppedSamples++;
+  }
+  sampleQueue[(queueHead + queueCount) % QUEUE_SIZE] = s;
+  queueCount++;
+}
+
+// POST one sample. Returns the HTTP status, a negative HTTPClient error, or
+// SEND_NOT_READY when the sample has no real time yet.
+int postSample(const Sample &s) {
+  time_t epoch = s.epoch;
+  if (epoch == 0) {
+    // Measured before NTP sync: back-date it from the time that has passed since.
+    if (!clockIsSet()) return SEND_NOT_READY;
+    epoch = time(nullptr) - (time_t)((millis() - s.ms) / 1000UL);
+  }
+  struct tm timeinfo;
+  gmtime_r(&epoch, &timeinfo);
+  char timeStringBuff[32];
+  strftime(timeStringBuff, sizeof(timeStringBuff), "%Y-%m-%dT%H:%M:%SZ", &timeinfo);
+
+  // https for the cloud, plain http for a laptop on the same Wi-Fi (local demo).
+  // setInsecure() skips certificate checks: the device key still authenticates
+  // the node, but pin the server certificate before a real deployment.
+  WiFiClientSecure secureClient;
+  WiFiClient plainClient;
+  const bool useTls = strncmp(serverUrl, "https://", 8) == 0;
 
   HTTPClient http;
   http.setTimeout(20000);
-  http.begin(client, serverUrl);
-  http.addHeader("Content-Type", "application/json");
-
-  time_t now = time(nullptr);
-  struct tm timeinfo;
-  gmtime_r(&now, &timeinfo);
-
-  char timeStringBuff[50];
-  if (timeinfo.tm_year < (2020 - 1900)) {
-    strcpy(timeStringBuff, "2026-10-02T12:00:00Z");
+  if (useTls) {
+    secureClient.setInsecure();
+    http.begin(secureClient, serverUrl);
   } else {
-    strftime(timeStringBuff, sizeof(timeStringBuff), "%Y-%m-%dT%H:%M:%SZ", &timeinfo);
+    http.begin(plainClient, serverUrl);
+  }
+  http.addHeader("Content-Type", "application/json");
+  if (deviceKey[0] != '\0') {
+    http.addHeader("X-Device-Key", deviceKey);
   }
 
-  // Send 3-MQ ESP32 schema payload
+  // 3-MQ ESP32 schema payload
   String payload = "{";
   payload += "\"node_id\":" + String(node_id) + ",";
   payload += "\"Timestamp\":\"" + String(timeStringBuff) + "\",";
-  payload += "\"Temperature_C\":" + String(temp, 2) + ",";
-  payload += "\"Humidity_Percent\":" + String(hum, 2) + ",";
-  payload += "\"PM1.0\":" + String(pm1Val, 1) + ",";
-  payload += "\"PM2.5\":" + String(pm25Val, 1) + ",";
-  payload += "\"PM10\":" + String(pm10Val, 1) + ",";
-  payload += "\"MQ2\":" + String(mq2Val, 2) + ",";
-  payload += "\"MQ7\":" + String(mq7Val, 2) + ",";
-  payload += "\"MQ135\":" + String(mq135Val, 2) + ",";
+  payload += "\"Temperature_C\":" + String(s.temp, 2) + ",";
+  payload += "\"Humidity_Percent\":" + String(s.hum, 2) + ",";
+  payload += "\"PM1.0\":" + String(s.pm1, 1) + ",";
+  payload += "\"PM2.5\":" + String(s.pm25, 1) + ",";
+  payload += "\"PM10\":" + String(s.pm10, 1) + ",";
+  payload += "\"MQ2\":" + String(s.mq2, 2) + ",";
+  payload += "\"MQ7\":" + String(s.mq7, 2) + ",";
+  payload += "\"MQ135\":" + String(s.mq135, 2) + ",";
   payload += "\"battery_level\":95.0,";
   payload += "\"is_solar_charging\":true";
   payload += "}";
 
-  int httpResponseCode = http.POST(payload);
-  Serial.printf("[Node ID: %d] HTTP POST (%s) -> code: %d\n",
-                node_id, classification.c_str(), httpResponseCode);
-
-  if (httpResponseCode > 0) {
+  int code = http.POST(payload);
+  if (code > 0) {
     String response = http.getString();
-    Serial.printf("[Node ID: %d] Cloud Response: %s\n", node_id, response.c_str());
+    Serial.printf("[Node ID: %d] POST %s -> %d %s\n", node_id, timeStringBuff, code,
+                  code >= 300 ? response.c_str() : "");
   } else {
-    Serial.printf("[Node ID: %d] Cloud POST Error: %d\n", node_id, httpResponseCode);
+    Serial.printf("[Node ID: %d] POST %s failed: %s\n", node_id, timeStringBuff,
+                  http.errorToString(code).c_str());
   }
-
   http.end();
+  return code;
+}
+
+// Send queued samples oldest first, stopping at the first failure so order is kept.
+void flushQueue() {
+  int sent = 0;
+  while (queueCount > 0 && sent < MAX_SENDS_PER_LOOP && WiFi.status() == WL_CONNECTED) {
+    int code = postSample(sampleQueue[queueHead]);
+    if (code == SEND_NOT_READY) {
+      Serial.println("[Queue] Waiting for NTP time before sending");
+      return;
+    }
+    const bool stored = code >= 200 && code < 300;
+    // A 4xx other than auth/timeout/rate-limit will never succeed: drop it so it
+    // cannot block the packets behind it.
+    const bool rejected = code >= 400 && code < 500 && code != 401 && code != 408 && code != 429;
+    if (!stored && !rejected) {
+      Serial.printf("[Queue] %d packet(s) kept for retry\n", queueCount);
+      return;
+    }
+    if (rejected) Serial.printf("[Queue] Server rejected a packet (HTTP %d), dropping it\n", code);
+    queueHead = (queueHead + 1) % QUEUE_SIZE;
+    queueCount--;
+    sent++;
+  }
+}
+
+// Wi-Fi can drop for minutes at a venue; keep trying in the background.
+unsigned long lastWifiAttempt = 0;
+void keepWifiAlive(unsigned long nowMs) {
+  if (WiFi.status() == WL_CONNECTED) return;
+  if (nowMs - lastWifiAttempt < 15000) return;
+  lastWifiAttempt = nowMs;
+  Serial.println("[WiFi] Disconnected, reconnecting...");
+  WiFi.disconnect();
+  WiFi.begin(ssid, password);
 }
 
 // =======================================
@@ -235,9 +338,6 @@ void sendToCloud(float temp, float hum, float pm1Val, float pm25Val, float pm10V
 void setup() {
   Serial.begin(115200);
   delay(1000);
-
-  pinMode(RELAY_PIN, OUTPUT);
-  digitalWrite(RELAY_PIN, LOW);
 
   // ESP32 12-bit ADC configuration
   analogReadResolution(12);
@@ -250,13 +350,17 @@ void setup() {
 
   Serial.println();
   Serial.println("========================================");
-  Serial.println("   SOURCESENSE ESP32 EDGE NODE v4.0");
+  Serial.println("   SOURCESENSE ESP32 EDGE NODE v4.1");
   Serial.println("   Sensors: MQ-2 + MQ-7 + MQ-135");
   Serial.println("            PMS7003 + DHT22");
   Serial.println("========================================");
 
   Serial.print("Connecting to WiFi");
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(ssid, password);
+  // Start SNTP now; it syncs by itself whenever the network comes up.
+  configTime(0, 0, "pool.ntp.org", "time.nist.gov");
   int retries = 0;
   while (WiFi.status() != WL_CONNECTED && retries < 20) {
     delay(500);
@@ -267,7 +371,6 @@ void setup() {
   if (WiFi.status() == WL_CONNECTED) {
     isCloudConnected = true;
     Serial.println("\nConnected to WiFi!");
-    configTime(0, 0, "pool.ntp.org", "time.nist.gov");
     Serial.print("Syncing NTP time");
     time_t now = time(nullptr);
     int ntpTries = 0;
@@ -279,10 +382,11 @@ void setup() {
     }
     Serial.println();
   } else {
-    Serial.println("\nWiFi unavailable. Running in offline edge fail-safe mode.");
+    Serial.println("\nWiFi unavailable. Samples are queued; uploads resume when WiFi returns.");
   }
 
-  Serial.printf("SourceSense Edge Node ID %d initialized (ESP32, 7-feature TinyML).\n", node_id);
+  Serial.printf("SourceSense Edge Node ID %d initialized (ESP32, 7-feature TinyML, upload mode: %s).\n",
+                node_id, BANDWIDTH_SAVER ? "BANDWIDTH_SAVER" : "CONTINUOUS");
 }
 
 // =======================================
@@ -293,7 +397,7 @@ void loop() {
   readPMS7003();
 
   unsigned long nowMs = millis();
-  if (nowMs - lastInferenceLoop < TELEMETRY_INTERVAL) {
+  if (nowMs - lastInferenceLoop < SAMPLE_INTERVAL) {
     return;
   }
   lastInferenceLoop = nowMs;
@@ -332,27 +436,46 @@ void loop() {
                 mq2Val, rawMq2, mq7Val, rawMq7, mq135Val, rawMq135,
                 hum, temp, localAqi, classification.c_str());
 
-  // 6. Fail-Safe Local Actuation Logic
-  if (classification == "vehicle_combustion" ||
-      classification == "waste_burning" ||
-      classification == "construction_dust" ||
-      classification == "industrial_emissions") {
-    if (pm25Val > 50.0f || pm10Val > 80.0f) {
-      Serial.printf("[Node ID: %d] CRITICAL EVENT: Triggering Misting Relay Locally!\n", node_id);
-      digitalWrite(RELAY_PIN, HIGH);
-    } else {
-      digitalWrite(RELAY_PIN, LOW);
-    }
-  } else {
-    digitalWrite(RELAY_PIN, LOW);
+  // 6. Upload decision (no local actuation: mitigation is cloud-side)
+  bool shouldUpload = true;
+  const char *uploadReason = "continuous";
+#if BANDWIDTH_SAVER
+  bool leavingAlert = false;
+  if (pmsValid && localAqi > AQI_ALERT_THRESHOLD) {
+    aqiAlertMode = true;
+    clearSampleCount = 0;
+  } else if (aqiAlertMode && ++clearSampleCount >= CLEAR_SAMPLES_REQUIRED) {
+    aqiAlertMode = false;
+    leavingAlert = true;  // send this sample so the cloud sees the recovery
   }
 
-  // 7. Continuous Live Cloud Telemetry (Bandwidth-saving policy disabled)
-  if (WiFi.status() == WL_CONNECTED) {
-    isCloudConnected = true;
-    sendToCloud(temp, hum, pm1Val, pm25Val, pm10Val, mq2Val, mq7Val, mq135Val, classification);
+  if (aqiAlertMode) {
+    uploadReason = "aqi_alert";
+  } else if (leavingAlert) {
+    uploadReason = "aqi_recovered";
+  } else if (!hasUploaded || nowMs - lastUploadMs >= HEARTBEAT_INTERVAL) {
+    uploadReason = "heartbeat";
   } else {
-    isCloudConnected = false;
-    Serial.printf("[Node ID: %d] Cloud offline. Relying on Edge-Native Fail-Safe.\n", node_id);
+    shouldUpload = false;
   }
+#endif
+
+  // 7. Cloud telemetry: queue the sample, then send what the link allows
+  if (shouldUpload) {
+    Sample sample = { nowMs, clockIsSet() ? time(nullptr) : (time_t)0,
+                      temp, hum, pm1Val, pm25Val, pm10Val, mq2Val, mq7Val, mq135Val };
+    enqueueSample(sample);
+    lastUploadMs = nowMs;
+    hasUploaded = true;
+    Serial.printf("[Node ID: %d] Queued (%s). Waiting: %d, dropped when full: %lu\n",
+                  node_id, uploadReason, queueCount, droppedSamples);
+  } else {
+    Serial.printf("[Node ID: %d] Bandwidth saver: AQI %d <= %d, next heartbeat in %lus\n",
+                  node_id, localAqi, AQI_ALERT_THRESHOLD,
+                  (HEARTBEAT_INTERVAL - (nowMs - lastUploadMs)) / 1000UL);
+  }
+
+  keepWifiAlive(nowMs);
+  isCloudConnected = (WiFi.status() == WL_CONNECTED);
+  flushQueue();
 }

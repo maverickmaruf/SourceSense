@@ -44,10 +44,23 @@ class TestSensorTrust:
         assert s_flagged < s_clean
 
     def test_large_pm10_jump_penalizes(self):
-        from app.services.ai.sensor_trust import get_sensor_trust
+        """A jump above JUMP_THRESHOLD_UG_M3 between consecutive readings is
+        physically implausible for a 5 s sampling interval and costs trust."""
+        from app.services.ai.sensor_trust import get_sensor_trust, JUMP_THRESHOLD_UG_M3
         get_sensor_trust(node_id=3, current_pm10=50.0, quality_flags={})
-        score = get_sensor_trust(node_id=3, current_pm10=400.0, quality_flags={})
+        score = get_sensor_trust(
+            node_id=3, current_pm10=50.0 + JUMP_THRESHOLD_UG_M3 + 50.0, quality_flags={}
+        )
         assert score < 95.0
+
+    def test_moderate_pm10_rise_is_not_penalized(self):
+        """Real dust events (e.g. a 50 -> 400 ug/m3 construction plume) must not
+        be treated as sensor faults, otherwise trust collapses exactly when the
+        system is needed most."""
+        from app.services.ai.sensor_trust import get_sensor_trust
+        get_sensor_trust(node_id=7, current_pm10=50.0, quality_flags={})
+        score = get_sensor_trust(node_id=7, current_pm10=400.0, quality_flags={})
+        assert score == 100.0
 
     def test_score_never_exceeds_100(self):
         from app.services.ai.sensor_trust import get_sensor_trust
@@ -138,15 +151,49 @@ class TestOptimizer:
         )
         assert plan["action"] == "NONE"
 
-    def test_non_construction_dust_returns_none(self):
-        """Optimizer only acts on construction_dust; other labels return NONE."""
+    def test_vehicle_combustion_gets_traffic_action_not_spray(self):
+        """Each source class gets its own cloud action; combustion is never water-sprayed."""
         from app.services.ai.optimizer import optimize_intervention
         plan = optimize_intervention(
             zone="test_zone", pm10=180.0, forecast_30m=200.0,
-            sensor_trust=90.0, classifier_label="vehicle_combustion",
-            classifier_confidence=0.8,
+            sensor_trust=0.9, classifier_label="vehicle_combustion",
+            classifier_confidence=0.8, aqi=150,
         )
-        assert plan["action"] == "NONE"
+        assert plan["action"] == "TRAFFIC_ADVISORY"
+        assert plan["steps"]
+
+    def test_waste_burning_dispatches_fire_response(self):
+        from app.services.ai.optimizer import optimize_intervention
+        plan = optimize_intervention(
+            zone="test_zone", pm10=220.0, forecast_30m=240.0,
+            sensor_trust=0.9, classifier_label="waste_burning",
+            classifier_confidence=0.8, aqi=180,
+        )
+        assert plan["action"] == "FIRE_DISPATCH"
+        assert plan["steps"]
+
+    def test_humid_haze_gets_health_advisory(self):
+        """Weather-driven haze cannot be mitigated locally; the playbook issues a
+        public health advisory instead of a source action."""
+        from app.services.ai.optimizer import optimize_intervention
+        plan = optimize_intervention(
+            zone="test_zone", pm10=180.0, forecast_30m=200.0,
+            sensor_trust=0.9, classifier_label="humid_haze",
+            classifier_confidence=0.8, aqi=150,
+        )
+        assert plan["action"] == "HEALTH_ADVISORY"
+        assert plan["steps"]
+
+    def test_advisory_reason_uses_minutes(self):
+        """duration_min is minutes; the human-readable reason must agree."""
+        from app.services.ai.optimizer import optimize_intervention
+        plan = optimize_intervention(
+            zone="test_zone", pm10=180.0, forecast_30m=200.0,
+            sensor_trust=0.9, classifier_label="vehicle_combustion",
+            classifier_confidence=0.8, aqi=250,
+        )
+        assert "hrs" not in plan["reason"]
+        assert f"{plan['duration_min']} min" in plan["reason"]
 
     def test_spray_plan_includes_resource_estimates(self):
         from app.services.ai.optimizer import optimize_intervention
@@ -404,3 +451,16 @@ class TestValidatorAdditional:
         }
         flags = validate_reading(row=row, prev_row=None, node_first_seen=datetime.now())
         assert len(flags) == 0
+
+
+class TestForecastBounds:
+    def test_small_rise_does_not_explode(self):
+        from app.services.ai.forecast import generate_forecast
+        r = generate_forecast(current_pm10=40.0, pm10_trend=12.0, time_aware_factor=1.0)
+        # Bounded to +50 % (or +20 ug/m3) of the current value
+        assert r["forecast_30m"] <= 60.0
+
+    def test_outlook_is_monotone_in_horizon(self):
+        from app.services.ai.forecast import generate_forecast
+        r = generate_forecast(current_pm10=200.0, pm10_trend=3.0, time_aware_factor=1.0)
+        assert 200.0 <= r["forecast_10m"] <= r["forecast_20m"] <= r["forecast_30m"] <= 300.0

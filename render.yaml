@@ -18,6 +18,11 @@ services:
       - key: CORS_ORIGINS
         # Allow frontend URLs; adjust if you have a custom domain
         value: '["*"]'
+      # Secrets: set the values in the Render dashboard (never in this file).
+      - key: DEVICE_KEYS
+        sync: false
+      - key: ADMIN_API_KEY
+        sync: false
 
   # ── Frontend Service (React / Vite) ─────────────────────────────────────────
   - type: web

@@ -1,5 +1,5 @@
 """SourceSense – Pydantic schemas for sensor readings."""
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from pydantic import BaseModel, Field, field_validator, field_serializer
 
@@ -24,6 +24,16 @@ class SensorPayload(BaseModel):
     is_solar_charging: Optional[bool] = None
 
     model_config = {"populate_by_name": True}
+
+    @field_validator("Timestamp")
+    @classmethod
+    def to_naive_utc(cls, ts: datetime) -> datetime:
+        """Store timestamps as naive UTC, matching the DateTime(timezone=False)
+        columns. Offset-aware input (e.g. "...Z" from the simulator) used to be
+        rejected by PostgreSQL/asyncpg, so every reading failed on Postgres."""
+        if ts.tzinfo is not None:
+            ts = ts.astimezone(timezone.utc).replace(tzinfo=None)
+        return ts
 
 
 class ReadingOut(BaseModel):
@@ -54,6 +64,8 @@ class ReadingOut(BaseModel):
     classifier_confidence: Optional[float]
     relay_state: bool
     action_reason: Optional[str] = None
+    action_type: Optional[str] = None
+    action_plan: Optional[dict] = None
     intensity: Optional[float] = None
     duration_min: Optional[int] = None
     quality_flags: dict
@@ -87,7 +99,9 @@ class IngestionResponse(BaseModel):
     classifier_label: Optional[str]
     classifier_confidence: Optional[float]
     relay_state: bool
-    relay_action: Optional[str]  # "ON" | "OFF" | None
+    relay_action: Optional[str]  # "ON" | "OFF" | None  (cloud dispatch, not hardware)
+    action_type: Optional[str] = None
+    action_reason: Optional[str] = None
     is_synthetic: bool = False
     sensor_trust_score: float = 100.0
     forecast_10m: Optional[float] = None

@@ -12,18 +12,20 @@ function buildApiBase() {
   // Otherwise it's just a hostname injected by Render - prepend https://
   return `https://${raw}`;
 }
-const API_BASE = buildApiBase();
+export const API_BASE = buildApiBase();
 
 export const api = {
   // Nodes
   getNodes: () => fetch(`${API_BASE}/api/v1/nodes`).then(r => r.json()),
+  // Node changes need admin rights (X-Admin-Key, or localhost when the server has no key)
   createNode: (data) => fetch(`${API_BASE}/api/v1/nodes`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-  }).then(r => r.json()),
+    method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(data)
+  }).then(jsonOrThrow),
   updateNode: (id, data) => fetch(`${API_BASE}/api/v1/nodes/${id}`, {
-    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-  }).then(r => r.json()),
-  deleteNode: (id) => fetch(`${API_BASE}/api/v1/nodes/${id}`, { method: 'DELETE' }),
+    method: 'PATCH', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(data)
+  }).then(jsonOrThrow),
+  deleteNode: (id) => fetch(`${API_BASE}/api/v1/nodes/${id}`, { method: 'DELETE', headers: adminHeaders() })
+    .then(r => { if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Admin key needed' : `HTTP ${r.status}`); }),
 
   // Readings
   getReadings: (nodeId, limit = 100) => {
@@ -41,14 +43,88 @@ export const api = {
   },
 
   // Export
-  exportCSV: (nodeId) => {
-    const params = nodeId ? `?node_id=${nodeId}` : '';
-    window.open(`${API_BASE}/api/v1/export/csv${params}`, '_blank');
+  // Full stored record as CSV: every reading, every column, no row cap.
+  exportCSV: (nodeId, { from, to } = {}) => {
+    const params = new URLSearchParams();
+    if (nodeId) params.set('node_id', nodeId);
+    if (from) params.set('date_from', from);
+    if (to) params.set('date_to', to);
+    const a = document.createElement('a');
+    a.href = `${API_BASE}/api/v1/export/csv${params.toString() ? `?${params}` : ''}`;
+    a.download = '';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   },
+  getExportSummary: (nodeId) =>
+    fetch(`${API_BASE}/api/v1/export/summary${nodeId ? `?node_id=${nodeId}` : ''}`).then((r) => r.json()),
 
   // Forecast
   getForecast: (nodeId) => fetch(`${API_BASE}/api/v1/forecast/${nodeId}`).then(r => r.json()),
+
+  // Source classifier: model card + labelled recording sessions
+  getModelCard: () => fetch(`${API_BASE}/api/v1/classifier/model-card`).then(jsonOrThrow),
+  getLabelOptions: () => fetch(`${API_BASE}/api/v1/label-sessions/labels`).then(jsonOrThrow),
+  getLabelSessions: (nodeId) => {
+    const params = nodeId ? `?node_id=${nodeId}` : '';
+    return fetch(`${API_BASE}/api/v1/label-sessions${params}`).then(jsonOrThrow);
+  },
+  startLabelSession: (data) => fetch(`${API_BASE}/api/v1/label-sessions`, {
+    method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(data)
+  }).then(jsonOrThrow),
+  stopLabelSession: (id) => fetch(`${API_BASE}/api/v1/label-sessions/${id}/stop`, {
+    method: 'POST', headers: adminHeaders()
+  }).then(jsonOrThrow),
+  deleteLabelSession: (id) => fetch(`${API_BASE}/api/v1/label-sessions/${id}`, {
+    method: 'DELETE', headers: adminHeaders()
+  }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); }),
+  // Evidence: sensor accuracy against a reference station, and box-test runs
+  compareReference: (data) => fetch(`${API_BASE}/api/v1/validation/reference-comparison`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+  }).then(jsonOrThrow),
+  getImpactRuns: (nodeId) => {
+    const params = nodeId ? `?node_id=${nodeId}` : '';
+    return fetch(`${API_BASE}/api/v1/impact/runs${params}`).then(jsonOrThrow);
+  },
+  startImpactRun: (data) => fetch(`${API_BASE}/api/v1/impact/runs`, {
+    method: 'POST', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(data)
+  }).then(jsonOrThrow),
+  markImpactAction: (id) => fetch(`${API_BASE}/api/v1/impact/runs/${id}/action`, {
+    method: 'POST', headers: adminHeaders()
+  }).then(jsonOrThrow),
+  stopImpactRun: (id) => fetch(`${API_BASE}/api/v1/impact/runs/${id}/stop`, {
+    method: 'POST', headers: adminHeaders()
+  }).then(jsonOrThrow),
+  deleteImpactRun: (id) => fetch(`${API_BASE}/api/v1/impact/runs/${id}`, {
+    method: 'DELETE', headers: adminHeaders()
+  }).then(r => { if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Admin key needed' : `HTTP ${r.status}`); }),
+  datasetCsvUrl: (nodeId) => `${API_BASE}/api/v1/classifier/dataset.csv${nodeId ? `?node_id=${nodeId}` : ''}`,
 };
+
+// Admin key for write actions (node changes, label sessions). Not needed on localhost when
+// the server has no ADMIN_API_KEY set. Stored only in this browser.
+const ADMIN_KEY_STORAGE = 'sourcesense_admin_key';
+export const getAdminKey = () => localStorage.getItem(ADMIN_KEY_STORAGE) || '';
+export const setAdminKey = (k) => (k ? localStorage.setItem(ADMIN_KEY_STORAGE, k) : localStorage.removeItem(ADMIN_KEY_STORAGE));
+
+function adminHeaders(extra = {}) {
+  const key = getAdminKey();
+  return key ? { ...extra, 'X-Admin-Key': key } : extra;
+}
+
+async function jsonOrThrow(r) {
+  const body = await r.json().catch(() => null);
+  if (!r.ok) {
+    const detail = body?.detail;
+    const msg = typeof detail === 'string' ? detail
+      : Array.isArray(detail) ? detail.map(d => d.msg).join('; ')
+      : detail?.message || `HTTP ${r.status}`;
+    const err = new Error(msg);
+    err.status = r.status;
+    throw err;
+  }
+  return body;
+}
 
 export const WS_BASE = (() => {
   const raw = import.meta.env.VITE_WS_URL;

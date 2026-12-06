@@ -9,7 +9,7 @@ import logging
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
@@ -26,10 +26,12 @@ from app.services.validator import (
 from app.services.humidity_correction import correct_reading
 from app.services.aqi_calculator import calculate_aqi
 from app.services.classifier import classify
-from app.services.relay_logic import relay_manager, trigger_infrastructure_webhook
+from app.routers.label_sessions import get_active_session_id
+from app.services.action_dispatch import dispatch_action
 from app.services import alert_dispatcher
 
 from app.services.trust import calculate_sensor_trust
+from app.security import check_device_key
 from app.services.event_manager import event_manager
 from app.services.ai import generate_forecast, optimize_intervention, safety_gate
 
@@ -38,6 +40,49 @@ router = APIRouter(prefix="/api/v1/readings", tags=["readings"])
 
 # In-memory per-node state for validation context
 _node_context: dict[int, dict] = {}
+
+
+# Forecast trend: per-minute PM10 slope, smoothed so 5 s sensor noise does not
+# dominate. Gaps longer than this restart the slope (e.g. bandwidth-saver heartbeats
+# are 2 min apart, which is still used).
+_SLOPE_EMA_ALPHA = 0.3
+_SLOPE_MAX_GAP_MIN = 15.0
+
+_PHYSICAL_KEYWORDS = ("hardware", "esp32", "esp8266", "physical")
+
+
+def _is_physical_node(node: Node) -> bool:
+    """Real hardware nodes. They always go through validation and trust scoring."""
+    if node.id == 30:
+        return True
+    text = f"{node.name or ''} {node.description or ''}".lower()
+    return any(k in text for k in _PHYSICAL_KEYWORDS)
+
+
+def _is_demo_sim_node(node: Node) -> bool:
+    """Simulated showcase nodes (Judge View) that skip quality gates for instant demos."""
+    if _is_physical_node(node):
+        return False
+    return "Judge" in (node.name or "") or node.zone in ["Demo", "Judge"]
+
+
+def _update_pm10_slope(ctx: dict, pm10: Optional[float], ts: datetime) -> float:
+    """Return a smoothed PM10 slope in ug/m3 per minute."""
+    prev = ctx.get("slope_prev")
+    slope = ctx.get("slope_ema", 0.0)
+    if pm10 is None:
+        return slope
+    if prev is not None:
+        prev_pm10, prev_ts = prev
+        dt_min = (ts - prev_ts).total_seconds() / 60.0
+        if 0 < dt_min <= _SLOPE_MAX_GAP_MIN:
+            inst = (pm10 - prev_pm10) / dt_min
+            slope = _SLOPE_EMA_ALPHA * inst + (1 - _SLOPE_EMA_ALPHA) * slope
+        elif dt_min > _SLOPE_MAX_GAP_MIN:
+            slope = 0.0
+    ctx["slope_prev"] = (pm10, ts)
+    ctx["slope_ema"] = slope
+    return slope
 
 
 def _get_node_context(node_id: int) -> dict:
@@ -52,8 +97,16 @@ def _get_node_context(node_id: int) -> dict:
 
 @router.post("", response_model=IngestionResponse, status_code=201)
 @router.post("/", response_model=IngestionResponse, status_code=201, include_in_schema=False)
-async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_db)):
-    """Ingest a new sensor reading, run validation, compute AQI + classification."""
+async def ingest_reading(
+    payload: SensorPayload,
+    db: AsyncSession = Depends(get_db),
+    x_device_key: Optional[str] = Header(default=None),
+):
+    """Ingest a new sensor reading, run validation, compute AQI + classification.
+
+    Needs an X-Device-Key header for this node when DEVICE_KEYS is configured.
+    """
+    check_device_key(payload.node_id, x_device_key)
     # ── Fetch node ────────────────────────────────────────────────────────────
     result = await db.execute(select(Node).where(Node.id == payload.node_id))
     node: Optional[Node] = result.scalar_one_or_none()
@@ -64,8 +117,8 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
             name=f"00 - AI Edge Test Node" if payload.node_id == 30 else f"Physical Edge Node {payload.node_id}",
             location_lat=23.8103,
             location_lon=90.4125,
-            zone="Demo",
-            description=f"Hardware ESP8266 Edge Device (ID: {payload.node_id})",
+            zone="Field",
+            description=f"Hardware ESP32 Edge Device (ID: {payload.node_id})",
             pm10_threshold=100.0,
             control_mode="AUTONOMOUS",
             calib_a=0.33,
@@ -74,12 +127,46 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
             battery_level=payload.battery_level or 100.0,
             is_charging=payload.is_solar_charging or False,
             health_score=100.0,
-            power_consumption_w=0.15
         )
         db.add(node)
         await db.commit()
         await db.refresh(node)
         logger.info(f"Auto-created Node {payload.node_id} for physical device")
+
+    # ── Retransmission guard ─────────────────────────────────────────────────
+    # A device resends a packet when it never got an answer (Wi-Fi drop, cold
+    # start timeout) even though the first copy may already be stored. The same
+    # node, timestamp and sensor values means the same packet: keep one row.
+    dup = (await db.execute(
+        select(Reading).where(
+            Reading.node_id == payload.node_id,
+            Reading.timestamp == payload.Timestamp,
+            Reading.pm2_5_raw == payload.PM2_5,
+            Reading.pm10_raw == payload.PM10,
+            Reading.mq2 == payload.MQ2,
+            Reading.mq7 == payload.MQ7,
+            Reading.mq135 == payload.MQ135,
+        ).limit(1)
+    )).scalar_one_or_none()
+    if dup is not None:
+        return IngestionResponse(
+            status="duplicate",
+            reading_id=dup.id,
+            quality_flags=dup.quality_flags or {},
+            validation_summary=summarise_flags(dup.quality_flags or {}),
+            aqi=dup.aqi,
+            aqi_category=dup.aqi_category,
+            classifier_label=dup.classifier_label,
+            classifier_confidence=dup.classifier_confidence,
+            relay_state=bool(dup.relay_state),
+            relay_action=None,
+            action_type=dup.action_type,
+            action_reason=dup.action_reason,
+            sensor_trust_score=dup.sensor_trust_score or 100.0,
+            forecast_10m=dup.forecast_10m,
+            forecast_20m=dup.forecast_20m,
+            forecast_30m=dup.forecast_30m,
+        )
 
     ctx = _get_node_context(payload.node_id)
     if ctx["first_seen"] is None:
@@ -98,9 +185,11 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
     }
 
     # ── Validate ──────────────────────────────────────────────────────────────
-    # Judge View & Demo nodes bypass filter & quality flag barriers for instant action showcase
-    if "Judge" in node.name or node.zone in ["Demo", "Judge"]:
-        quality_flags = {"pm10": "normal", "humidity": "normal"}
+    # Simulated Judge View / Demo nodes bypass quality gates for an instant showcase.
+    # Physical hardware never does: real sensor faults must not trigger actions.
+    demo_sim = _is_demo_sim_node(node)
+    if demo_sim:
+        quality_flags = {}
     else:
         quality_flags = validate_reading(
             row=row,
@@ -149,7 +238,7 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
     trust_score = calculate_sensor_trust(node.id, payload.PM10, quality_flags, payload.Timestamp)
     
     # Trigger instant action (persistence_delay = 0) when sensor trust >= 50% and AI confidence >= 50%
-    if "Judge" in node.name or node.zone in ["Demo", "Judge"]:
+    if demo_sim:
         trust_score = 1.0
         persistence_delay = 0
     elif trust_score >= 0.50 and clf_result["confidence"] >= 0.50:
@@ -168,14 +257,12 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
         persistence_sec=persistence_delay
     )
     
-    pm10_trend = 0.0
-    if ctx.get("prev_row") and ctx["prev_row"].get("PM10"):
-         pm10_trend = payload.PM10 - ctx["prev_row"]["PM10"]
-         
-    time_factor = 1.0 # Removed synthetic history loop
-    forecast_data = generate_forecast(correction["pm10_corrected"], pm10_trend, time_factor)
+    # Short-term forecast from a smoothed per-minute slope of corrected PM10
+    pm10_slope = _update_pm10_slope(ctx, correction["pm10_corrected"], payload.Timestamp)
+    time_factor = 1.0
+    forecast_data = generate_forecast(correction["pm10_corrected"], pm10_slope, time_factor)
 
-    # Optimizer
+    # Cloud action plan for this pollution class and situation
     opt_plan = optimize_intervention(
          zone=node.zone,
          pm10=correction["pm10_corrected"],
@@ -183,24 +270,41 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
          sensor_trust=trust_score,
          classifier_label=clf_result["label"],
          classifier_confidence=clf_result["confidence"],
-         aqi=aqi_result["aqi"]
+         aqi=aqi_result["aqi"],
+         humidity=effective_rh if effective_rh is not None else payload.Humidity_Percent,
+         timestamp=payload.Timestamp,
+         pm2_5=correction["pm2_5_corrected"],
     )
-    
-    # Safety Gate (Evidence Based)
+
+    # Safety / approval gate (evidence based)
     if clf_result["label"] == "unknown":
-        safe_decision = {"relay_action": "OFF", "reason": "Classification confidence too low. Unknown source."}
+        safe_decision = {"relay_action": "OFF", "reason": "Source unclear (classifier abstained). Operator review needed before any action."}
+    elif opt_plan.get("action") == "NONE":
+        safe_decision = {"relay_action": "OFF", "reason": opt_plan.get("reason")}
     elif event_state not in ["CONFIRMED", "AUTHORIZED", "ACTIVE_MITIGATION"]:
-        safe_decision = {"relay_action": "OFF", "reason": f"Event state is {event_state}. Waiting for persistence."}
+        safe_decision = {"relay_action": "OFF", "reason": f"Event {event_state.lower()}: waiting for persistence before dispatching {opt_plan.get('title', 'action')}."}
     else:
         safe_decision = safety_gate(node.id, node.control_mode, opt_plan)
-    
-    # We override the old relay logic with the AI decision
+
+    # relay_state / relay_action now mean "cloud action dispatched" (no hardware relay).
     relay_state = safe_decision["relay_action"] == "ON"
-    relay_action = safe_decision["relay_action"] if relay_state != ctx.get("prev_relay_state", False) else None
+    prev_state = ctx.get("prev_relay_state", False)
+    prev_plan = ctx.get("active_plan")
+    action_changed = relay_state and prev_state and prev_plan and prev_plan.get("action") != opt_plan.get("action")
+    if relay_state != prev_state or action_changed:
+        relay_action = "ON" if relay_state else "OFF"
+    else:
+        relay_action = None
     ctx["prev_relay_state"] = relay_state
+    event_plan = opt_plan if relay_state else (prev_plan or opt_plan)
+    ctx["active_plan"] = opt_plan if relay_state else None
+
+    # ── Ground-truth label session (open recording on this node, if any) ───────
+    label_session_id = await get_active_session_id(db, node.id)
 
     # ── Persist reading ───────────────────────────────────────────────────────
     reading = Reading(
+        label_session_id=label_session_id,
         node_id=node.id,
         timestamp=payload.Timestamp,
         temperature_c=payload.Temperature_C,
@@ -222,7 +326,9 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
         classifier_label=clf_result["label"],
         classifier_confidence=clf_result["confidence"],
         relay_state=relay_state,
-        action_reason=safe_decision.get("reason"),
+        action_reason=(safe_decision.get("reason") or "")[:256],
+        action_type=opt_plan.get("action"),
+        action_plan=opt_plan,
         intensity=opt_plan.get("intensity") if relay_state else None,
         duration_min=opt_plan.get("duration_min") if relay_state else None,
         sensor_trust_score=trust_score * 100.0,
@@ -249,24 +355,27 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
             classifier_confidence=clf_result["confidence"],
             quality_flags=quality_flags,
             relay_action=relay_action,
-            trigger_reason=safe_decision.get("reason"),
+            trigger_reason=(safe_decision.get("reason") or "")[:256],
+            action_type=event_plan.get("action"),
+            action_plan=event_plan,
             intensity=opt_plan.get("intensity") if relay_action == "ON" else None,
             duration_min=opt_plan.get("duration_min") if relay_action == "ON" else None,
-            water_used_l=opt_plan.get("estimated_water_l") if relay_action == "ON" else None,
-            energy_used_kwh=opt_plan.get("estimated_energy_kwh") if relay_action == "ON" else None,
             pm_before=correction["pm10_corrected"] if relay_action == "ON" else None,
+            # pm_after_actual is filled on stand-down so before/after is measured, not estimated
+            pm_after_actual=correction["pm10_corrected"] if relay_action == "OFF" else None,
         )
         db.add(event)
         await db.flush()
 
-        # Trigger municipal infrastructure webhooks
-        trigger_infrastructure_webhook(
+        # Record the dispatch (or stand-down) for the responsible city channel
+        dispatch_action(
             node_id=node.id,
-            action=relay_action,
+            zone=node.zone,
+            dispatch=relay_action,
+            plan=event_plan,
             source=clf_result["label"],
             aqi=aqi_result["aqi"],
-            zone=node.zone,
-            reason=safe_decision.get("reason", "")
+            reason=safe_decision.get("reason", ""),
         )
 
         # Dispatch alerts
@@ -279,6 +388,9 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
                 "timestamp": str(payload.Timestamp),
                 "node_name": node.name,
                 "trigger_reason": safe_decision.get("reason"),
+                "action_title": event_plan.get("title"),
+                "action_steps": event_plan.get("steps") or [],
+                "public_advisory": event_plan.get("public_advisory"),
             },
             site_manager_phone=node.site_manager_phone,
             site_manager_email=node.site_manager_email,
@@ -311,10 +423,9 @@ async def ingest_reading(payload: SensorPayload, db: AsyncSession = Depends(get_
         classifier_confidence=clf_result["confidence"],
         relay_state=relay_state,
         relay_action=relay_action,
-        action_reason=safe_decision.get("reason"),
-        intensity=opt_plan.get("intensity") if relay_state else None,
-        duration_min=opt_plan.get("duration_min") if relay_state else None,
-        sensor_trust_score=trust_score,
+        action_type=opt_plan.get("action") if relay_state else None,
+        action_reason=(safe_decision.get("reason") or "")[:256],
+        sensor_trust_score=round(trust_score * 100.0, 1),
         forecast_10m=forecast_data["forecast_10m"],
         forecast_20m=forecast_data["forecast_20m"],
         forecast_30m=forecast_data["forecast_30m"],

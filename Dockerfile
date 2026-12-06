@@ -11,8 +11,8 @@ RUN npm run build
 FROM python:3.11-slim
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y gcc libpq-dev && rm -rf /var/lib/apt/lists/*
+# No apt packages needed: asyncpg and psycopg2-binary ship prebuilt wheels.
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
 # Install backend dependencies
 COPY backend/requirements.txt .

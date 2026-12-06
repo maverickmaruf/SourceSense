@@ -44,14 +44,14 @@ export default function TimelineChart({ readings = [], pm10Threshold = 50 }) {
     <div className="tech-card bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
       <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-blue-600 shadow-sm" />
+          <span className="w-2 h-2 rounded-full bg-violet-600 shadow-sm" />
           <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wide">
-            High-Resolution PM Telemetry Horizon (Historical Window)
+            PM history
           </span>
         </div>
         <div className="flex items-center gap-3 text-[10.5px] font-mono text-slate-500">
-          <span className="flex items-center gap-1.5 font-bold text-sky-600">
-            <span className="w-2 h-2 rounded-sm bg-sky-500" /> PM10 Corrected
+          <span className="flex items-center gap-1.5 font-bold text-violet-600">
+            <span className="w-2 h-2 rounded-sm bg-violet-500" /> PM10 Corrected
           </span>
           <span className="flex items-center gap-1.5 font-bold text-emerald-600">
             <span className="w-2 h-2 rounded-sm bg-emerald-500" /> PM2.5 Corrected
@@ -66,8 +66,8 @@ export default function TimelineChart({ readings = [], pm10Threshold = 50 }) {
         <AreaChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
           <defs>
             <linearGradient id="gradientPm10" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#0284c7" stopOpacity={0.25} />
-              <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#7c5cff" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#7c5cff" stopOpacity={0.0} />
             </linearGradient>
             <linearGradient id="gradientPm25" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
@@ -98,7 +98,7 @@ export default function TimelineChart({ readings = [], pm10Threshold = 50 }) {
             type="monotone"
             dataKey="pm10"
             name="PM10"
-            stroke="#0284c7"
+            stroke="#7c5cff"
             strokeWidth={2}
             fillOpacity={1}
             fill="url(#gradientPm10)"

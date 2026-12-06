@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
 import { DollarSign, Cpu, Wifi, Zap, TrendingDown } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+import { API_BASE } from '../utils/api';
 
 export default function EconomicAnalysis() {
   const [report, setReport] = useState(null);
@@ -34,11 +34,16 @@ export default function EconomicAnalysis() {
   }, []);
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-400 font-mono text-xs">Simulating Economic Models & Edge ROI...</div>;
+    return <div className="p-8 text-center text-slate-400 font-mono text-xs">Loading cost model…</div>;
   }
 
   if (!report || !stats) {
-    return <div className="p-8 text-center text-rose-500 font-mono text-xs">Failed to load economic model data.</div>;
+    return (
+      <div className="p-8 text-center font-mono text-xs text-slate-500 space-y-1">
+        <div className="font-bold text-slate-700">Cost model not published yet</div>
+        <div>It will show the priced parts list and the measured power draw of the ESP32 node once both are recorded.</div>
+      </div>
+    );
   }
 
   // Formatting for currency
@@ -68,7 +73,7 @@ export default function EconomicAnalysis() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 p-4 rounded-2xl shadow-sm">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">CAPEX SAVINGS</span>
+            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">CAPEX savings</span>
             <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <DollarSign size={14} />
             </span>
@@ -81,12 +86,12 @@ export default function EconomicAnalysis() {
         
         <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 p-4 rounded-2xl shadow-sm">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">BANDWIDTH REDUCTION</span>
-            <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">Bandwidth reduction</span>
+            <span className="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
               <Wifi size={14} />
             </span>
           </div>
-          <div className="text-2xl font-extrabold font-mono text-blue-600 mt-1">
+          <div className="text-2xl font-extrabold font-mono text-violet-600 mt-1">
             {report.bandwidth.reduction_percentage}%
           </div>
           <p className="text-[11px] text-slate-500 mt-1">Edge AI vs continuous raw telemetry</p>
@@ -94,7 +99,7 @@ export default function EconomicAnalysis() {
         
         <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 p-4 rounded-2xl shadow-sm">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">ENERGY EFFICIENCY</span>
+            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">Energy efficiency</span>
             <span className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
               <Zap size={14} />
             </span>
@@ -107,7 +112,7 @@ export default function EconomicAnalysis() {
 
         <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 p-4 rounded-2xl shadow-sm">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">5-YEAR TCO SAVINGS</span>
+            <span className="text-[10px] font-mono font-bold text-slate-500 tracking-wider uppercase">5-Year TCO savings</span>
             <span className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <TrendingDown size={14} />
             </span>
@@ -124,7 +129,7 @@ export default function EconomicAnalysis() {
         <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 p-4 rounded-2xl shadow-sm flex flex-col">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
             <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
-              Cumulative 5-Year TCO Cost (Single Node)
+              Cumulative 5-year TCO cost (single node)
             </span>
             <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
               TinyML ROI: 7.2x
@@ -153,9 +158,9 @@ export default function EconomicAnalysis() {
           <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 p-4 rounded-2xl shadow-sm flex-1">
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
-                Daily Bandwidth Usage per Node (MB)
+                Daily bandwidth usage per node (MB)
               </span>
-              <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+              <span className="text-[10px] font-mono text-violet-700 bg-violet-50 px-2 py-0.5 rounded border border-violet-200">
                 -96% Cloud Payload
               </span>
             </div>
@@ -168,7 +173,7 @@ export default function EconomicAnalysis() {
                   <RechartsTooltip 
                     contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', border: '1px solid #e2e8f0', borderRadius: '0.75rem', fontSize: '11px', fontFamily: 'monospace' }}
                   />
-                  <Bar dataKey="MB_Per_Day" fill="#0284c7" radius={[0, 4, 4, 0]} barSize={26} />
+                  <Bar dataKey="MB_Per_Day" fill="#7c5cff" radius={[0, 4, 4, 0]} barSize={26} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -178,26 +183,26 @@ export default function EconomicAnalysis() {
           <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 p-4 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-                <Cpu size={13} className="text-blue-600" />
-                TinyML Edge Model Specifications
+                <Cpu size={13} className="text-violet-600" />
+                Edge model specifications
               </span>
-              <span className="text-[10px] font-mono text-slate-500">C Header / Random Forest</span>
+              <span className="text-[10px] font-mono text-slate-500">C header / random forest</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center font-mono">
               <div className="p-2 rounded-xl bg-slate-50/70 border border-slate-200/70">
-                <p className="text-slate-400 text-[10px]">MODEL SIZE</p>
+                <p className="text-slate-400 text-[10px]">Model size</p>
                 <p className="text-slate-900 font-extrabold text-sm mt-0.5">{stats.model_size_bytes / 1024} KB</p>
               </div>
               <div className="p-2 rounded-xl bg-slate-50/70 border border-slate-200/70">
-                <p className="text-slate-400 text-[10px]">INFERENCE</p>
-                <p className="text-blue-700 font-extrabold text-sm mt-0.5">{stats.inference_time_ms} ms</p>
+                <p className="text-slate-400 text-[10px]">Inference</p>
+                <p className="text-violet-700 font-extrabold text-sm mt-0.5">{stats.inference_time_ms} ms</p>
               </div>
               <div className="p-2 rounded-xl bg-slate-50/70 border border-slate-200/70">
-                <p className="text-slate-400 text-[10px]">PEAK RAM</p>
+                <p className="text-slate-400 text-[10px]">Peak RAM</p>
                 <p className="text-slate-900 font-extrabold text-sm mt-0.5">{stats.peak_ram_bytes / 1024} KB</p>
               </div>
               <div className="p-2 rounded-xl bg-slate-50/70 border border-slate-200/70">
-                <p className="text-slate-400 text-[10px]">POWER DRAW</p>
+                <p className="text-slate-400 text-[10px]">Power draw</p>
                 <p className="text-emerald-700 font-extrabold text-sm mt-0.5">{stats.power_draw_inference_mw} mW</p>
               </div>
             </div>

@@ -1,72 +1,57 @@
 """
 SourceSense – Intervention Optimizer.
-Decides WHEN, WHERE, HOW MUCH, and HOW LONG to spray.
+
+Turns a classified, forecast reading into a cloud-dispatched action plan.
+Edge nodes do not actuate anything; see ``actions.py`` for the playbook.
 """
-def optimize_intervention(zone: str, pm10: float, forecast_30m: float, 
-                          sensor_trust: float, classifier_label: str, classifier_confidence: float, aqi: float = 0) -> dict:
+from datetime import datetime
+from typing import Optional
+
+from app.config import settings
+from app.services.aqi_calculator import calculate_aqi
+from .actions import ACTION_NONE, assess_situation, build_action_plan
+
+
+def _normalise_trust(sensor_trust: float) -> float:
+    """Accept trust as 0-1 (ingestion) or 0-100 (legacy callers)."""
+    if sensor_trust is None:
+        return 0.0
+    return sensor_trust / 100.0 if sensor_trust > 1.0 else sensor_trust
+
+
+def optimize_intervention(
+    zone: str,
+    pm10: Optional[float],
+    forecast_30m: Optional[float],
+    sensor_trust: float,
+    classifier_label: str,
+    classifier_confidence: float,
+    aqi: Optional[float] = None,
+    humidity: Optional[float] = None,
+    timestamp: Optional[datetime] = None,
+    pm2_5: Optional[float] = None,
+) -> dict:
     """
-    Returns optimization plan: intensity (%), duration (minutes), expected resources, and decision confidence.
+    Returns an action plan: action code, title, priority, concrete steps per
+    responder, public advisory, review window (``duration_min``) and decision
+    confidence (0-100).
     """
     if pm10 is None or forecast_30m is None:
-        return {"action": "NONE", "reason": "Missing data", "confidence": 0}
+        return {"action": ACTION_NONE, "reason": "Missing data", "confidence": 0, "steps": []}
 
-    # Weather events cannot be mitigated by physical interventions
-    if classifier_label == "humid_haze":
-         return {"action": "NONE", "reason": "Weather event (Humid Haze), no mitigation possible.", "confidence": classifier_confidence}
-         
-    decision_confidence = sensor_trust * classifier_confidence * 100.0
-    
-    if aqi <= 50 and pm10 <= 50:
-        return {"action": "NONE", "reason": f"AQI Good ({int(aqi)}), below concern threshold.", "confidence": decision_confidence}
+    if not aqi:
+        aqi = calculate_aqi(pm2_5=pm2_5, pm10=pm10)["aqi"]
 
-    # Dynamic calculation based on continuous sensor data (PM10 & Forecast)
-    base_pm = max(pm10, forecast_30m)
-    # PM10 ranges from ~50 (20% intensity) to ~350+ (100% intensity)
-    intensity = min(100, max(20, int(((base_pm - 50) / 300) * 80 + 20)))
-    # Duration scales with intensity: 20% -> 1 min, 100% -> 5 mins
-    duration = max(1, round((intensity / 100.0) * 5.0))
-    
-    # Determine action type and text description based on classifier
-    if classifier_label == "vehicle_combustion":
-        action_type = "TRAFFIC_ADVISORY"
-        if aqi > 200:
-            reason = f"Severe traffic emissions (AQI {int(aqi)}). Issuing heavy diversion advisory for {duration} hrs."
-        else:
-            reason = f"Moderate traffic emissions (AQI {int(aqi)}). Issuing light routing advisory for {duration} hrs."
-            
-    elif classifier_label == "waste_burning":
-        action_type = "FIRE_DISPATCH"
-        if aqi > 200:
-            reason = f"Severe burning event (AQI {int(aqi)}). Dispatching heavy multi-unit fire control (Priority {intensity}%)."
-        else:
-            reason = f"Moderate burning (AQI {int(aqi)}). Dispatching local inspector (Priority {intensity}%)."
-            
-    else: # construction_dust or mixed_industrial
-        action_type = "SPRAY"
-        if aqi > 200:
-            reason = f"High dust density (AQI {int(aqi)}). High-pressure spray ({intensity}%) for {duration} mins."
-        else:
-            reason = f"Moderate dust (AQI {int(aqi)}). Light misting ({intensity}%) for {duration} mins."
-        
-    # Estimated resources: a 100% intensity pump uses ~1.5L/min and 0.05 kWh/min
-    # Only applies if we are actually spraying!
-    if action_type == "SPRAY":
-        water_used = (intensity / 100.0) * 1.5 * duration
-        energy_used = (intensity / 100.0) * 0.05 * duration
-    else:
-        water_used = 0.0
-        energy_used = 0.0
-    
-    # Expected PM reduction: Higher intensity/duration -> more reduction, but bounded
-    expected_reduction_pct = min(50.0, (intensity / 100.0) * (duration / 5.0) * 40.0)
-    
-    return {
-        "action": action_type,
-        "intensity": intensity,
-        "duration_min": duration,
-        "estimated_water_l": round(water_used, 1),
-        "estimated_energy_kwh": round(energy_used, 2),
-        "expected_pm_reduction_pct": round(expected_reduction_pct, 1),
-        "reason": reason,
-        "confidence": round(decision_confidence, 1)
-    }
+    confidence = _normalise_trust(sensor_trust) * (classifier_confidence or 0.0) * 100.0
+
+    situation = assess_situation(
+        aqi=aqi,
+        pm10=pm10,
+        forecast_30m=forecast_30m,
+        humidity=humidity,
+        timestamp=timestamp,
+        tz_name=settings.local_timezone,
+    )
+    plan = build_action_plan(classifier_label, situation, confidence)
+    plan["zone"] = zone
+    return plan

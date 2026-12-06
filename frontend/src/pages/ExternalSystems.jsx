@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Activity, ShieldAlert, Droplets, Factory, Flame } from 'lucide-react';
+import { API_BASE } from '../utils/api';
 
 export default function ExternalSystems() {
   const [logs, setLogs] = useState({
@@ -10,7 +11,7 @@ export default function ExternalSystems() {
   });
 
   const fetchLogs = () => {
-    fetch('http://localhost:8000/api/v1/external/logs')
+    fetch(`${API_BASE}/api/v1/external/logs`)
       .then(res => res.json())
       .then(data => setLogs(data))
       .catch(console.error);
@@ -79,7 +80,7 @@ export default function ExternalSystems() {
                         </div>
                         {log.mitigation_systems && log.mitigation_systems.length > 0 && (
                           <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--be)' }}>
-                            <div style={{ fontSize: '0.65rem', color: 'var(--ts)', marginBottom: 4 }}>Mitigation Systems:</div>
+                            <div style={{ fontSize: '0.65rem', color: 'var(--ts)', marginBottom: 4 }}>Mitigation systems:</div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                               {log.mitigation_systems.map((sys, i) => (
                                 <span key={i} style={{ padding: '2px 6px', background: 'var(--ob)', borderRadius: 4, fontSize: '0.65rem', color: 'var(--tp)' }}>

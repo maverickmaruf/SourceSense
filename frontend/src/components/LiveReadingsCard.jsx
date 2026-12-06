@@ -24,7 +24,7 @@ function PMBar({ label, value, maxVal, color, spikeThreshold }) {
         <span className="text-[10.5px] text-slate-500 font-medium">{label}</span>
         <span className={`text-[11px] font-mono font-bold ${isSpiking ? 'text-rose-600' : 'text-slate-800'}`}>
           {value != null ? `${Number(value).toFixed(1)} µg/m³` : '—'}
-          {isSpiking && <span className="ml-1 text-[9px] text-rose-600 bg-rose-50 px-1 py-0.2 rounded border border-rose-200">SPIKE</span>}
+          {isSpiking && <span className="ml-1 text-[9px] text-rose-600 bg-rose-50 px-1 py-0.2 rounded border border-rose-200">Spike</span>}
         </span>
       </div>
       <div className="h-1.5 rounded-full bg-slate-200/70 overflow-hidden">
@@ -115,16 +115,16 @@ export default function LiveReadingsCard({
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2 mb-3 pb-2 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+          <div className="w-6 h-6 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
             <Wind size={13} />
           </div>
           <span className="text-xs font-extrabold text-slate-800 tracking-wide uppercase">
-            Live Telemetry Arrays
+            Live sensor readings
           </span>
           {isPhysicalNode && (
             <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              PHYSICAL LIVE 5s STREAM
+              Physical node · live
             </span>
           )}
         </div>
@@ -138,36 +138,36 @@ export default function LiveReadingsCard({
                 onClick={() => setViewMode('array')}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all ${
                   activeView === 'array'
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Activity size={11} />
-                <span>Array View</span>
+                <span>Readings</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('stream')}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all ${
                   activeView === 'stream'
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <List size={11} />
-                <span>Live Packet Stream</span>
+                <span>Packet stream</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('esp32')}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all ${
                   activeView === 'esp32'
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Cpu size={11} />
-                <span>ESP32 Pin & ADC</span>
+                <span>ESP32 pins</span>
               </button>
             </div>
           )}
@@ -192,15 +192,15 @@ export default function LiveReadingsCard({
           {/* Left Column: Particulate Matter Metering */}
           <div className="bg-slate-50/60 backdrop-blur-md p-3 rounded-xl border border-slate-200/80">
             <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 font-mono flex items-center justify-between">
-              <span>PARTICULATE CHANNELS</span>
-              <span className="text-blue-700 font-extrabold">µg/m³</span>
+              <span>Particulate channels</span>
+              <span className="text-violet-700 font-extrabold">µg/m³</span>
             </div>
 
             <PMBar
               label="PM1.0 (Sub-micron)"
               value={reading.pm1_0_raw}
               maxVal={200}
-              color="#0ea5e9"
+              color="#a78bfa"
               spikeThreshold={null}
             />
             <PMBar
@@ -218,22 +218,22 @@ export default function LiveReadingsCard({
               spikeThreshold={null}
             />
             <PMBar
-              label={`PM10 Raw${pm10Failed ? ' (SENSOR FAULT)' : ''}`}
+              label={`PM10 Raw${pm10Failed ? ' (Sensor fault)' : ''}`}
               value={pm10Failed ? null : reading.pm10_raw}
               maxVal={430}
-              color={pm10Driving ? '#f43f5e' : '#0284c7'}
+              color={pm10Driving ? '#f43f5e' : '#7c5cff'}
               spikeThreshold={100}
             />
             <PMBar
               label="PM10 Corrected"
               value={reading.pm10_corrected}
               maxVal={430}
-              color="#0284c7"
+              color="#7c5cff"
               spikeThreshold={null}
             />
 
             {(pm1Warming || pm1Below) && (
-              <div className="text-[9.5px] text-sky-700 bg-sky-50 p-1.5 rounded-lg border border-sky-200 mt-2">
+              <div className="text-[9.5px] text-violet-700 bg-violet-50 p-1.5 rounded-lg border border-violet-200 mt-2">
                 ⓘ PM1.0 optical sensor in stabilization cycle
               </div>
             )}
@@ -243,7 +243,7 @@ export default function LiveReadingsCard({
           <div className="bg-slate-50/60 backdrop-blur-md p-3 rounded-xl border border-slate-200/80 flex flex-col justify-between">
             <div>
               <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 font-mono flex items-center justify-between">
-                <span>{hasLegacyMQ ? '7-CHANNEL GAS MATRIX' : '3-CHANNEL ESP32 GAS MATRIX'}</span>
+                <span>{hasLegacyMQ ? '7-channel gas matrix' : '3-channel ESP32 gas matrix'}</span>
                 <Cpu size={12} className="text-slate-400" />
               </div>
 
@@ -257,7 +257,7 @@ export default function LiveReadingsCard({
                 </div>
                 <div className="w-px h-3 bg-slate-200" />
                 <div className="flex items-center gap-1">
-                  <Droplets size={12} className={humidityGlitch ? 'text-purple-500' : 'text-blue-500'} />
+                  <Droplets size={12} className={humidityGlitch ? 'text-purple-500' : 'text-violet-500'} />
                   <span className={`font-mono font-bold text-[11px] ${humidityGlitch ? 'text-purple-700' : 'text-slate-800'}`}>
                     {reading.humidity_percent?.toFixed(1) ?? '—'}%
                   </span>
@@ -284,9 +284,9 @@ export default function LiveReadingsCard({
               {hasMQData ? (
                 <div className="space-y-0.5">
                   <MQRow label="MQ-2 (Combustion/Smoke)" value={reading.mq2} warningAbove={400} color="text-amber-600" />
-                  <MQRow label="MQ-7 (Carbon Monoxide)" value={reading.mq7} warningAbove={300} color="text-rose-600" />
-                  <MQRow label="MQ-135 (VOCs / Air Quality)" value={reading.mq135} warningAbove={400} color="text-blue-600" />
-                  {reading.mq4 != null && <MQRow label="MQ-4 (Methane Gas)" value={reading.mq4} warningAbove={350} color="text-orange-600" />}
+                  <MQRow label="MQ-7 (Carbon monoxide)" value={reading.mq7} warningAbove={300} color="text-rose-600" />
+                  <MQRow label="MQ-135 (VOCs / air quality)" value={reading.mq135} warningAbove={400} color="text-violet-600" />
+                  {reading.mq4 != null && <MQRow label="MQ-4 (Methane gas)" value={reading.mq4} warningAbove={350} color="text-orange-600" />}
                   {reading.mq6 != null && <MQRow label="MQ-6 (LPG/Butane)" value={reading.mq6} warningAbove={350} color="text-orange-600" />}
                   {reading.mq8 != null && <MQRow label="MQ-8 (Hydrogen)" value={reading.mq8} warningAbove={400} color="text-purple-600" />}
                   {reading.mq131 != null && <MQRow label="MQ-131 (Oxidizing/Ozone)" value={reading.mq131} warningAbove={300} color="text-emerald-600" />}
@@ -301,13 +301,13 @@ export default function LiveReadingsCard({
             {/* Sensor Trust Progress */}
             <div className="mt-2 pt-2 border-t border-slate-200/60">
               <div className="flex justify-between items-center text-[10px] font-mono mb-1">
-                <span className="text-slate-500 font-medium">SENSOR NETWORK TRUST</span>
-                <span className="font-extrabold text-emerald-700">{reading.sensor_trust_score || 100}%</span>
+                <span className="text-slate-500 font-medium">Sensor network trust</span>
+                <span className="font-extrabold text-emerald-700">{reading.sensor_trust_score != null ? `${Number(reading.sensor_trust_score).toFixed(0)}%` : '—'}</span>
               </div>
               <div className="h-1.5 w-full bg-slate-200/70 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700"
-                  style={{ width: `${reading.sensor_trust_score || 100}%` }}
+                  style={{ width: `${reading.sensor_trust_score ?? 0}%` }}
                 />
               </div>
             </div>
@@ -356,7 +356,7 @@ export default function LiveReadingsCard({
                   <th className="p-2">Temp / RH</th>
                   <th className="p-2">AQI</th>
                   <th className="p-2">Class</th>
-                  <th className="p-2">Relay</th>
+                  <th className="p-2">Cloud action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -367,18 +367,18 @@ export default function LiveReadingsCard({
                     </td>
                     <td className="p-2 text-slate-700">{pkt.pm1_0_raw != null ? Number(pkt.pm1_0_raw).toFixed(1) : '—'}</td>
                     <td className="p-2 text-slate-800">{pkt.pm2_5_raw != null ? Number(pkt.pm2_5_raw).toFixed(1) : '—'}</td>
-                    <td className="p-2 text-blue-700 font-bold">{pkt.pm10_raw != null ? Number(pkt.pm10_raw).toFixed(1) : '—'}</td>
+                    <td className="p-2 text-violet-700 font-bold">{pkt.pm10_raw != null ? Number(pkt.pm10_raw).toFixed(1) : '—'}</td>
                     <td className="p-2 text-amber-700">{pkt.mq2 != null ? Number(pkt.mq2).toFixed(0) : '—'}</td>
                     <td className="p-2 text-rose-700">{pkt.mq7 != null ? Number(pkt.mq7).toFixed(0) : '—'}</td>
-                    <td className="p-2 text-blue-700">{pkt.mq135 != null ? Number(pkt.mq135).toFixed(0) : '—'}</td>
+                    <td className="p-2 text-violet-700">{pkt.mq135 != null ? Number(pkt.mq135).toFixed(0) : '—'}</td>
                     <td className="p-2 text-slate-600 whitespace-nowrap">
                       {pkt.temperature_c != null ? `${Number(pkt.temperature_c).toFixed(1)}°C` : '—'} / {pkt.humidity_percent != null ? `${Number(pkt.humidity_percent).toFixed(0)}%` : '—'}
                     </td>
                     <td className="p-2 font-bold text-slate-900">{pkt.aqi ?? '—'}</td>
-                    <td className="p-2 text-blue-700">{pkt.classifier_label?.replace(/_/g, ' ') || '—'}</td>
+                    <td className="p-2 text-violet-700">{pkt.classifier_label?.replace(/_/g, ' ') || '—'}</td>
                     <td className="p-2">
                       <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${pkt.relay_state ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}`}>
-                        {pkt.relay_state ? 'ON' : 'OFF'}
+                        {pkt.relay_state ? (pkt.action_type || 'ON').replace(/_/g, ' ') : 'NONE'}
                       </span>
                     </td>
                   </tr>
@@ -394,7 +394,7 @@ export default function LiveReadingsCard({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
             <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-500 uppercase">
-              <span>ESP32 ANALOG GAS CHANNELS (12-BIT → 10-BIT)</span>
+              <span>ESP32 analog gas channels (12-bit → 10-bit)</span>
               <span className="text-emerald-700">ADC_11db</span>
             </div>
             <div className="space-y-2">
@@ -429,8 +429,8 @@ export default function LiveReadingsCard({
 
           <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2 font-mono text-[10.5px]">
             <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase">
-              <span>ESP32 DIGITAL BUS & STREAM POLICY</span>
-              <span className="text-blue-700">NODE #{selectedNode?.id ?? 30}</span>
+              <span>ESP32 digital bus & stream policy</span>
+              <span className="text-violet-700">NODE #{selectedNode?.id ?? 30}</span>
             </div>
             <div className="p-2.5 rounded-lg bg-white border border-slate-200/80 space-y-1.5">
               <div className="flex justify-between">
@@ -446,18 +446,16 @@ export default function LiveReadingsCard({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Relay Output (GPIO 26):</span>
-                <span className={`font-bold ${reading.relay_state ? 'text-rose-600' : 'text-emerald-700'}`}>
-                  {reading.relay_state ? 'HIGH (ENGAGED)' : 'LOW (STANDBY)'}
-                </span>
+                <span className="text-slate-500">On-device actuator:</span>
+                <span className="font-bold text-slate-800">None (sensing only, actions dispatched by cloud)</span>
               </div>
               <div className="flex justify-between border-t border-slate-100 pt-1.5 mt-1.5">
-                <span className="text-slate-500">Bandwidth Saving Policy:</span>
-                <span className="font-extrabold text-emerald-700">DISABLED (Continuous 5s)</span>
+                <span className="text-slate-500">Upload policy:</span>
+                <span className="font-extrabold text-emerald-700">Continuous 5s (EdgeNode firmware)</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">TinyML Model Input:</span>
-                <span className="font-bold text-blue-700">7-Feature (MQ2, MQ7, MQ135)</span>
+                <span className="text-slate-500">TinyML model input:</span>
+                <span className="font-bold text-violet-700">7-Feature (MQ2, MQ7, MQ135)</span>
               </div>
             </div>
           </div>

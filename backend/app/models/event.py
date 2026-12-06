@@ -23,6 +23,8 @@ class Event(Base):
     quality_flags: Mapped[dict] = mapped_column(JSON, default=dict)
     relay_action: Mapped[str] = mapped_column(String(16), nullable=False)  # "ON" | "OFF"
     trigger_reason: Mapped[str] = mapped_column(String(256), nullable=True)
+    action_type: Mapped[str] = mapped_column(String(32), nullable=True)
+    action_plan: Mapped[dict] = mapped_column(JSON, nullable=True)
 
     # ── Optimizer and Impact Layer ──────────────────────────────────────────
     intensity: Mapped[float] = mapped_column(Float, nullable=True)

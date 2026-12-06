@@ -57,7 +57,7 @@ export default function AQIBadge({ aqi, category, size = 'md', pm25Subindex, pm1
         {category || info.label}
       </div>
       <div className="mt-1 text-[10px] font-mono font-medium text-slate-500 uppercase tracking-widest">
-        CPCB NAQI STANDARD
+        CPCB NAQI standard
       </div>
 
       {/* Sub-index breakdown */}
@@ -83,7 +83,7 @@ export default function AQIBadge({ aqi, category, size = 'md', pm25Subindex, pm1
               <div className="flex-1 mx-2 h-1.5 rounded-full bg-slate-200/70 overflow-hidden">
                 <div
                   style={{ width: `${Math.min((pm10Subindex / 500) * 100, 100)}%` }}
-                  className={`h-full rounded-full transition-all duration-500 ${pm10IsDriving ? 'bg-rose-500' : 'bg-sky-500'}`}
+                  className={`h-full rounded-full transition-all duration-500 ${pm10IsDriving ? 'bg-rose-500' : 'bg-violet-500'}`}
                 />
               </div>
               <span className={`font-bold ${pm10IsDriving ? 'text-rose-600' : 'text-slate-700'}`}>

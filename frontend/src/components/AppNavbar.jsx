@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
@@ -8,18 +8,42 @@ import {
   Radio,
   Zap,
   Clock,
-  ChevronDown
+  Scale,
+  FlaskConical,
 } from 'lucide-react';
 
+// Last position of the active-tab pill. Each page mounts its own navbar, so remembering
+// where the pill was lets it glide from the old tab to the new one after navigation.
+let lastPill = null;
+
+function useSlidingPill(navRef, pathname) {
+  const [pill, setPill] = useState(lastPill ? { ...lastPill, animate: false } : null);
+  useLayoutEffect(() => {
+    const measure = (animate) => {
+      const nav = navRef.current;
+      const el = nav?.querySelector('[aria-current="page"]');
+      if (!nav || !el) { setPill(null); return; }
+      const next = { left: el.offsetLeft, width: el.offsetWidth, top: el.offsetTop, height: el.offsetHeight };
+      lastPill = next;
+      setPill({ ...next, animate });
+    };
+    // First frame shows the pill where it was on the previous page; the next frame glides it.
+    const id = requestAnimationFrame(() => measure(true));
+    const onResize = () => measure(false);
+    window.addEventListener('resize', onResize);
+    return () => { cancelAnimationFrame(id); window.removeEventListener('resize', onResize); };
+  }, [navRef, pathname]);
+  return pill;
+}
+
 export default function AppNavbar({
-  nodes = [],
-  selectedNodeId,
-  onSelectNode,
   wsConnected = true,
   activeRelaysCount = 0
 }) {
   const location = useLocation();
   const [timeStr, setTimeStr] = useState('');
+  const navRef = useRef(null);
+  const pill = useSlidingPill(navRef, location.pathname);
 
   useEffect(() => {
     const updateTime = () => {
@@ -32,36 +56,40 @@ export default function AppNavbar({
   }, []);
 
   const navItems = [
-    { path: '/', label: 'Command Matrix', icon: Activity },
-    { path: '/nodes', label: 'Nodes & Topology', icon: Layers },
-    { path: '/events', label: 'Mitigation Ledger', icon: FileText },
-    { path: '/judge', label: 'Simulation Suite', icon: Sliders },
+    { path: '/', label: 'Overview', icon: Activity },
+    { path: '/nodes', label: 'Nodes', icon: Layers },
+    { path: '/events', label: 'Actions log', icon: FileText },
+    { path: '/validation', label: 'Validation', icon: Scale },
+    { path: '/impact', label: 'Impact', icon: FlaskConical },
+    { path: '/judge', label: 'Simulation', icon: Sliders },
   ];
 
   return (
-    <header className="w-full bg-white/80 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-50 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.03)]">
-      <div className="max-w-[1780px] mx-auto px-4 py-2 flex items-center justify-between flex-wrap gap-3">
-        {/* Brand & Project Identity */}
+    <header className="w-full sticky top-0 z-50 px-3 pt-3">
+      <div className="max-w-[1780px] mx-auto px-4 py-2.5 flex items-center justify-between flex-wrap gap-3 rounded-[28px] bg-white/55 backdrop-blur-2xl border border-white/80 shadow-[0_10px_40px_-14px_rgba(76,59,140,0.25)]">
+        {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 flex items-center justify-center shadow-md shadow-blue-500/20 border border-white/40 ring-1 ring-blue-500/20">
-            <Radio className="text-white" size={17} />
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#a78bfa] via-[#7c5cff] to-[#6a4ce2] flex items-center justify-center shadow-lg shadow-violet-500/30 transition-transform duration-500 hover:rotate-12">
+            <Radio className="text-white" size={18} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-[15px] tracking-tight text-slate-900 flex items-center gap-1.5">
-                SourceSense <span className="text-blue-700 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200/80">v3.2</span>
-              </span>
-            </div>
-            <p className="text-[10.5px] text-slate-500 tracking-normal font-medium m-0 flex items-center gap-1.5">
-              <span>Autonomous Environmental Remediation</span>
-              <span className="w-1 h-1 rounded-full bg-slate-300" />
-              <span className="font-mono text-slate-400">Cyber-Physical SCADA</span>
-            </p>
+            <div className="font-extrabold text-[16px] tracking-tight text-slate-900 leading-tight">SourceSense</div>
+            <p className="text-[11px] text-slate-500 font-medium m-0 hidden 2xl:block">Source-aware air quality monitoring and response</p>
           </div>
         </div>
 
-        {/* Center: Frosted Segmented Navigation Tabs */}
-        <nav className="flex items-center gap-1 bg-slate-100/70 backdrop-blur-md p-1 rounded-xl border border-slate-200/80 shadow-inner">
+        {/* Pill navigation with a sliding active indicator */}
+        <nav ref={navRef} className="relative flex items-center gap-0.5 bg-white/40 backdrop-blur-md p-1 rounded-full border border-white/80 shadow-[inset_0_1px_2px_rgba(76,59,140,0.06)] flex-wrap">
+          {pill && (
+            <span
+              aria-hidden="true"
+              className="absolute rounded-full bg-white shadow-[0_6px_18px_-6px_rgba(76,59,140,0.35)]"
+              style={{
+                left: pill.left, top: pill.top, width: pill.width, height: pill.height,
+                transition: pill.animate ? 'left 0.55s cubic-bezier(0.16,1,0.3,1), width 0.55s cubic-bezier(0.16,1,0.3,1), top 0.3s ease' : 'none',
+              }}
+            />
+          )}
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -69,15 +97,15 @@ export default function AppNavbar({
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all duration-200 ${isActive
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80 font-bold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
+                className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-semibold transition-colors duration-300 ${isActive
+                    ? 'text-slate-900'
+                    : 'text-slate-500 hover:text-slate-900'
                   }`}
               >
-                <Icon size={14} className={isActive ? 'text-blue-600' : 'text-slate-400'} />
+                <Icon size={14} className={`transition-colors duration-300 ${isActive ? 'text-violet-600' : 'text-slate-400'}`} />
                 <span>{item.label}</span>
                 {item.badge && (
-                  <span className="text-[8.5px] font-extrabold px-1.5 py-0.2 rounded bg-blue-600 text-white tracking-wider shadow-sm">
+                  <span className="text-[8.5px] font-extrabold px-1.5 py-0.2 rounded-full bg-violet-600 text-white tracking-wider shadow-sm">
                     {item.badge}
                   </span>
                 )}
@@ -86,60 +114,26 @@ export default function AppNavbar({
           })}
         </nav>
 
-        {/* Right Telemetry Cluster */}
-        <div className="flex items-center gap-2.5">
-          {/* Quick Node Switcher with Glass Bevel */}
-          {nodes.length > 0 && onSelectNode && (
-            <div className="relative flex items-center">
-              <span className="text-[11px] text-slate-500 font-medium mr-2 hidden md:inline">Node:</span>
-              <div className="relative">
-                <select
-                  value={selectedNodeId || ''}
-                  onChange={(e) => onSelectNode(Number(e.target.value))}
-                  className="font-mono text-xs pr-7 bg-white/90 backdrop-blur-md border border-slate-300/80 text-slate-800 cursor-pointer appearance-none py-1 pl-2.5 rounded-lg shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 outline-none transition-all"
-                >
-                  {nodes.map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={12} className="absolute right-2 top-2.5 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-          )}
-
-          {/* Active Relays Status Pill with Pulse Glow */}
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs shadow-sm transition-all duration-300 backdrop-blur-md ${activeRelaysCount > 0
-              ? 'bg-rose-50/90 border-rose-200 text-rose-700 shadow-rose-500/10 ring-1 ring-rose-500/20'
-              : 'bg-slate-50/90 border-slate-200/80 text-slate-600'
-            }`}>
-            <Zap size={13} className={activeRelaysCount > 0 ? 'text-rose-600 animate-pulse' : 'text-slate-400'} />
-            <span className="text-[11px] font-medium">Actuators:</span>
-            <span className={`font-mono font-bold text-[11px] ${activeRelaysCount > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
-              {activeRelaysCount} {activeRelaysCount > 0 ? 'ENGAGED' : 'ARMED'}
-            </span>
-          </div>
-
-          {/* WebSocket Live Telemetry Status Pill */}
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-50/90 backdrop-blur-md border border-slate-200/80 text-xs shadow-sm">
+        {/* Status: connection, dispatched actions, local time */}
+        <div className="flex items-center gap-1 pl-1.5 pr-1 py-1 rounded-full bg-white/60 border border-white/80 text-[12px] shadow-sm">
+          <span className="flex items-center gap-1.5 px-2" title={wsConnected ? 'Live connection to the server' : 'Not connected'}>
             <span className="relative flex h-2 w-2">
-              {wsConnected && (
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              )}
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${wsConnected ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
+              {wsConnected && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />}
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${wsConnected ? 'bg-emerald-500' : 'bg-rose-500'}`} />
             </span>
-            <span className="text-slate-500 text-[11px] font-medium">Telemetry:</span>
-            <span className={`font-mono text-[11px] font-bold ${wsConnected ? 'text-emerald-700' : 'text-rose-700'}`}>
-              {wsConnected ? '1000ms LIVE' : 'OFFLINE'}
-            </span>
-          </div>
-
-          {/* Local / Atomic Synchronized Clock */}
-          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/80 backdrop-blur-md border border-slate-200/80 font-mono text-[11px] text-slate-700 shadow-sm">
-            <Clock size={12} className="text-blue-600" />
-            <span>{timeStr || '00:00:00'}</span>
-          </div>
+            <span className="font-semibold text-slate-700">{wsConnected ? 'Live' : 'Offline'}</span>
+          </span>
+          <span className="w-px h-4 bg-slate-200" />
+          <span className={`flex items-center gap-1.5 px-2 ${activeRelaysCount > 0 ? 'text-rose-600' : 'text-slate-500'}`}
+            title="Nodes with a cloud action dispatched now">
+            <Zap size={13} />
+            <span className="font-semibold tabular-nums">{activeRelaysCount}</span>
+            <span className="hidden xl:inline">{activeRelaysCount === 1 ? 'action' : 'actions'}</span>
+          </span>
+          <span className="w-px h-4 bg-slate-200 hidden lg:block" />
+          <span className="hidden lg:flex items-center gap-1.5 px-2 text-slate-500 tabular-nums">
+            <Clock size={13} /> {timeStr || '00:00:00'}
+          </span>
         </div>
       </div>
     </header>

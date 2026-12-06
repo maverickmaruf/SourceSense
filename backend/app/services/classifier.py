@@ -36,36 +36,9 @@ LABELS = [
     "clean",
 ]
 
-# Sentinel value used when PM2.5=0 (ratio undefined)
-RATIO_UNDEFINED_SENTINEL = -1.0
+from app.ml.features import RATIO_UNDEFINED_SENTINEL, build_feature_vector as _build_feature_vector
 
-
-def _build_feature_vector(
-    pm2_5: Optional[float],
-    pm10: Optional[float],
-    mq2: float,
-    mq7: float,
-    mq135: float,
-    humidity: float,
-) -> np.ndarray:
-    """
-    Construct the 7-element feature vector.
-    Handles the case where PM2.5 = 0 (ratio undefined → sentinel -1).
-    Failed MQ reads should be substituted with 0 before calling this.
-    """
-    pm2_5 = pm2_5 or 0.0
-    pm10 = pm10 or 0.0
-
-    if pm2_5 > 0:
-        ratio = pm10 / pm2_5
-    else:
-        ratio = RATIO_UNDEFINED_SENTINEL
-
-    return np.array([
-        ratio, pm2_5, pm10,
-        mq2, mq7, mq135,
-        humidity,
-    ], dtype=np.float32)
+MODEL_CARD_PATH = MODEL_PATH.parent / "model_card.json"
 
 
 def load_or_train_model():
@@ -85,6 +58,7 @@ def load_or_train_model():
 
 
 _model = None
+_model_card = None
 
 
 def get_model():
@@ -92,6 +66,49 @@ def get_model():
     if _model is None:
         _model = load_or_train_model()
     return _model
+
+
+def _file_hash(path: Path) -> Optional[str]:
+    import hashlib
+    if not path.exists():
+        return None
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
+def get_model_card() -> dict:
+    """
+    Describe the model in production and how (or whether) it was validated.
+
+    A card written by `python -m app.ml.train_real --promote` is served as is.
+    Without one, the model is the synthetic-signature model and is reported as
+    unvalidated: no accuracy number is claimed for it.
+    """
+    global _model_card
+    if _model_card is not None:
+        return _model_card
+    import json
+    card = None
+    if MODEL_CARD_PATH.exists():
+        try:
+            card = json.loads(MODEL_CARD_PATH.read_text(encoding="utf-8"))
+        except Exception as e:  # pragma: no cover
+            logger.warning("Could not read model card (%s)", e)
+    if card is None or card.get("model_sha256_12") != _file_hash(MODEL_PATH):
+        model = get_model()
+        card = {
+            "status": "unvalidated",
+            "training_data": "synthetic",
+            "model_version": _file_hash(MODEL_PATH) or "untrained",
+            "model_sha256_12": _file_hash(MODEL_PATH),
+            "classes": [str(c) for c in model.classes_],
+            "message": (
+                "Trained only on synthetic source signatures. No evaluation on real, "
+                "labelled sensor data exists yet, so no accuracy is claimed."
+            ),
+            "evaluation": None,
+        }
+    _model_card = card
+    return card
 
 
 def classify(
@@ -136,14 +153,18 @@ def classify(
     confidence = round(float(proba[label_idx]), 4)
     
     # ML Abstention / Unknown Logic
-    if confidence < 0.30:
+    threshold = float((get_model_card().get("abstain_threshold")) or 0.30)
+    if confidence < threshold:
         label = "unknown"
     else:
         label = model.classes_[label_idx]
 
+    card = get_model_card()
     return {
         "label": label,
         "confidence": confidence,
+        "model_version": card.get("model_version"),
+        "validated": card.get("status") == "validated",
         "pm_ratio_used": features[0] != RATIO_UNDEFINED_SENTINEL,
         "all_probabilities": {
             cls: round(float(p), 4)
@@ -166,6 +187,15 @@ def retrain(labelled_data: list[dict]) -> dict:
     """
     from app.ml.train_classifier import train_with_real_data
     global _model
+    global _model_card
     result = train_with_real_data(labelled_data, MODEL_PATH)
     _model = None  # force reload
+    _model_card = None
     return result
+
+
+def reload_model() -> None:
+    """Drop cached model and card so the next call reads them from disk."""
+    global _model, _model_card
+    _model = None
+    _model_card = None

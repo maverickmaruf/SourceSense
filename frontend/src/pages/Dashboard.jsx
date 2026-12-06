@@ -17,6 +17,10 @@ import NodeMap from '../components/NodeMap';
 import ActionWindow from '../components/ActionWindow';
 import ActionPropertiesCard from '../components/ActionPropertiesCard';
 import LiveReadingsCard from '../components/LiveReadingsCard';
+import LabelSessionPanel from '../components/LabelSessionPanel';
+import KpiTile from '../components/ui/KpiTile';
+import PageHeader from '../components/ui/PageHeader';
+import { humanize } from '../utils/format';
 import AQIBadge from '../components/AQIBadge';
 import TimelineChart from '../components/TimelineChart';
 import DataQualityPanel from '../components/DataQualityPanel';
@@ -24,7 +28,13 @@ import DeviceHealthMonitor from '../components/DeviceHealthMonitor';
 import EconomicAnalysis from '../components/EconomicAnalysis';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { api } from '../utils/api';
-import { exportReadingsToCSV } from '../utils/csvExport';
+import RecordStrip from '../components/RecordStrip';
+import { isPhysicalNode as isPhysical, readingIntervalLabel } from '../utils/nodeKind';
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
 
 export default function Dashboard() {
   const [nodes, setNodes] = useState([]);
@@ -35,7 +45,24 @@ export default function Dashboard() {
   const [_loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('health');
 
-  const { lastReading, connected: wsConnected } = useWebSocket(selectedNodeId);
+  // Every live packet is merged as it arrives, so a burst (or a backlog the
+  // device flushes after a Wi-Fi drop) never loses a reading on screen.
+  const handlePacket = useCallback((pkt) => {
+    if (!pkt || pkt.node_id == null) return;
+    const ts = (r) => new Date(r?.timestamp || 0).getTime();
+    setLatestReadings((prev) => {
+      const old = prev[pkt.node_id];
+      if (old && ts(old) > ts(pkt)) return prev; // late backlog packet: keep the newer one on top
+      if (old) setPrevReadings((p) => ({ ...p, [pkt.node_id]: old }));
+      return { ...prev, [pkt.node_id]: pkt };
+    });
+    setReadings((prev) => {
+      if (prev.length && prev[0].node_id !== pkt.node_id) return prev;
+      const rest = prev.filter((r) => r.id !== pkt.id);
+      return [...rest, pkt].sort((a, b) => ts(b) - ts(a)).slice(0, 200);
+    });
+  }, []);
+  const { connected: wsConnected, packets: wsPackets, lastPacketAt } = useWebSocket(selectedNodeId, handlePacket);
 
   // Load all nodes on mount
   useEffect(() => {
@@ -94,38 +121,13 @@ export default function Dashboard() {
     loadReadings();
   }, [loadReadings]);
 
-  // Merge incoming WebSocket reading
-  useEffect(() => {
-    if (!lastReading) return;
-    setLatestReadings((prev) => {
-      const old = prev[lastReading.node_id];
-      if (old) setPrevReadings((p) => ({ ...p, [lastReading.node_id]: old }));
-      return { ...prev, [lastReading.node_id]: lastReading };
-    });
-    setReadings((prev) => {
-      const exists = prev.some((r) => r.id === lastReading.id);
-      if (exists) return prev.map((r) => (r.id === lastReading.id ? lastReading : r));
-      return [lastReading, ...prev].slice(0, 200);
-    });
-  }, [lastReading]);
-
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
   const currentReading = latestReadings[selectedNodeId];
   const prevReading = prevReadings[selectedNodeId];
 
-  const isPhysicalNode = useMemo(() => {
-    if (!selectedNode) return false;
-    const name = (selectedNode.name || '').toLowerCase();
-    const desc = (selectedNode.description || '').toLowerCase();
-    return (
-      selectedNode.id === 30 ||
-      name.includes('physical') ||
-      name.includes('ai edge test node') ||
-      desc.includes('esp32') ||
-      desc.includes('esp8266') ||
-      desc.includes('hardware')
-    );
-  }, [selectedNode]);
+  const isPhysicalNode = useMemo(() => isPhysical(selectedNode), [selectedNode]);
+  const intervalLabel = useMemo(() => readingIntervalLabel(readings), [readings]);
+  const physicalCount = useMemo(() => nodes.filter((n) => isPhysical(n)).length, [nodes]);
 
   // Fast live polling fallback (every 3s) for the physical node so continuous 5s packets show immediately
   useEffect(() => {
@@ -145,21 +147,6 @@ export default function Dashboard() {
     return () => clearInterval(timer);
   }, [isPhysicalNode, selectedNodeId]);
 
-  // Cumulative dust suppressed calculation
-  const dustSuppressedKg = useMemo(() => {
-    if (!readings || readings.length === 0) return '0.00';
-    let suppressed = 0;
-    const sorted = [...readings].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-    for (let i = 1; i < sorted.length; i++) {
-      const prev = sorted[i - 1];
-      const curr = sorted[i];
-      if (prev.relay_state && curr.pm10_corrected < prev.pm10_corrected) {
-        suppressed += (prev.pm10_corrected - curr.pm10_corrected) * 0.005;
-      }
-    }
-    return suppressed.toFixed(2);
-  }, [readings]);
-
   const activeRelaysCount = nodes.filter((n) => latestReadings[n.id]?.relay_state).length;
 
   const fleetAvgAqi = useMemo(() => {
@@ -169,7 +156,7 @@ export default function Dashboard() {
 
   const fleetAvgTrust = useMemo(() => {
     const vals = nodes.map((n) => latestReadings[n.id]?.sensor_trust_score).filter((v) => v != null);
-    return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 98;
+    return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : '—';
   }, [nodes, latestReadings]);
 
   // Recent relay events stream
@@ -193,7 +180,7 @@ export default function Dashboard() {
   }, [nodes, latestReadings]);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen bg-transparent text-slate-900 flex flex-col font-sans selection:bg-violet-100 selection:text-violet-900">
       {/* ── Clean Frosted Navbar ── */}
       <AppNavbar
         nodes={nodes}
@@ -204,130 +191,85 @@ export default function Dashboard() {
       />
 
       <main className="flex-1 max-w-[1780px] w-full mx-auto px-4 py-4 space-y-4">
+        <PageHeader
+          eyebrow={greeting()}
+          title="Air quality overview"
+          description={selectedNode
+            ? `Showing ${selectedNode.name} · ${isPhysicalNode ? 'physical ESP32 node' : 'simulated node'} · ${nodes.length} nodes in the network`
+            : 'Waiting for nodes to report'}
+          actions={nodes.length > 0 && (
+            <label className="flex items-center gap-2 text-[12px] text-slate-500">
+              Node
+              <select className="tech-select text-xs min-w-[220px]" value={selectedNodeId || ''}
+                onChange={(e) => setSelectedNodeId(Number(e.target.value))}>
+                {nodes.map((n) => (
+                  <option key={n.id} value={n.id}>{n.name}{isPhysical(n) ? ' · Physical' : ' · Simulated'}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        />
+
         {/* ── 5-Stage Closed-Loop Pipeline Strip ── */}
         <CyberPhysicalPipeline
           reading={currentReading}
           selectedNode={selectedNode}
-          dustSuppressed={dustSuppressedKg}
+          intervalLabel={intervalLabel}
         />
 
-        {/* ── Fleet Operations KPI Ribbon (5 Transparent Glass Cards) ── */}
+        {/* ── Fleet KPIs ── */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          {/* Card 1: Monitored Nodes */}
-          <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)] hover:border-slate-300 transition-all">
-            <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wide">
-                Fleet Deployment
-              </div>
-              <div className="text-xl font-mono font-extrabold text-slate-900 mt-0.5">
-                {nodes.length} <span className="text-xs font-semibold text-emerald-600">Active</span>
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-center text-emerald-600 shadow-sm">
-              <Server size={18} />
-            </div>
-          </div>
-
-          {/* Card 2: Fleet Avg AQI */}
-          <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)] hover:border-slate-300 transition-all">
-            <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wide">
-                Network Avg AQI
-              </div>
-              <div className="text-xl font-mono font-extrabold text-amber-600 mt-0.5">
-                {fleetAvgAqi} <span className="text-xs font-normal text-slate-500">CPCB</span>
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-center text-amber-600 shadow-sm">
-              <Activity size={18} />
-            </div>
-          </div>
-
-          {/* Card 3: Active Relays */}
-          <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)] hover:border-slate-300 transition-all">
-            <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wide">
-                Active Mitigations
-              </div>
-              <div className="text-xl font-mono font-extrabold text-rose-600 mt-0.5">
-                {activeRelaysCount} <span className="text-xs font-normal text-slate-500">Actuators</span>
-              </div>
-            </div>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shadow-sm transition-all ${
-              activeRelaysCount > 0
-                ? 'bg-rose-50/90 border-rose-300 text-rose-600 ring-2 ring-rose-500/20 animate-pulse'
-                : 'bg-slate-50/80 border-slate-200/80 text-slate-400'
-            }`}>
-              <Zap size={18} />
-            </div>
-          </div>
-
-          {/* Card 4: Extracted Dust Impact */}
-          <div className="tech-card p-3.5 flex items-center justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)] hover:border-slate-300 transition-all">
-            <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wide">
-                Particulate Captured
-              </div>
-              <div className="text-xl font-mono font-extrabold text-blue-600 mt-0.5">
-                {dustSuppressedKg} <span className="text-xs font-normal text-slate-500">kg Mass</span>
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50/80 border border-blue-200/80 flex items-center justify-center text-blue-600 shadow-sm">
-              <TrendingUp size={18} />
-            </div>
-          </div>
-
-          {/* Card 5: Sensor Trust Index */}
-          <div className="tech-card p-3.5 flex items-center justify-between col-span-2 md:col-span-1 bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)] hover:border-slate-300 transition-all">
-            <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wide">
-                Sensor Network Trust
-              </div>
-              <div className="text-xl font-mono font-extrabold text-emerald-600 mt-0.5">
-                {fleetAvgTrust}% <span className="text-xs font-normal text-slate-500">Coherence</span>
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-center text-emerald-600 shadow-sm">
-              <ShieldCheck size={18} />
-            </div>
-          </div>
+          <KpiTile icon={Server} tone="emerald" value={physicalCount} unit="physical"
+            label={`Nodes reporting · ${nodes.length - physicalCount} simulated`} />
+          <KpiTile icon={Activity} tone="amber" value={typeof fleetAvgAqi === 'number' ? fleetAvgAqi : '—'} unit="AQI"
+            label="Network average (CPCB)" />
+          <KpiTile icon={Zap} tone={activeRelaysCount > 0 ? 'rose' : 'slate'} pulse={activeRelaysCount > 0}
+            value={activeRelaysCount} unit="dispatched" label="Active mitigations" />
+          <KpiTile icon={TrendingUp} tone="violet" value={intervalLabel}
+            label={`Reporting interval · ${isPhysicalNode ? 'ESP32 node' : 'simulated node'}`} />
+          <KpiTile icon={ShieldCheck} tone="emerald" className="col-span-2 md:col-span-1"
+            value={typeof fleetAvgTrust === 'number' ? fleetAvgTrust : '—'} unit={typeof fleetAvgTrust === 'number' ? '%' : ''}
+            label="Average sensor trust" />
         </div>
 
         {/* ── Primary Row: Geospatial Map + 3D Action Center ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left Column (7 cols): Map & Hotspot Drawer */}
-          <div className="lg:col-span-7 flex flex-col gap-3">
-            <div className="tech-card overflow-hidden flex-1 bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+          <div className="lg:col-span-7 flex flex-col gap-3 min-h-0">
+            <div className="tech-card overflow-hidden flex-1 flex flex-col min-h-0 bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
               <div className="tech-card-header">
                 <span className="tech-card-title">
                   <span className="tech-card-title-dot" />
-                  Geospatial Fleet Telemetry & Hotspots
+                  Network map
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-mono text-slate-600">
                     Selected: <strong className="text-slate-900">{selectedNode?.name || 'None'}</strong>
                   </span>
                   <span className="tech-badge tech-badge-clean">
-                    {nodes.length} Nodes Geocoded
+                    {nodes.length} nodes on map
                   </span>
                 </div>
               </div>
 
               {/* Map View */}
-              <div className="p-2 relative bg-slate-100/50">
+              <div className="relative bg-slate-100/50 flex-1 min-h-[420px]">
+                <div className="absolute inset-2">
                 <NodeMap
+                  height="100%"
                   nodes={nodes}
                   latestReadings={latestReadings}
                   selectedNodeId={selectedNodeId}
                   onSelectNode={setSelectedNodeId}
                 />
+                </div>
               </div>
 
               {/* Hotspots Quick Scroller */}
-              <div className="p-2.5 bg-slate-50/70 backdrop-blur-md border-t border-slate-200/80 flex items-center gap-2 overflow-x-auto">
+              <div className="p-2.5 shrink-0 bg-slate-50/70 backdrop-blur-md border-t border-slate-200/80 flex items-center gap-2 overflow-x-auto">
                 <span className="text-[10px] font-mono font-bold text-slate-500 uppercase shrink-0 mr-1 flex items-center gap-1">
-                  <Radio size={11} className="text-blue-600" />
-                  HOTSPOTS:
+                  <Radio size={11} className="text-violet-600" />
+                  Hotspots:
                 </span>
                 {sortedHotspots.slice(0, 6).map((n) => {
                   const r = latestReadings[n.id];
@@ -347,7 +289,7 @@ export default function Dashboard() {
                       onClick={() => setSelectedNodeId(n.id)}
                       className={`flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-mono transition-all shrink-0 border backdrop-blur-md ${
                         isSelected
-                          ? 'bg-blue-50/90 border-blue-400 text-blue-900 shadow-sm font-bold ring-1 ring-blue-500/20'
+                          ? 'bg-violet-50/90 border-violet-400 text-violet-900 shadow-sm font-bold ring-1 ring-violet-500/20'
                           : 'bg-white/80 border-slate-200/80 text-slate-700 hover:border-slate-300 hover:bg-white'
                       }`}
                     >
@@ -366,20 +308,20 @@ export default function Dashboard() {
           {/* Right Column (5 cols): Action Command Center */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             {/* 3D Action Window */}
-            <div className="h-[380px]">
+            <div className="h-[330px] shrink-0">
               <ActionWindow
                 classifierLabel={currentReading?.classifier_label}
                 isRelayOn={currentReading?.relay_state}
                 confidence={currentReading?.classifier_confidence}
                 reason={currentReading?.action_reason}
-                isGoodAqi={(currentReading?.aqi || 0) <= 50}
+                isGoodAqi={(currentReading?.aqi || 0) <= 100}
                 aqi={currentReading?.aqi}
                 intensity={currentReading?.intensity || 75}
               />
             </div>
 
-            {/* Action Properties & Actuator Telemetry */}
-            <div className="flex-1">
+            {/* Cloud action plan: fixed height so the row never jumps */}
+            <div className="h-[420px] shrink-0">
               <ActionPropertiesCard
                 reading={currentReading}
                 selectedNode={selectedNode}
@@ -391,15 +333,15 @@ export default function Dashboard() {
         {/* ── Secondary Row: 4-Card Intelligence & Vitals ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: CPCB AQI Matrix */}
-          <div className="tech-card flex flex-col justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-amber-500" />
-                Air Quality Index (AQI)
+                Air quality index (AQI)
               </span>
               <span className="tech-badge tech-badge-muted">CPCB NAQI</span>
             </div>
-            <div className="tech-card-body flex items-center justify-center py-4">
+            <div className="tech-card-body flex-1 min-h-0 flex items-center justify-center">
               <AQIBadge
                 aqi={currentReading?.aqi}
                 category={currentReading?.aqi_category}
@@ -412,143 +354,172 @@ export default function Dashboard() {
           </div>
 
           {/* Card 2: TinyML Source Classification */}
-          <div className="tech-card flex flex-col justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div className="tech-card-header">
               <span className="tech-card-title">
-                <span className="tech-card-title-dot bg-blue-500" />
-                TinyML Source Fingerprint
+                <span className="tech-card-title-dot bg-violet-500" />
+                Likely pollution source
               </span>
-              <span className="tech-badge tech-badge-cyber">Edge Model</span>
+              <span className="tech-badge tech-badge-cyber">Cloud classifier</span>
             </div>
-            <div className="tech-card-body">
+            <div className="tech-card-body flex-1 min-h-0 flex flex-col">
               {currentReading?.classifier_label ? (
-                <div>
-                  <div className="text-[10px] font-mono text-slate-500 uppercase">IDENTIFIED POLLUTANT</div>
-                  <div className="text-lg font-extrabold text-blue-700 tracking-tight mt-0.5 font-sans">
-                    {currentReading.classifier_label.replace(/_/g, ' ').toUpperCase()}
+                <div className="flex-1 flex flex-col">
+                  <div className="text-[10px] font-mono text-slate-500 uppercase">Most likely source</div>
+                  <div className="text-lg font-extrabold text-violet-700 tracking-tight mt-0.5 font-sans">
+                    {currentReading.classifier_label.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}
                   </div>
                   <div className="mt-3">
                     <div className="flex justify-between text-xs font-mono mb-1">
-                      <span className="text-slate-500">MODEL CONFIDENCE</span>
+                      <span className="text-slate-500">Model confidence</span>
                       <span className="text-slate-900 font-extrabold">
-                        {((currentReading.classifier_confidence || 0.85) * 100).toFixed(1)}%
+                        {currentReading.classifier_confidence != null ? `${(currentReading.classifier_confidence * 100).toFixed(1)}%` : '—'}
                       </span>
                     </div>
                     <div className="h-1.5 w-full bg-slate-200/70 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-blue-600 to-cyan-500 rounded-full transition-all duration-700"
-                        style={{ width: `${(currentReading.classifier_confidence || 0.85) * 100}%` }}
+                        className="h-full bg-gradient-to-r from-violet-600 to-cyan-500 rounded-full transition-all duration-700"
+                        style={{ width: `${(currentReading.classifier_confidence ?? 0) * 100}%` }}
                       />
                     </div>
+                    <p className="text-[11px] text-slate-500 m-0 mt-2 leading-snug">When confidence is too low the classifier abstains and no action is sent.</p>
                   </div>
-                  <div className="mt-4 p-2.5 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80 font-mono text-[10.5px] text-slate-600 space-y-1">
+                  <div className="mt-auto p-2.5 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80 font-mono text-[10.5px] text-slate-600 space-y-1">
                     <div className="flex justify-between">
-                      <span>Gas Sensor Array:</span>
+                      <span>Gas sensor array:</span>
                       <span className="text-emerald-700 font-bold">
-                        {isPhysicalNode || currentReading?.mq4 == null ? '3-Channel ESP32 (MQ-2/7/135)' : '7-Channel Legacy'}
+                        {isPhysicalNode || currentReading?.mq4 == null ? '3-channel ESP32 (MQ-2/7/135)' : '7-channel legacy'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Interference Check:</span>
-                      <span className="text-slate-800 font-medium">Non-Inversion OK</span>
+                      <span>Training data:</span>
+                      <span className="text-amber-700 font-medium">Synthetic, not yet validated</span>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-6 text-slate-400 font-mono text-xs">
-                  Awaiting classification event...
+                <div className="flex-1 flex items-center justify-center text-center text-slate-400 text-xs">
+                  Waiting for a classified reading
                 </div>
               )}
             </div>
           </div>
 
           {/* Card 3: 30-Min Predictive Horizon */}
-          <div className="tech-card flex flex-col justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-indigo-500" />
-                Predictive Autoregressive Horizon
+                30-minute PM10 outlook
               </span>
-              <span className="tech-badge tech-badge-muted">30m Model</span>
+              <span className="tech-badge tech-badge-muted">Trend</span>
             </div>
-            <div className="tech-card-body space-y-3">
+            <div className="tech-card-body flex-1 min-h-0 flex flex-col gap-3">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] font-mono text-slate-500">+10 MIN</div>
+                  <div className="text-[9.5px] font-mono text-slate-500">+10 min</div>
                   <div className="text-sm font-mono font-extrabold text-slate-800 mt-0.5">
-                    {currentReading?.forecast_10m ? Math.round(currentReading.forecast_10m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
+                    {currentReading?.forecast_10m != null ? Math.round(currentReading.forecast_10m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
                   </div>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] font-mono text-slate-500">+20 MIN</div>
+                  <div className="text-[9.5px] font-mono text-slate-500">+20 min</div>
                   <div className="text-sm font-mono font-extrabold text-slate-800 mt-0.5">
-                    {currentReading?.forecast_20m ? Math.round(currentReading.forecast_20m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
+                    {currentReading?.forecast_20m != null ? Math.round(currentReading.forecast_20m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
                   </div>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] font-mono text-slate-500">+30 MIN</div>
-                  <div className="text-sm font-mono font-extrabold text-blue-700 mt-0.5">
-                    {currentReading?.forecast_30m ? Math.round(currentReading.forecast_30m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
+                  <div className="text-[9.5px] font-mono text-slate-500">+30 min</div>
+                  <div className="text-sm font-mono font-extrabold text-violet-700 mt-0.5">
+                    {currentReading?.forecast_30m != null ? Math.round(currentReading.forecast_30m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
                   </div>
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-blue-50/70 backdrop-blur-md border border-blue-200/80 text-xs">
+              <div className="mt-auto p-2.5 rounded-xl bg-violet-50/70 backdrop-blur-md border border-violet-200/80 text-xs">
                 <div className="flex items-center justify-between text-slate-600 font-mono text-[10.5px] mb-1">
-                  <span>TREND TRAJECTORY:</span>
-                  <span className={`font-extrabold ${(currentReading?.forecast_30m || 0) > (currentReading?.pm10_corrected || 0) ? 'text-rose-600' : 'text-emerald-600'}`}>
-                    {(currentReading?.forecast_30m || 0) > (currentReading?.pm10_corrected || 0) ? '▲ ELEVATING' : '▼ DECLINING'}
-                  </span>
+                  <span>Trend trajectory:</span>
+                  {currentReading?.forecast_30m != null && currentReading?.pm10_corrected != null ? (
+                    <span className={`font-extrabold ${currentReading.forecast_30m > currentReading.pm10_corrected ? 'text-rose-600' : 'text-emerald-600'}`}>
+                      {currentReading.forecast_30m > currentReading.pm10_corrected ? '▲ Rising' : '▼ Falling or flat'}
+                    </span>
+                  ) : (
+                    <span className="font-extrabold text-slate-400">Not enough data</span>
+                  )}
                 </div>
                 <p className="text-[10.5px] text-slate-600 m-0 leading-relaxed">
-                  Predictive intervention prevents PM threshold overshoot before visible smog accumulation.
+                  Extrapolates the smoothed PM10 slope of the last minutes. Its error has not been measured yet, so treat it as a trend, not a prediction.
                 </p>
               </div>
             </div>
           </div>
 
           {/* Card 4: Sensor Trust & Quality Score */}
-          <div className="tech-card flex flex-col justify-between bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-emerald-500" />
-                Sensor Trust & Quality Score
+                Sensor trust and quality
               </span>
-              <span className="tech-badge tech-badge-clean">Validated</span>
+              <span className="tech-badge tech-badge-clean">Live checks</span>
             </div>
-            <div className="tech-card-body space-y-3">
+            <div className="tech-card-body flex-1 min-h-0 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] font-mono text-slate-500">ACTIVE TRUST SCORE</div>
+                  <div className="text-[10px] font-mono text-slate-500">Active trust score</div>
                   <div className="text-2xl font-mono font-extrabold text-emerald-600 mt-0.5">
-                    {currentReading?.sensor_trust_score != null ? Number(currentReading.sensor_trust_score).toFixed(1) : '98.5'}%
+                    {currentReading?.sensor_trust_score != null ? `${Number(currentReading.sensor_trust_score).toFixed(1)}%` : '—'}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] font-mono text-slate-500">CALIBRATION OFFSET</div>
+                  <div className="text-[10px] font-mono text-slate-500">Calibration offset</div>
                   <div className="text-xs font-mono text-slate-700 mt-1 font-semibold">
-                    a: {selectedNode?.calib_a || 0.33} | b: {selectedNode?.calib_b || 0.17}
+                    a: {selectedNode?.calib_a ?? '—'} | b: {selectedNode?.calib_b ?? '—'}
                   </div>
                 </div>
               </div>
+              <div className="h-1.5 w-full bg-slate-200/70 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-700"
+                  style={{ width: `${Math.max(0, Math.min(100, Number(currentReading?.sensor_trust_score ?? 0)))}%` }}
+                />
+              </div>
 
-              <div className="space-y-1.5 font-mono text-[10.5px] text-slate-600 border-t border-slate-200/60 pt-2">
+              <div className="mt-auto space-y-1.5 font-mono text-[10.5px] text-slate-600 border-t border-slate-200/60 pt-2">
                 <div className="flex justify-between">
-                  <span>Relative Humidity Factor:</span>
-                  <span className="text-slate-900 font-medium">{currentReading?.humidity_used || currentReading?.humidity_percent || 0}%</span>
+                  <span>Relative humidity factor:</span>
+                  <span className="text-slate-900 font-medium">{(currentReading?.humidity_used ?? currentReading?.humidity_percent) != null ? `${Math.round(currentReading?.humidity_used ?? currentReading?.humidity_percent)}%` : '—'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Stuck-Value Detector:</span>
-                  <span className="text-emerald-700 font-bold">PASS (Variance OK)</span>
+                  <span>Validation flags:</span>
+                  {(() => {
+                    const flags = Object.entries(currentReading?.quality_flags || {}).filter(([k]) => k !== 'gap_minutes');
+                    if (!currentReading) return <span className="text-slate-400 font-medium">—</span>;
+                    return flags.length === 0
+                      ? <span className="text-emerald-700 font-bold">None raised</span>
+                      : (() => { const txt = flags.map(([k, v]) => `${k}: ${String(v).replace(/_/g, ' ')}`).join(', '); return <span className="text-amber-700 font-bold truncate max-w-[60%] text-right" title={txt}>{txt}</span>; })();
+                  })()}
                 </div>
                 <div className="flex justify-between">
-                  <span>Cross-Gas Consistency:</span>
-                  <span className="text-emerald-700 font-bold">COHERENT</span>
+                  <span>Data source:</span>
+                  <span className={`font-bold ${isPhysicalNode ? 'text-emerald-700' : 'text-amber-700'}`}>
+                    {isPhysicalNode ? 'Physical ESP32 sensor' : 'Simulated node'}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* ── Live packet stream + stored record for the selected node ── */}
+        <RecordStrip
+          nodeId={selectedNodeId}
+          nodeName={selectedNode?.name}
+          isPhysicalNode={isPhysicalNode}
+          connected={wsConnected}
+          packets={wsPackets}
+          lastPacketAt={lastPacketAt}
+        />
 
         {/* ── Tertiary Row: Live Sensor Telemetry ── */}
         <div className="w-full">
@@ -559,6 +530,13 @@ export default function Dashboard() {
             selectedNode={selectedNode}
           />
         </div>
+
+        {/* ── Ground-truth recording for the source classifier (physical node only) ── */}
+        {isPhysicalNode && selectedNodeId && (
+          <div className="w-full">
+            <LabelSessionPanel nodeId={selectedNodeId} />
+          </div>
+        )}
 
         {/* ── Quaternary Row: PM Timeseries Chart ── */}
         <div className="w-full">
@@ -576,58 +554,59 @@ export default function Dashboard() {
                 onClick={() => setActiveTab('health')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
                   activeTab === 'health'
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80 font-bold'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80 font-bold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Server size={13} />
-                <span>Device SCADA Health</span>
+                <span>Device health</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('quality')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
                   activeTab === 'quality'
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80 font-bold'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80 font-bold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <BarChart3 size={13} />
-                <span>Quality & Flag Audit</span>
+                <span>Data quality</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('economics')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
                   activeTab === 'economics'
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80 font-bold'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80 font-bold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <DollarSign size={13} />
-                <span>TinyML Edge Economics</span>
+                <span>Cost model</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('events')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
                   activeTab === 'events'
-                    ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80 font-bold'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80 font-bold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <FileText size={13} />
-                <span>Automation Event Stream</span>
+                <span>Recent actions</span>
               </button>
             </div>
 
             <div className="flex items-center gap-2">
               <button
-                onClick={() => exportReadingsToCSV(readings, selectedNode?.name || 'Node')}
+                onClick={() => api.exportCSV(selectedNodeId)}
                 className="tech-btn"
+                title="Every stored reading for this node, all columns"
               >
                 <Download size={13} />
-                <span>Export Telemetry (CSV)</span>
+                <span>Download full record</span>
               </button>
             </div>
           </div>
@@ -651,12 +630,12 @@ export default function Dashboard() {
                   <div className="text-xs font-mono text-slate-500 uppercase tracking-wide">
                     RECENT ACTUATION TRANSITIONS (LAST {eventLogs.length} EVENTS)
                   </div>
-                  <span className="text-xs text-slate-400 font-mono">Live Transition Log</span>
+                  <span className="text-xs text-slate-400 font-mono">Live transition log</span>
                 </div>
 
                 {eventLogs.length === 0 ? (
                   <div className="text-center py-8 text-slate-400 font-mono text-xs">
-                    No relay state transitions recorded in current telemetry window.
+                    No action dispatches recorded in current telemetry window.
                   </div>
                 ) : (
                   <div className="overflow-x-auto rounded-xl border border-slate-200/80">
@@ -664,10 +643,10 @@ export default function Dashboard() {
                       <thead className="bg-slate-50/80 backdrop-blur-md text-slate-600 uppercase text-[10px] border-b border-slate-200/80">
                         <tr>
                           <th className="p-2.5">Timestamp</th>
-                          <th className="p-2.5">Relay State</th>
-                          <th className="p-2.5">Target Classification</th>
+                          <th className="p-2.5">Cloud action</th>
+                          <th className="p-2.5">Target classification</th>
                           <th className="p-2.5">PM10 Corrected</th>
-                          <th className="p-2.5">Action Rationale</th>
+                          <th className="p-2.5">Action rationale</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 bg-white/70">
@@ -678,11 +657,11 @@ export default function Dashboard() {
                             </td>
                             <td className="p-2.5">
                               <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${log.relay_state ? 'text-rose-700 bg-rose-50 border border-rose-200' : 'text-slate-600 bg-slate-100'}`}>
-                                {log.relay_state ? 'ENGAGED' : 'DISENGAGED'}
+                                {log.relay_state ? 'Dispatched' : 'Stood down'}
                               </span>
                             </td>
-                            <td className="p-2.5 text-blue-700 font-bold">
-                              {log.classifier_label?.replace(/_/g, ' ') || 'Unknown'}
+                            <td className="p-2.5 text-violet-700 font-bold">
+                              {humanize(log.classifier_label, 'Unknown')}
                             </td>
                             <td className="p-2.5 text-slate-800">
                               {log.pm10_corrected ? `${log.pm10_corrected.toFixed(1)} µg/m³` : '—'}
@@ -705,10 +684,10 @@ export default function Dashboard() {
       {/* ── Clean Frosted Footer ── */}
       <footer className="w-full border-t border-slate-200/80 bg-white/70 backdrop-blur-xl py-3 px-4 text-center text-xs text-slate-500 font-mono mt-8 shadow-sm">
         <div className="max-w-[1780px] mx-auto flex items-center justify-between flex-wrap gap-2">
-          <span>SourceSense OS • Autonomous Environmental Remediation Platform</span>
-          <span>Edge Micro-Inference • TinyML Random Forest • Closed-Loop SCADA</span>
+          <span>SourceSense • Source-aware air quality monitoring and response</span>
+          <span>ESP32 sensing node • Cloud random-forest classifier • Cloud action playbook</span>
           <span className="text-emerald-700 flex items-center gap-1.5 font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> All Node Gateways Synchronized
+            <span className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} /> {wsConnected ? 'Live connection' : 'No live connection'}
           </span>
         </div>
       </footer>

@@ -1,47 +1,47 @@
 """
-SourceSense – Safety & Failsafe Layer.
+SourceSense – Safety & approval gate for cloud-dispatched actions.
+
+``relay_action`` is kept as the field name for API/DB compatibility. It no
+longer drives hardware: "ON" means the cloud dispatches the action plan,
+"OFF" means nothing is dispatched.
 """
 import logging
 
 logger = logging.getLogger(__name__)
 
+MIN_CONFIDENCE = 25.0
+AUTONOMOUS_FULL_CONFIDENCE = 70.0
+
+
 def safety_gate(node_id: int, control_mode: str, optimizer_decision: dict) -> dict:
     """
-    Validates AI recommendation against safety constraints.
-    Modes: MANUAL, SIMULATION, AUTONOMOUS.
+    Validates an optimizer plan before dispatch.
+    Modes: MANUAL (operator approves), SIMULATION (logged, marked simulated), AUTONOMOUS.
     """
     action = optimizer_decision.get("action", "NONE")
-    
+
     if action == "NONE":
-        return {"relay_action": "OFF", "reason": "Optimizer says NONE", "is_safe": True}
-        
-    confidence = optimizer_decision.get("confidence", 0)
+        return {"relay_action": "OFF", "reason": optimizer_decision.get("reason") or "No action needed", "is_safe": True}
+
+    confidence = optimizer_decision.get("confidence", 0) or 0
     reason = optimizer_decision.get("reason", "")
-    
-    # Safety Constraint 1: Minimum Combined Confidence (50% trust * 50% classifier = 25.0% combined)
-    if confidence < 25.0:
-        msg = f"Safety Block: Combined confidence too low ({confidence:.1f}%). {reason}"
+
+    if confidence < MIN_CONFIDENCE:
+        msg = f"Held: combined confidence too low ({confidence:.1f}%). {reason}"
         logger.warning(msg)
-        return {"relay_action": "OFF", "reason": msg, "is_safe": False}
-        
-    # Mode Handling
+        return {"relay_action": "OFF", "reason": msg[:256], "is_safe": False}
+
     if control_mode == "MANUAL":
-        msg = f"Manual Mode Active. AI suggested {action} but hardware control is manual."
-        return {"relay_action": "OFF", "reason": msg, "is_safe": True} # Action depends on manual override elsewhere
-        
-    elif control_mode == "SIMULATION":
-        msg = f"SIMULATION: {reason} (Would trigger {action} for {optimizer_decision.get('duration_min')} min at {optimizer_decision.get('intensity')}%)"
-        return {"relay_action": "ON", "reason": msg, "is_safe": True, "simulated": True}
-        
-    elif control_mode == "AUTONOMOUS":
-        if confidence >= 70.0:
-            msg = f"Autonomous intervention allowed. {reason}"
-            return {"relay_action": "ON", "reason": msg, "is_safe": True, "simulated": False}
-        elif confidence >= 25.0:
-            msg = f"Conservative intervention allowed. {reason}"
-            return {"relay_action": "ON", "reason": msg, "is_safe": True, "simulated": False}
-        else:
-            msg = f"Safety Block: Confidence marginal ({confidence:.1f}%). Need gather evidence."
-            return {"relay_action": "OFF", "reason": msg, "is_safe": False}
-            
+        msg = f"Awaiting operator approval: {reason}"
+        return {"relay_action": "OFF", "reason": msg[:256], "is_safe": True}
+
+    if control_mode == "SIMULATION":
+        msg = f"SIMULATION: {reason}"
+        return {"relay_action": "ON", "reason": msg[:256], "is_safe": True, "simulated": True}
+
+    if control_mode == "AUTONOMOUS":
+        prefix = "Dispatched" if confidence >= AUTONOMOUS_FULL_CONFIDENCE else "Dispatched (lower confidence, verify on site)"
+        msg = f"{prefix}. {reason}"
+        return {"relay_action": "ON", "reason": msg[:256], "is_safe": True, "simulated": False}
+
     return {"relay_action": "OFF", "reason": "Unknown control mode", "is_safe": False}

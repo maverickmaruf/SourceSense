@@ -1,190 +1,134 @@
-import React, { useState, useEffect } from 'react';
-import { Zap, Activity, Clock, Droplets, Gauge, ShieldCheck, AlertTriangle, TrendingDown } from 'lucide-react';
+import { Clock, ShieldCheck, Hourglass, Megaphone, TrendingUp, TrendingDown, Minus, Gauge, Settings2, Send } from 'lucide-react';
+import { humanize } from '../utils/format';
 
-export default function ActionPropertiesCard({
-  reading,
-  selectedNode,
-}) {
-  const [activeSeconds, setActiveSeconds] = useState(0);
+// Renders the cloud action plan computed by the backend playbook
+// (backend/app/services/ai/actions.py). Edge nodes have no actuator: every
+// action here is dispatched by the cloud to the responsible people/agencies.
+//
+// Layout is the same in every state (header, situation row, body, footer row)
+// and the card fills a fixed-height slot, so it never jumps in size; long
+// plans scroll inside the body.
 
-  const isRelayOn = !!reading?.relay_state;
+const PRIORITY_STYLE = {
+  CRITICAL: 'tech-badge-critical',
+  HIGH: 'tech-badge-critical',
+  MEDIUM: 'tech-badge-warning',
+  LOW: 'tech-badge-cyber',
+};
 
-  // Track active run time when relay is engaged
-  useEffect(() => {
-    let timer = null;
-    if (isRelayOn) {
-      timer = setInterval(() => {
-        setActiveSeconds((prev) => prev + 1);
-      }, 1000);
-    } else {
-      setActiveSeconds(0);
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [isRelayOn]);
+const TREND_ICON = { rising: TrendingUp, falling: TrendingDown, stable: Minus };
 
-  const formatTimer = (secs) => {
-    const mins = Math.floor(secs / 60);
-    const rem = secs % 60;
-    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-  };
+function formatTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(ts) ? ts : `${ts}Z`);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
-  if (!reading) {
-    return (
-      <div className="tech-card p-4 flex items-center justify-center min-h-[220px] bg-white/75 backdrop-blur-xl border border-slate-200/80 rounded-2xl">
-        <span className="text-slate-400 font-mono text-xs">Waiting for telemetry...</span>
+function Tile({ icon: Icon, label, value }) {
+  return (
+    <div className="px-2.5 py-2 rounded-2xl bg-white/55 border border-white/90 min-w-0">
+      <div className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
+        {Icon && <Icon size={11} className="shrink-0" />}{label}
       </div>
-    );
-  }
+      <div className="text-[13px] font-semibold text-slate-900 mt-0.5 truncate">{value}</div>
+    </div>
+  );
+}
 
-  const isGoodAqi = (reading.aqi || 0) <= 50;
-  const label = reading.classifier_label || 'unknown';
-  const intensity = reading.intensity || 75;
-  const durationMin = reading.duration_min || 3;
+export default function ActionPropertiesCard({ reading, selectedNode }) {
+  const plan = reading?.action_plan || null;
+  const isDispatched = !!reading?.relay_state;
+  const isGoodAqi = (reading?.aqi || 0) <= 100;
+  const situation = plan?.situation || {};
+  const steps = plan?.steps || [];
+  const TrendIcon = TREND_ICON[situation.trend] || Minus;
+  const mode = humanize(selectedNode?.control_mode || 'AUTONOMOUS');
 
-  // Dynamic engineering properties based on ML classifier
-  let actionTitle = 'Mitigation Active';
-  let properties = [];
-
-  if (label === 'construction_dust') {
-    actionTitle = 'Mist Cannon Actuated';
-    const dynamicPressure = (80 + (intensity * 0.7)).toFixed(0);
-    const dynamicFlow = ((intensity / 100) * 45).toFixed(1);
-    const threshold = selectedNode?.pm10_threshold || 100;
-    const diff = Math.max(0, (reading.pm10_corrected || 0) - threshold);
-    const etaMins = Math.max(1, Math.round(diff / 0.5 / 60));
-
-    properties = [
-      { label: 'Operating Pressure', value: `${dynamicPressure} Bar`, icon: Gauge, pct: Math.min(100, Math.round((Number(dynamicPressure) / 160) * 100)) },
-      { label: 'Mist Flow Rate', value: `${dynamicFlow} L/min`, icon: Droplets, pct: intensity },
-      { label: 'Suppression Rate', value: '~0.5 µg/m³/s', icon: TrendingDown, pct: 70 },
-      { label: 'Estimated Clearance', value: `~${etaMins} mins`, icon: Clock, pct: 60 },
-      { label: 'Power Draw', value: `${((intensity / 100) * 3.2).toFixed(1)} kW`, icon: Zap, pct: intensity },
-    ];
-  } else if (label === 'vehicle_combustion') {
-    const isSevere = (reading.aqi || 0) > 200;
-    actionTitle = isSevere ? 'Traffic Re-routing (Heavy)' : 'Route Advisory Broadcast';
-    properties = [
-      { label: 'ITS Signal Phase', value: isSevere ? 'Red-Wave (Heavy Freight)' : 'Yellow-Wave Advisory', icon: Activity, pct: 85 },
-      { label: 'Detour Enforcement', value: `${intensity}% Diversion`, icon: ShieldCheck, pct: intensity },
-      { label: 'Estimated Clearance', value: `~${durationMin} mins`, icon: Clock, pct: 50 },
-      { label: 'Corridor Cordon', value: isSevere ? 'Radius: 1.2 km' : 'Radius: 500 m', icon: AlertTriangle, pct: 75 },
-    ];
-  } else if (label === 'waste_burning') {
-    const isSevere = (reading.aqi || 0) > 200;
-    actionTitle = isSevere ? 'Multi-Unit Emergency Dispatch' : 'Fire Inspector Dispatched';
-    properties = [
-      { label: 'Dispatch Priority', value: isSevere ? `CRITICAL (${intensity}%)` : `ELEVATED (${intensity}%)`, icon: AlertTriangle, pct: 95 },
-      { label: 'Units Assigned', value: isSevere ? '2 Fire Engines + Patrol' : '1 Mobile Inspector', icon: ShieldCheck, pct: 80 },
-      { label: 'Estimated Response', value: `< ${durationMin} mins`, icon: Clock, pct: 90 },
-    ];
-  } else {
-    properties = [
-      { label: 'Actuator Status', value: 'Engaged', icon: Zap, pct: 100 },
-      { label: 'Intervention Intensity', value: `${intensity}%`, icon: Gauge, pct: intensity },
-    ];
-  }
+  const status = !reading ? 'waiting' : isDispatched ? 'dispatched' : isGoodAqi ? 'clear' : 'held';
+  const badge = {
+    waiting: ['tech-badge-muted', 'Waiting'],
+    dispatched: ['tech-badge-critical', 'Dispatched'],
+    clear: ['tech-badge-clean', 'No action'],
+    held: ['tech-badge-warning', 'Held'],
+  }[status];
 
   return (
-    <div className="tech-card flex flex-col h-full bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
-      {/* Header */}
-      <div className="tech-card-header">
+    <div className="tech-card h-full flex flex-col">
+      <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
         <span className="tech-card-title">
-          <span className={`tech-card-title-dot ${isRelayOn ? 'bg-rose-500 shadow-rose-500/50' : 'bg-emerald-500 shadow-emerald-500/50'}`} />
-          Actuation Telemetry & Physics
+          <span className={`tech-card-title-dot ${isDispatched ? '!bg-rose-500' : ''}`} />
+          Cloud action plan
         </span>
-        <span className={`tech-badge ${isRelayOn ? 'tech-badge-critical animate-pulse' : 'tech-badge-clean'}`}>
-          {isRelayOn ? 'RELAY ENGAGED' : 'STANDBY'}
-        </span>
+        <span className={`tech-badge ${badge[0]}`}>{badge[1]}</span>
       </div>
 
-      <div className="tech-card-body flex-1 flex flex-col justify-between">
-        {!isRelayOn ? (
-          // Inactive / Standby state
-          <div className="flex flex-col items-center justify-center py-6 text-center">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3 shadow-inner ${
-              isGoodAqi ? 'bg-emerald-50/80 text-emerald-600 border border-emerald-200/80' : 'bg-amber-50/80 text-amber-600 border border-amber-200/80'
-            }`}>
-              <ShieldCheck size={24} />
-            </div>
-            <div className="text-sm font-bold text-slate-900 mb-1">
-              {isGoodAqi ? 'Air Quality Baseline Satisfied' : 'Remediation Armed (Standby)'}
-            </div>
-            <div className="text-xs text-slate-500 max-w-[280px] leading-relaxed">
-              {reading.action_reason || (isGoodAqi ? 'AQI is within permissible national air quality thresholds.' : 'Waiting for persistence confirmation or safety authorization.')}
-            </div>
-            <div className="mt-4 px-3 py-1 rounded-lg bg-slate-100/70 backdrop-blur-md border border-slate-200/80 font-mono text-[10.5px] text-slate-600">
-              CONTROL MODE: <span className="text-blue-700 font-extrabold">{selectedNode?.control_mode || 'AUTONOMOUS'}</span>
-            </div>
-          </div>
-        ) : (
-          // Active state
-          <div>
-            {/* Action Title & Running Session Pill */}
-            <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-200/60">
-              <div>
-                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wide">
-                  TARGET: <span className="text-slate-900 font-bold">{label.replace(/_/g, ' ')}</span>
-                </div>
-                <div className="text-sm font-extrabold text-rose-600 tracking-tight mt-0.5">
-                  {actionTitle.toUpperCase()}
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-[9.5px] font-mono text-slate-500">SESSION RUNTIME</div>
-                <div className="text-xs font-mono font-bold text-blue-700 flex items-center gap-1 justify-end mt-0.5">
-                  <Clock size={12} />
-                  <span>{formatTimer(activeSeconds)}</span>
-                </div>
-              </div>
-            </div>
+      <div className="flex-1 min-h-0 flex flex-col gap-2.5 px-3 pb-3">
+        {/* What the decision is based on: always shown */}
+        <div className="grid grid-cols-3 gap-2">
+          <Tile label="Source" value={humanize(reading?.classifier_label, 'Unknown')} />
+          <Tile label="Severity" value={situation.severity || reading?.aqi_category || '—'} />
+          <Tile label="30-min trend" value={situation.trend ? <span className="inline-flex items-center gap-1 capitalize"><TrendIcon size={13} /> {situation.trend}</span> : '—'} />
+        </div>
 
-            {/* Properties Matrix with Micro Meter Bars */}
-            <div className="grid grid-cols-1 gap-2 bg-slate-50/70 backdrop-blur-md p-2.5 rounded-xl border border-slate-200/80">
-              {properties.map((prop, idx) => {
-                const Icon = prop.icon;
-                return (
-                  <div key={idx} className="flex flex-col py-1 px-1.5 rounded-lg hover:bg-white/80 transition-all">
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-2">
-                        <Icon size={13} className="text-slate-400" />
-                        <span className="text-xs text-slate-600 font-medium">{prop.label}</span>
-                      </div>
-                      <span className="font-mono text-xs font-extrabold text-slate-900">{prop.value}</span>
-                    </div>
-                    {prop.pct != null && (
-                      <div className="h-1 w-full bg-slate-200/70 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full transition-all duration-500"
-                          style={{ width: `${prop.pct}%` }}
-                        />
-                      </div>
-                    )}
+        {/* Body: fixed space, scrolls if a plan is long */}
+        <div className="flex-1 min-h-0 rounded-2xl bg-white/45 border border-white/90 overflow-y-auto">
+          <div key={status + (plan?.title || '')} className="ss-swap h-full">
+            {status === 'dispatched' && plan ? (
+              <div className="p-3 flex flex-col gap-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-slate-900">{plan?.title || 'Mitigation'}</div>
+                    <div className="text-[12px] text-slate-500 mt-0.5">{steps.length} step{steps.length === 1 ? '' : 's'} in this plan</div>
                   </div>
-                );
-              })}
-            </div>
-
-            {/* Dynamic Water & Energy Ledger */}
-            {label === 'construction_dust' && (
-              <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-                <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] text-slate-500 font-mono">EST. WATER FLOW</div>
-                  <div className="text-xs font-mono font-bold text-blue-700 mt-0.5">
-                    {((intensity / 100) * 45).toFixed(1)} L/min
-                  </div>
+                  {plan?.priority && (
+                    <span className={`tech-badge shrink-0 ${PRIORITY_STYLE[plan.priority] || 'tech-badge-muted'}`}>
+                      {humanize(plan.priority)}
+                    </span>
+                  )}
                 </div>
-                <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] text-slate-500 font-mono">CYCLE ENERGY</div>
-                  <div className="text-xs font-mono font-bold text-emerald-700 mt-0.5">
-                    {((intensity / 100) * 0.05 * durationMin).toFixed(2)} kWh
+                <ol className="m-0 p-0 list-none flex flex-col gap-1.5">
+                  {steps.length === 0 && <li className="text-[12px] text-slate-500">No steps in this plan.</li>}
+                  {steps.map((s, i) => (
+                    <li key={i} className="flex gap-2 text-[12.5px] leading-snug">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
+                      <span><span className="font-semibold text-slate-900">{s.responder}</span> <span className="text-slate-600">{s.task}</span></span>
+                    </li>
+                  ))}
+                </ol>
+                {plan?.public_advisory && (
+                  <div className="flex gap-2 p-2 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[12px] text-amber-900">
+                    <Megaphone size={13} className="shrink-0 mt-0.5" />
+                    <span>{plan.public_advisory}</span>
                   </div>
+                )}
+              </div>
+            ) : (
+              <div className="h-full flex flex-col items-center justify-center text-center px-6 py-4">
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-2 border ${
+                  status === 'held' ? 'bg-amber-50/90 text-amber-600 border-amber-200/80'
+                    : status === 'dispatched' ? 'bg-rose-50/90 text-rose-600 border-rose-200/80'
+                    : status === 'waiting' ? 'bg-white/80 text-slate-400 border-white'
+                      : 'bg-emerald-50/90 text-emerald-600 border-emerald-200/80'
+                }`}>
+                  {status === 'held' ? <Hourglass size={20} /> : status === 'dispatched' ? <Send size={18} /> : <ShieldCheck size={20} />}
+                </div>
+                <div className="text-[14px] font-semibold text-slate-900">
+                  {status === 'held' ? 'Action on hold' : status === 'dispatched' ? 'Action dispatched' : status === 'waiting' ? 'Waiting for the first reading' : 'No action needed'}
+                </div>
+                <div className="text-[12px] text-slate-500 mt-1 max-w-[320px] line-clamp-3">
+                  {reading?.action_reason || (status === 'waiting' ? 'The plan appears as soon as this node reports.' : status === 'dispatched' ? 'This reading did not include plan details.' : 'Air quality is within limits.')}
                 </div>
               </div>
             )}
           </div>
-        )}
+        </div>
+
+        {/* Footer: always the same three tiles */}
+        <div className="grid grid-cols-3 gap-2">
+          <Tile icon={Clock} label="Review in" value={isDispatched && plan?.duration_min != null ? `${plan.duration_min} min` : '—'} />
+          <Tile icon={Gauge} label="Confidence" value={isDispatched && plan?.confidence != null ? `${Math.round(plan.confidence)}%` : '—'} />
+          <Tile icon={Settings2} label="Mode" value={isDispatched && situation.time_window ? `${mode} · ${humanize(situation.time_window)}` : `${mode} · ${formatTime(reading?.timestamp)}`} />
+        </div>
       </div>
     </div>
   );

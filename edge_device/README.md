@@ -1,0 +1,82 @@
+# SourceSense edge firmware (ESP32)
+
+The edge node only **senses**. Nothing is wired to an actuator and the firmware
+never switches a relay. Every mitigation action is decided and dispatched by
+the SourceSense cloud (`backend/app/services/ai/actions.py`) per pollution class
+and situation.
+
+## Two firmware variants
+
+Both sketches are the same code. The only difference is one line:
+`#define BANDWIDTH_SAVER 0` or `1`.
+
+| Sketch | Upload policy | Use it for |
+|---|---|---|
+| `EdgeNode/EdgeNode.ino` | **Continuous**: uploads every sample (5 s) | Live demos and data analysis. This is the node shown on the dashboard. |
+| `EdgeNode_BandwidthSaver/EdgeNode_BandwidthSaver.ino` | **Bandwidth saver**: samples every 5 s, uploads every sample while the local AQI is above `AQI_ALERT_THRESHOLD` (100), otherwise one heartbeat every 2 min | Field deployments on metered links |
+
+Bandwidth saver details:
+- Entering alert mode is immediate (the first bad sample is uploaded right away).
+- Leaving alert mode needs `CLEAR_SAMPLES_REQUIRED` (3) consecutive OK samples; the
+  sample that ends the alert is also uploaded so the cloud sees the recovery.
+- If the PMS7003 has no fresh frame, the sample never counts as "bad" and only
+  heartbeats are sent.
+- The local AQI uses PM2.5/PM10 only (`calculateAQI` in the sketch). The cloud
+  recomputes the official CPCB AQI with humidity correction.
+
+## No lost packets (store and forward)
+
+Every sample that should go to the cloud is put in a queue in RAM first and is
+only removed after the server answers 2xx.
+
+- Wi-Fi drop, timeout or a 5xx (for example a cold start): the packet stays
+  queued and is resent, oldest first, up to 6 per loop until the backlog is gone.
+  Wi-Fi is re-joined every 15 s while it is down.
+- The queue holds 360 samples (30 min at 5 s). When it is full the oldest sample
+  is dropped and counted in the serial log ("dropped when full").
+- Each sample keeps the time it was measured. A sample taken before NTP sync is
+  back-dated from `millis()` once the clock is set, so no packet is sent with a
+  made-up time.
+- A resend of a packet that was in fact stored is harmless: the server keeps one
+  copy of an exact repeat (same node, time and sensor values) and answers
+  `"status": "duplicate"`.
+- A 4xx other than 401/408/429 can never succeed, so that packet is dropped and
+  logged instead of blocking the queue.
+
+Keep the two `.ino` files in sync when editing: edit the continuous sketch,
+then regenerate the bandwidth-saver copy:
+
+```bash
+sed 's/^#define BANDWIDTH_SAVER 0$/#define BANDWIDTH_SAVER 1/' \
+  edge_device/EdgeNode/EdgeNode.ino \
+  > edge_device/EdgeNode_BandwidthSaver/EdgeNode_BandwidthSaver.ino
+```
+
+`cd backend && python export_tinyml.py` writes `model.h` into both sketch folders.
+
+## Wi-Fi, server and device key (secrets.h)
+
+The sketches read the Wi-Fi name and password, the server URL, the node id and
+the device key from `secrets.h` in the sketch folder. It is git-ignored.
+
+1. Copy `secrets.example.h` to `secrets.h` in the sketch folder you flash.
+2. Fill in `WIFI_SSID`, `WIFI_PASSWORD`, `SERVER_URL` and `NODE_ID`.
+3. Make a key: `python -c "import secrets; print(secrets.token_hex(24))"`.
+   Put it in `DEVICE_KEY`, and add `30:<the same key>` to the server's
+   `DEVICE_KEYS` environment variable (comma-separate several nodes).
+
+`SERVER_URL` may be `https://...` (cloud) or `http://<laptop-IP>:8000/...`
+(local demo); the sketch picks TLS or plain HTTP from the prefix. With no
+`DEVICE_KEYS` set on the server (local runs), leave `DEVICE_KEY` empty.
+
+## Pinout
+
+| Component | Pin |
+|---|---|
+| MQ-2 | GPIO 34 (ADC1) |
+| MQ-7 | GPIO 35 (ADC1) |
+| MQ-135 | GPIO 32 (ADC1) |
+| DHT22 | GPIO 4 |
+| PMS7003 | UART2 RX=16, TX=17 |
+
+GPIO 26 is no longer used.

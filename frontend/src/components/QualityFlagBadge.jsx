@@ -23,7 +23,7 @@ export default function QualityFlagBadge({ flags = {}, compact = false }) {
     return (
       <span className="flag-chip flag-clean">
         <CheckCircle size={10} />
-        Good Data
+        Good data
       </span>
     );
   }

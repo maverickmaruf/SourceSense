@@ -18,6 +18,8 @@ class EventOut(BaseModel):
     quality_flags: dict
     relay_action: str
     trigger_reason: Optional[str]
+    action_type: Optional[str] = None
+    action_plan: Optional[dict] = None
     intensity: Optional[float] = None
     duration_min: Optional[int] = None
     water_used_l: Optional[float] = None

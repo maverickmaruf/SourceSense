@@ -142,9 +142,12 @@ if __name__ == "__main__":
     print("Porting model to C++...")
     c_code = port_random_forest_to_cpp(model, class_map)
 
+    # The Arduino IDE requires a sketch to live in a folder with the same name.
+    # Both sketches share the same model: EdgeNode/ (main firmware) and
+    # EdgeNode_BandwidthSaver/ (low-bandwidth variant).
     out_dirs = [
-        os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "edge_device")),
         os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "edge_device", "EdgeNode")),
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "edge_device", "EdgeNode_BandwidthSaver")),
     ]
     for out_dir in out_dirs:
         os.makedirs(out_dir, exist_ok=True)

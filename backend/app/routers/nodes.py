@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from app.database import get_db
 from app.models.node import Node
 from app.schemas.node import NodeCreate, NodeUpdate, NodeOut
+from app.security import require_admin
 
 router = APIRouter(prefix="/api/v1/nodes", tags=["nodes"])
 
@@ -53,7 +54,7 @@ async def get_maintenance_dashboard(db: AsyncSession = Depends(get_db)):
     return {"status": "ok", "maintenance_alerts": maintenance_alerts}
 
 
-@router.post("", response_model=NodeOut, status_code=201)
+@router.post("", response_model=NodeOut, status_code=201, dependencies=[Depends(require_admin)])
 async def create_node(payload: NodeCreate, db: AsyncSession = Depends(get_db)):
     node = Node(**payload.model_dump())
     db.add(node)
@@ -83,7 +84,7 @@ async def get_node(node_id: int, db: AsyncSession = Depends(get_db)):
     return node
 
 
-@router.patch("/{node_id}", response_model=NodeOut)
+@router.patch("/{node_id}", response_model=NodeOut, dependencies=[Depends(require_admin)])
 async def update_node(node_id: int, payload: NodeUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Node).where(Node.id == node_id))
     node = result.scalar_one_or_none()
@@ -96,7 +97,7 @@ async def update_node(node_id: int, payload: NodeUpdate, db: AsyncSession = Depe
     return node
 
 
-@router.delete("/{node_id}", status_code=204)
+@router.delete("/{node_id}", status_code=204, dependencies=[Depends(require_admin)])
 async def deactivate_node(node_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Node).where(Node.id == node_id))
     node = result.scalar_one_or_none()

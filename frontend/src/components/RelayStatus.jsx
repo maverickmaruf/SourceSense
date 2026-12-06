@@ -27,10 +27,10 @@ export default function RelayStatus({ isOn, nodeId }) {
           className="font-mono font-bold text-xs tracking-widest uppercase"
           style={{ color: isOn ? '#ef4444' : '#64748b' }}
         >
-          {isOn ? 'ACTIVE' : 'STANDBY'}
+          {isOn ? 'Active' : 'Standby'}
         </div>
         <div style={{ color: 'var(--text-muted)', fontSize: '0.68rem', fontWeight: 500 }}>
-          Mist Suppression Loop
+          Mist suppression loop
         </div>
       </div>
     </div>

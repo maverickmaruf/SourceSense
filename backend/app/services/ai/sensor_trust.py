@@ -10,6 +10,13 @@ logger = logging.getLogger(__name__)
 # node_id -> {"trust_score": float, "last_pm10": float, "consecutive_errors": int}
 _trust_context = {}
 
+# Largest PM10 change (ug/m3) between two consecutive readings (~5 s apart)
+# that is still treated as physically plausible. Real construction plumes can
+# rise by several hundred ug/m3 within seconds, so the bar sits well above that;
+# a PMS7003 tops out near 1000 ug/m3, so a larger step is almost always a
+# glitch (serial framing error, fan stall, condensation on the optics).
+JUMP_THRESHOLD_UG_M3 = 600.0
+
 def get_sensor_trust(node_id: int, current_pm10: Optional[float], quality_flags: dict) -> float:
     """
     Calculate a dynamic trust score for a sensor (0-100%).
@@ -33,8 +40,7 @@ def get_sensor_trust(node_id: int, current_pm10: Optional[float], quality_flags:
     # Value jump anomalies
     if current_pm10 is not None and ctx["last_pm10"] is not None:
         jump = abs(current_pm10 - ctx["last_pm10"])
-        # If jump is larger than 600ug in a few seconds, it's highly suspicious
-        if jump > 600:
+        if jump > JUMP_THRESHOLD_UG_M3:
             ctx["trust_score"] -= 20.0
             ctx["consecutive_errors"] += 1
     

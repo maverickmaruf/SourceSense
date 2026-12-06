@@ -1,0 +1,13 @@
+# Keep host-built artefacts out of images (Windows node_modules or a local
+# venv would otherwise overwrite the Linux ones installed in the image).
+**/node_modules
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.db-journal
+**/.env
+frontend/dist
+.git
+scratch

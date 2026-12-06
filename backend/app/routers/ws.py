@@ -6,10 +6,11 @@ from typing import Optional
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
+from sqlalchemy import asc, desc, select
 
 from app.database import AsyncSessionLocal
 from app.models.reading import Reading
+from app.services.reading_serialize import reading_to_dict
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["websocket"])
@@ -48,58 +49,43 @@ class ConnectionManager:
 manager = ConnectionManager()
 
 
+POLL_SECONDS = 2
+MAX_PER_POLL = 50
+
+
 @router.websocket("/ws/live/{node_id}")
 async def ws_live_feed(ws: WebSocket, node_id: int):
     """
-    WebSocket endpoint. On connect, sends the latest reading immediately,
-    then streams new readings as they arrive (poll every 3s).
+    Live packet stream for one node.
+
+    On connect it sends the newest stored reading, then every reading that
+    arrives after it, one message per packet, in arrival order (by id). Nothing
+    is skipped when several packets land between two polls, and a late packet
+    with an older timestamp (for example a backlog the device flushes after a
+    Wi-Fi drop) is still delivered. Each message carries every stored field.
     """
     await manager.connect(ws, node_id)
     try:
         last_id: Optional[int] = None
         while True:
             async with AsyncSessionLocal() as db:
-                q = (
-                    select(Reading)
-                    .where(Reading.node_id == node_id)
-                    .order_by(desc(Reading.timestamp))
-                    .limit(1)
-                )
-                result = await db.execute(q)
-                reading: Optional[Reading] = result.scalar_one_or_none()
+                if last_id is None:
+                    q = (select(Reading).where(Reading.node_id == node_id)
+                         .order_by(desc(Reading.id)).limit(1))
+                else:
+                    q = (select(Reading).where(Reading.node_id == node_id, Reading.id > last_id)
+                         .order_by(asc(Reading.id)).limit(MAX_PER_POLL))
+                rows = (await db.execute(q)).scalars().all()
 
-            if reading and reading.id != last_id:
+            for reading in rows:
+                await ws.send_json(reading_to_dict(reading))
                 last_id = reading.id
-                payload = {
-                    "id": reading.id,
-                    "node_id": reading.node_id,
-                    "timestamp": reading.timestamp.isoformat() + "Z",
-                    "pm1_0_raw": reading.pm1_0_raw,
-                    "pm2_5_raw": reading.pm2_5_raw,
-                    "pm10_raw": reading.pm10_raw,
-                    "pm2_5_corrected": reading.pm2_5_corrected,
-                    "pm10_corrected": reading.pm10_corrected,
-                    "humidity_percent": reading.humidity_percent,
-                    "temperature_c": reading.temperature_c,
-                    "aqi": reading.aqi,
-                    "aqi_category": reading.aqi_category,
-                    "classifier_label": reading.classifier_label,
-                    "classifier_confidence": reading.classifier_confidence,
-                    "relay_state": reading.relay_state,
-                    "action_reason": reading.action_reason,
-                    "intensity": reading.intensity,
-                    "duration_min": reading.duration_min,
-                    "sensor_trust_score": reading.sensor_trust_score,
-                    "forecast_10m": reading.forecast_10m,
-                    "forecast_20m": reading.forecast_20m,
-                    "forecast_30m": reading.forecast_30m,
-                    "battery_level": reading.battery_level,
-                    "is_solar_charging": reading.is_solar_charging,
-                    "quality_flags": reading.quality_flags,
-                }
-                await ws.send_json(payload)
+            if last_id is None:
+                last_id = 0  # nothing stored yet: stream from the first packet
 
-            await asyncio.sleep(3)
+            # Fetch again at once if this poll was a full batch (catching up).
+            if len(rows) < MAX_PER_POLL:
+                await asyncio.sleep(POLL_SECONDS)
     except WebSocketDisconnect:
         manager.disconnect(ws, node_id)
         logger.info("WS disconnected: node %d", node_id)

@@ -4,6 +4,7 @@
 
 ### Enterprise-Grade IoT Air Quality Monitoring & Autonomous Pollution Remediation Platform
 
+[![CI](https://github.com/maverickmaruf/SourceSense/actions/workflows/ci.yml/badge.svg)](https://github.com/maverickmaruf/SourceSense/actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/Frontend-React_+_Vite-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![Three.js](https://img.shields.io/badge/3D_Twin-Three.js-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
@@ -21,12 +22,14 @@
 - [What is SourceSense?](#-what-is-sourcesense)
 - [Key Features at a Glance](#-key-features-at-a-glance)
 - [System Architecture](#-system-architecture)
+- [Edge Hardware & TinyML Firmware](#-edge-hardware--tinyml-firmware)
 - [Technology Stack](#-technology-stack)
-- [Quick Start (Docker)](#-quick-start-docker)
+- [Quick Start](#-quick-start)
 - [Local Development Setup](#-local-development-setup)
 - [API Reference](#-api-reference)
 - [Machine Learning Pipeline](#-machine-learning-pipeline)
 - [Data Quality & Sensor Validation](#-data-quality--sensor-validation)
+- [Edge Firmware (ESP32)](#-edge-firmware-esp32)
 - [Project Structure](#-project-structure)
 - [Running Tests](#-running-tests)
 - [Configuration & Environment Variables](#-configuration--environment-variables)
@@ -47,14 +50,17 @@ SourceSense is a fully integrated, enterprise-grade air quality monitoring syste
 
 | Feature | Description |
 |---|---|
-| 📡 **Real-Time Telemetry** | WebSocket-powered live ingestion of PM2.5, PM10, Temperature, Humidity across all nodes |
+| 📡 **Real-Time Telemetry** | Continuous 5s live streaming from the physical ESP32 node + WebSocket updates across all nodes |
+| 🔬 **Physical Node Live Views** | Dedicated `Array View`, `Live Packet Stream`, and `ESP32 Pin & ADC` diagnostics exclusively for the hardware node |
 | 🗺️ **Interactive Site Map** | Geospatial canvas with color-coded status halos (Green/Amber/Red) per sensor node |
 | 🤖 **Autonomous Action Engine** | 4-state node machine (`NORMAL`, `PENDING_ACTION`, `ACTIVE`, `FAULT`) with smart threshold logic |
 | 🛡️ **Safety Interlock System** | Automatically disables all actuators if hardware faults are detected — zero rogue operations |
 | 🧊 **3D Digital Twin (WebGL)** | Live Three.js 3D simulation of hardware with synchronized particle emitters during active remediation |
-| 🧠 **AI Source Classification** | Random Forest model identifies pollution source (`construction_dust`, `vehicle_combustion`, `waste_burning`, etc.) |
+| 🧠 **Edge TinyML + Cloud ML** | 7-feature Random Forest classifies 6 sources (`construction_dust`, `vehicle_combustion`, `waste_burning`, `industrial_emissions`, `humid_haze`, `clean`) on both ESP32 (`model.h`) and FastAPI (`model.pkl`) |
 | 💧 **Humidity-Corrected AQI** | Applies Laulainen/Chakrabarti hygroscopic growth correction before computing CPCB-standard AQI |
 | 🎛️ **Simulation Suite & Fault Injection** | Manual override panel with a live data injection slider to demonstrate any system state on demand |
+| 📏 **Validation page** | Upload a reference-station CSV (CPCB/MPCB, DoE, OpenAQ) and see the node's bias, MAE, RMSE, R² and slope against it, checked against US EPA PM2.5 sensor targets |
+| 🧪 **Impact page (box test)** | Record control and action runs; each run's PM2.5 decay is fitted (k, half-life) and the clearing speed-up is reported with the number of runs |
 | 📊 **CSV Data Export** | One-click historical telemetry and event log export for compliance reporting |
 | 🔔 **Automated Alerts** | SMS, WhatsApp, and Email alert dispatch via Twilio & SMTP when thresholds are crossed |
 
@@ -64,21 +70,22 @@ SourceSense is a fully integrated, enterprise-grade air quality monitoring syste
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  Hardware Node (ESP32 + PM Sensors + MQ Gas Sensors)                │
-│  POST /api/v1/readings  (2s burst cadence, 6–14 min gaps real-world)│
+│  Physical Edge Node (Single ESP32 + PMS7003 + DHT22 + MQ2/7/135)    │
+│  · On-device 7-feature TinyML inference (model.h), sensing only     │
+│  · HTTP POST /api/v1/readings every 5 s                             │
 └──────────────────────────────┬──────────────────────────────────────┘
                                │ HTTP POST
 ┌──────────────────────────────▼──────────────────────────────────────┐
-│  FastAPI Backend (Python 3.11)                                      │
+│  FastAPI Backend (Python 3.11+)                                     │
 │  ┌─────────────┐  ┌─────────────────┐  ┌────────────────────────┐  │
 │  │ Ingest POST │→ │   Validation    │→ │   Processing Pipeline  │  │
 │  │ /readings   │  │  · PM10 zero    │  │  · Humidity Correction │  │
 │  └─────────────┘  │  · RH glitch    │  │  · CPCB AQI Calc       │  │
-│                   │  · TS gap check │  │  · RF Source Classifier│  │
+│                   │  · TS gap check │  │  · 7-Feature RF Model  │  │
 │                   │  · MQ channels  │  │  · Relay Trigger Logic │  │
 │                   └─────────────────┘  └────────────────────────┘  │
 │  ┌──────────────────────────────────────────────────────────────┐   │
-│  │  WebSocket /ws/live/{node_id}  — pushes update every 3s     │   │
+│  │  WebSocket /ws/live/{node_id}  — streams live telemetry      │   │
 │  └──────────────────────────────────────────────────────────────┘   │
 └──────────────────────────────┬──────────────────────────────────────┘
                                │
@@ -89,8 +96,29 @@ SourceSense is a fully integrated, enterprise-grade air quality monitoring syste
                                │
 ┌──────────────────────────────▼──────────────────────────────────────┐
 │  React + Vite Frontend                                              │
-│  Dashboard | Node Management | Event Log | Simulation Suite (3D Twin)│
+│  Dashboard (Physical Live Views) | Nodes | Event Log | Simulation   │
 └─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🔌 Edge Hardware & TinyML Firmware
+
+The physical hardware node (`node_id = 30`) runs on a single **ESP32** (`edge_device/EdgeNode/EdgeNode.ino`, plus a low-bandwidth variant in `edge_device/EdgeNode_BandwidthSaver/`; see [edge_device/README.md](edge_device/README.md)) with an orthogonal 3-MQ gas array, optical dust sensor, and temperature/humidity sensor:
+
+| Component | ESP32 Pin / Bus | Details |
+|---|---|---|
+| **MQ-2** (Smoke / LPG / Combustibles) | `GPIO 34` (ADC1) | 12-bit `ADC_11db`, normalized to 10-bit (`raw / 4.0`) + EMA filter |
+| **MQ-7** (Carbon Monoxide) | `GPIO 35` (ADC1) | 12-bit `ADC_11db`, normalized to 10-bit (`raw / 4.0`) + EMA filter |
+| **MQ-135** (VOCs / NH₃ / Air Quality) | `GPIO 32` (ADC1) | 12-bit `ADC_11db`, normalized to 10-bit (`raw / 4.0`) + EMA filter |
+| **DHT22** (Temp & Humidity) | `GPIO 4` | Ambient temperature (°C) and relative humidity (%) |
+| **PMS7003** (PM1.0 / PM2.5 / PM10) | `UART2` (`RX=16`, `TX=17`) | 9600 baud continuous non-blocking frame parser with checksum verification |
+
+To retrain the 7-feature Random Forest model and regenerate the ESP32 C++ header (written to `edge_device/EdgeNode/model.h` and `edge_device/EdgeNode_BandwidthSaver/model.h`):
+
+```bash
+cd backend
+python export_tinyml.py
 ```
 
 ---
@@ -99,35 +127,37 @@ SourceSense is a fully integrated, enterprise-grade air quality monitoring syste
 
 | Layer | Technology |
 |---|---|
+| **Edge Firmware** | ESP32 Arduino C++, TinyML (`Eloquent::ML::Port::RandomForest` in `model.h`) |
 | **Frontend** | React 19, Vite, Recharts, Lucide Icons, React Router |
 | **3D Simulation** | Three.js, React Three Fiber, @react-three/drei |
 | **Mapping** | Leaflet, React-Leaflet, MapLibre GL |
-| **Backend** | FastAPI, Python 3.11, SQLAlchemy (Async), Pydantic v2 |
+| **Backend** | FastAPI, Python 3.11+, SQLAlchemy (Async), Pydantic v2 |
 | **Database** | SQLite (dev) / PostgreSQL 16 (production) |
-| **AI/ML** | scikit-learn (RandomForestClassifier, 200 trees), statsmodels (ARIMA forecast) |
-| **Real-Time** | WebSockets (FastAPI native) |
+| **AI/ML** | scikit-learn (`RandomForestClassifier`, 120 trees, 7 features), autoregressive forecasting |
+| **Real-Time** | WebSockets (FastAPI native) + 3s physical-node live polling fallback |
 | **Alerts** | Twilio SMS/WhatsApp, SMTP Email |
-| **DevOps** | Docker, Docker Compose |
+| **DevOps** | Docker, Docker Compose, GitHub Actions CI |
 
 ---
 
-## 🚀 Quick Start (Docker)
+## 🚀 Quick Start
 
-The fastest way to get the full system running.
+One command starts the API and the dashboard. Full guide, options and troubleshooting: **[docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)**.
 
-### Prerequisites
-- [Docker](https://docs.docker.com/get-docker/) & Docker Compose installed
+**Without Docker** (needs Python 3.10+ and Node.js 22 LTS; uses a local SQLite file):
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/CoolDudeMaruf/SourceSense.git
+git clone https://github.com/maverickmaruf/SourceSense.git
 cd SourceSense
-
-# 2. Start all services (backend + frontend + database)
-docker-compose up --build
+python run_local.py        # or double-click start.bat (Windows) / ./start.sh (macOS, Linux)
 ```
 
-After the containers start, open the following in your browser:
+**With Docker** (PostgreSQL, same database as production):
+
+```bash
+docker compose up --build
+```
 
 | Service | URL |
 |---|---|
@@ -135,39 +165,28 @@ After the containers start, open the following in your browser:
 | ⚙️ **Backend API** | http://localhost:8000 |
 | 📖 **Interactive API Docs** | http://localhost:8000/docs |
 
-```bash
-# 3. Seed the database with real sensor data (2026-08-06 session)
-docker-compose exec backend python seed.py
-```
-
-```bash
-# 4. (Optional) Run mock sensor to test live WebSocket stream & animations
-cd backend
-python mock_sensor.py
-```
-> This creates a fake sensor node, fires a data spike to trigger AQI > 300, activates the suppression relay, and streams live data every 3 seconds to demonstrate all real-time features.
+The backend starts a built-in **synthetic** city simulator so the dashboard has live data. Turn it off with `python run_local.py --no-sim` or `SIMULATOR_ENABLED=false`. To send real data, point the ESP32 at `http://<your-LAN-IP>:8000/api/v1/readings`.
 
 ---
 
 ## 💻 Local Development Setup
 
-### Backend
+`run_local.py` installs dependencies into `backend/.venv` and `frontend/node_modules` (only when they change), runs the API with auto-reload and Vite with hot reload, and stops both on Ctrl+C. To run the pieces by hand instead:
 
 ```bash
+# Backend
 cd backend
-pip install -r requirements.txt
-cp .env.example .env          # Edit DATABASE_URL if needed
-uvicorn app.main:app --reload  # Starts on http://localhost:8000
-python seed.py                 # Seeds the database with real data
-```
+python -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
+.venv/bin/python -m uvicorn app.main:app --reload                   # http://localhost:8000
+.venv/bin/python seed.py                                            # optional: load recorded field data
 
-### Frontend
-
-```bash
+# Frontend (second terminal)
 cd frontend
-npm install
-npm run dev                    # Starts on http://localhost:5173
+npm ci
+npm run dev                                                         # http://localhost:5173
 ```
+
+Configuration is optional: copy `backend/.env.example` to `backend/.env` to change the database, simulator or alert settings.
 
 ---
 
@@ -182,10 +201,14 @@ npm run dev                    # Starts on http://localhost:5173
 | `/api/v1/nodes/{id}` | `PATCH` | Update node config (name, thresholds, calibration) |
 | `/api/v1/nodes/{id}` | `DELETE` | Deactivate a node |
 | `/api/v1/events` | `GET` | List suppression event log |
-| `/api/v1/export/csv` | `GET` | Export CSV of all readings + quality flags |
-| `/api/v1/forecast/{node_id}` | `GET` | ARIMA-based PM10 forecast for a node |
+| `/api/v1/export/csv?node_id=&date_from=&date_to=` | `GET` | Every stored reading, all 41 columns (hardware values first, then everything the server derived), oldest first, streamed with no row cap; dates are inclusive |
+| `/api/v1/export/summary?node_id=` | `GET` | How many readings are stored for a node and the time span they cover |
+| `/api/v1/forecast/{node_id}` | `GET` | Damped-trend PM10 outlook (10/20/30 min) for a node, bounded so a small rise cannot explode |
+| `/api/v1/validation/reference-comparison` | `POST` | Compare a node with reference-station rows (bias, MAE, RMSE, R², slope) |
+| `/api/v1/impact/runs` | `GET` / `POST` | List or start box-test runs (control vs action) with decay fits |
+| `/api/v1/impact/runs/{id}/action` · `/stop` | `POST` | Mark when the mitigation started / end a run (admin) |
 | `/api/v1/classifier/retrain` | `POST` | Retrain the RF model with new labelled data |
-| `/ws/live/{node_id}` | `WS` | WebSocket stream of live sensor readings |
+| `/ws/live/{node_id}` | `WS` | Live packet stream: the newest reading on connect, then one message per new packet in arrival order with every stored field (nothing skipped during bursts or backlog flushes) |
 
 Full interactive documentation available at: **`http://localhost:8000/docs`**
 
@@ -195,40 +218,62 @@ Full interactive documentation available at: **`http://localhost:8000/docs`**
 
 ### Pollution Source Classification
 
-**Model:** `RandomForestClassifier` (scikit-learn, 200 trees)
+**Model:** `RandomForestClassifier` (scikit-learn, 120 trees) — exported to both `backend/app/ml/model.pkl` and `edge_device/EdgeNode/model.h`.
 
-**Feature Vector (11 features):**
+**Feature Vector (7 features):**
 | Feature | Description |
 |---|---|
-| `PM10 / PM2.5 ratio` | Dust coarseness indicator (-1 sentinel if PM2.5 = 0) |
-| `PM2.5`, `PM10` | Raw particulate readings |
-| `MQ2, MQ4, MQ6, MQ7, MQ8, MQ131, MQ135` | Gas sensor array readings |
+| `PM10 / PM2.5 ratio` | Dust coarseness indicator (`-1` sentinel if PM2.5 = 0) |
+| `PM2.5`, `PM10` | Optical particulate matter readings (µg/m³) |
+| `MQ2` | Smoke, LPG & combustible hydrocarbons (raw 10-bit ADC `0–1023`, not calibrated to ppm) |
+| `MQ7` | Carbon monoxide / vehicle exhaust (raw 10-bit ADC `0–1023`, not calibrated to ppm) |
+| `MQ135` | VOCs, ammonia & air quality index gases (raw 10-bit ADC `0–1023`, not calibrated to ppm) |
 | `Humidity_Percent` | Effective relative humidity after validation |
 
-**Predicted Labels:**
+*(Legacy 7-MQ channels `MQ4`, `MQ6`, `MQ8`, `MQ131` remain `Optional` in `SensorPayload` for historical CSV compatibility.)*
+
+**Predicted Labels (6 classes):**
 | Label | Pollution Signature |
 |---|---|
-| `construction_dust` | High PM10/PM2.5 ratio (>4), moderate gas, dust-like profile |
-| `vehicle_combustion` | High MQ7 (CO), elevated MQ2, moderate PM ratio |
-| `waste_burning` | Very high MQ2 + MQ135, mixed PM pattern |
-| `humid_haze` | High RH, fine PM dominant, low gas readings |
-| `clean` | Low PM and low gas across all channels |
+| `construction_dust` | High PM10/PM2.5 ratio, elevated coarse PM10, low CO (`MQ7`) and low `MQ2`/`MQ135` |
+| `vehicle_combustion` | Very high CO (`MQ7`), elevated `MQ2`, fine `PM2.5` dominant |
+| `waste_burning` | Very high `MQ2` (dense smoke) + high `MQ135` (VOCs), mixed PM |
+| `industrial_emissions` | Extreme `MQ135` (NH₃/VOCs), high `PM2.5`, moderate `MQ2`/`MQ7` |
+| `humid_haze` | High RH (`80–100%`), fine PM dominant, low gas readings across all 3 MQs |
+| `clean` | Low PM and low gas across `MQ2`, `MQ7`, and `MQ135` |
+
+If the top class probability is below 0.30 the classifier returns `unknown` and no actuator is driven.
+
+> **Training data:** the shipped model is trained on **synthetic** samples generated from the source signatures above (`backend/app/ml/train_classifier.py`). It has not yet been validated against labelled field data. Use `/api/v1/classifier/retrain` to train on real labelled readings.
 
 **Retrain with your own data:**
 ```bash
 curl -X POST http://localhost:8000/api/v1/classifier/retrain \
   -H "Content-Type: application/json" \
-  -d '{"labelled_data": [{"pm2_5": 17, "pm10": 39, ..., "label": "construction_dust"}]}'
+  -d '{"labelled_data": [{"pm2_5": 17, "pm10": 139, "humidity_percent": 58, "mq2": 210, "mq7": 110, "mq135": 160, "label": "construction_dust"}]}'
 ```
 
-### Relay Trigger Logic
+### Decision Pipeline (per reading)
 ```
-Trigger ON  : source == "construction_dust"
-              AND PM10_corrected > pm10_threshold (default: 50 µg/m³)
-              AND condition sustained >= relay_delay_min (default: 5 min)
-              AND reading has NO failed_read quality flag
-
-Trigger OFF : PM10 drops below threshold on a clean, validated reading
+1. Validate      : quality flags (failed reads, RH glitches, gaps)
+2. Sensor trust  : 0–100 score; -5 per quality flag, -20 for a PM10 step
+                   > 600 µg/m³ between consecutive readings, +2 recovery per clean reading
+3. Classify      : 7-feature RandomForest → source label + confidence
+4. Persist event : PM10 above node threshold must persist (instant when
+                   trust ≥ 0.5 and confidence ≥ 0.5, otherwise 5 min)
+5. Plan action   : cloud playbook (services/ai/actions.py) picks an action per
+                   source class and situation (AQI severity, PM10 trend,
+                   time of day, humidity); no action while AQI ≤ 100
+                     construction_dust    → SPRAY (dust suppression order)
+                     vehicle_combustion   → TRAFFIC_ADVISORY
+                     waste_burning        → FIRE_DISPATCH
+                     industrial_emissions → INDUSTRY_INSPECTION
+                     humid_haze           → HEALTH_ADVISORY
+                     anything else        → NONE
+6. Safety gate   : combined confidence < 25% → held; MANUAL mode → awaits
+                   operator approval; AUTONOMOUS → dispatched to the action log;
+                   SIMULATION → dispatched and flagged as simulated.
+                   The edge node has no actuator: nothing is switched on-site.
 ```
 
 ---
@@ -263,28 +308,38 @@ SourceSense/
 │   │   ├── main.py                  # FastAPI app + lifespan events
 │   │   ├── config.py                # Environment variable settings
 │   │   ├── database.py              # Async SQLAlchemy engine & session
+│   │   ├── ml/
+│   │   │   ├── model.pkl            # Trained 7-feature RandomForest model
+│   │   │   └── train_classifier.py  # 7-feature synthetic/real training pipeline
 │   │   ├── models/                  # ORM models (node, reading, event, alert)
-│   │   ├── schemas/                 # Pydantic v2 request/response schemas
+│   │   ├── schemas/                 # Pydantic v2 schemas (3-MQ + optional legacy MQs)
 │   │   ├── routers/                 # API route handlers
 │   │   └── services/
+│   │       ├── ai/                  # Sensor trust, forecasting, optimizer, safety gate
 │   │       ├── validator.py         # Sensor data quality checks
 │   │       ├── humidity_correction.py
 │   │       ├── aqi_calculator.py    # CPCB AQI standard implementation
-│   │       ├── classifier.py        # Random Forest source classifier
+│   │       ├── classifier.py        # 7-feature Random Forest source classifier
 │   │       ├── relay_logic.py       # Actuator trigger decisions
-│   │       └── alert_dispatcher.py  # SMS / WhatsApp / Email alerts
+│   │       ├── event_manager.py     # Event persistence state machine
+│   │       ├── alert_dispatcher.py  # SMS / WhatsApp / Email alerts
+│   │       └── ai/                  # Sensor trust, forecast, optimizer, safety gate
+│   ├── app/ml/train_classifier.py   # Synthetic-data training for the 7-feature model
+│   ├── export_tinyml.py             # Ports the model to C++ for the ESP32
 │   ├── seed_data/
 │   │   └── real_data_2026_08_06.csv # 31 rows of real-world sensor data
+│   ├── export_tinyml.py             # Retrains 7-feature RF & exports model.h to both sketches
+│   ├── city_sensors.py              # Multi-node city telemetry simulator
 │   ├── seed.py                      # Database seeder + quality report generator
-│   ├── mock_sensor.py               # Fake node for live demo/testing
+│   ├── mock_sensor.py               # Simulated scenario runner
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   └── tests/
-│       ├── unit/                    # Validator, AQI, relay, humidity unit tests
+│       ├── unit/                    # Validator, AQI, relay, humidity, AI/classifier tests
 │       └── integration/             # 31-row CSV end-to-end pipeline test
 ├── frontend/
 │   └── src/
-│       ├── components/              # AQIBadge, LiveReadingsCard, NodeMap, etc.
+│       ├── components/              # AQIBadge, LiveReadingsCard (with physical live views), NodeMap, etc.
 │       ├── pages/
 │       │   ├── Dashboard.jsx        # Main command center view
 │       │   ├── NodeManagement.jsx   # Node config & calibration
@@ -296,10 +351,34 @@ SourceSense/
 │       └── utils/
 │           ├── api.js               # REST API client
 │           ├── aqiColors.js         # AQI color scale mapping
-│           └── csvExport.js         # CSV download utility
+│           └── csvExport.js         # Legacy in-browser CSV helper (the dashboard now downloads the full record from the server)
+├── edge_device/
+│   ├── EdgeNode/                    # Main ESP32 firmware sketch (sensing only)
+│   │   ├── EdgeNode.ino             # Sensors, on-device inference, Wi-Fi upload
+│   │   └── model.h                  # RandomForest exported by backend/export_tinyml.py
+│   └── EdgeNode_BandwidthSaver/     # Low-bandwidth variant of the same sketch
+├── .github/workflows/ci.yml         # Backend tests + frontend lint/build on every push/PR
 ├── docker-compose.yml
 ├── features.md
 └── README.md
+```
+
+---
+
+## 🔌 Edge Firmware (ESP32)
+
+The main firmware sketch is `edge_device/EdgeNode/EdgeNode.ino` (the Arduino IDE requires the sketch to sit in a folder of the same name). `edge_device/EdgeNode_BandwidthSaver/` is the same code with `BANDWIDTH_SAVER 1`; see [edge_device/README.md](edge_device/README.md).
+
+- **Board:** ESP32 (Arduino core `esp32:esp32`)
+- **Sensors:** MQ-2 (GPIO34), MQ-7 (GPIO35), MQ-135 (GPIO32), PMS7003 (UART2 RX16/TX17), DHT22 (GPIO4)
+- **Actuators:** none. The node only senses; every mitigation action is decided and dispatched by the cloud playbook (`backend/app/services/ai/actions.py`)
+- **Libraries:** `DHT sensor library` and `Adafruit Unified Sensor`
+- **Cadence:** posts a reading to `/api/v1/readings` every 5 s and runs the exported RandomForest on-device
+
+To regenerate `model.h` after retraining:
+```bash
+cd backend
+python export_tinyml.py   # writes model.h into both sketch folders
 ```
 
 ---
@@ -312,16 +391,29 @@ pip install -r requirements.txt
 pytest tests/ -v
 ```
 
-**Expected Results:**
+**Test Suites (126 tests total):**
 ```
-tests/unit/test_validator.py              12 passed
-tests/unit/test_aqi.py                    9 passed
-tests/unit/test_relay.py                  6 passed
-tests/unit/test_humidity_correction.py    8 passed
-tests/integration/test_ingestion.py       8 passed
+tests/unit/test_ai_services.py            45  # Classifier, 3-MQ schema, trust, forecast, optimizer, safety gate
+tests/unit/test_validator.py              16  # Data quality flags & MQ/PM checks
+tests/unit/test_actions.py                14  # Cloud action playbook per source class and situation
+tests/unit/test_humidity_correction.py    10  # Laulainen/Chakrabarti RH correction
+tests/unit/test_aqi.py                     9  # CPCB AQI sub-index & category calculations
+tests/unit/test_relay.py                   6  # Trigger delay & safety interlocks
+tests/unit/test_train_real.py              6  # Held-out evaluation on labelled sessions
+tests/unit/test_payload_timestamp.py       3  # Device timestamp handling
+tests/integration/test_ingestion.py        9  # 31-row real CSV end-to-end pipeline
+tests/integration/test_label_sessions_api.py 6  # Label session API
+tests/integration/test_ingest_actions.py   2  # Ingest -> action plan end to end
+```
 
-========== 43 passed in 2.41s ==========
-```
+### Continuous Integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+| Job | What it checks |
+|---|---|
+| Backend | `pip install -r backend/requirements.txt` then `pytest` on Python 3.11 (same as the Docker image) |
+| Frontend | `npm ci`, `npm run lint` (oxlint) and `npm run build` (Vite) on Node 22 |
 
 ---
 
@@ -346,12 +438,23 @@ SMTP_PASSWORD=your_app_password
 ALERT_EMAIL_TO=recipient@example.com
 ```
 
+### Security keys (set both on any public deployment)
+
+| Variable | Protects | When unset |
+|---|---|---|
+| `DEVICE_KEYS` | `POST /api/v1/readings`. Comma-separated `node_id:key` pairs, e.g. `30:3f9c...`; `*:key` works for any node. The ESP32 sends its key as `X-Device-Key` (see `edge_device/README.md`). | Uploads are accepted without a key (local development only). |
+| `ADMIN_API_KEY` | Creating, editing and removing nodes; labelled sessions; retraining. Sent as `X-Admin-Key`; enter it once in the dashboard's labelled-session panel. | Those actions are only accepted from localhost. |
+
+Make a key with `python -c "import secrets; print(secrets.token_hex(24))"`.
+`GET /health` reports whether device and admin checks are on. The built-in
+simulator gets its own random key at every start, so it needs no setup.
+
 ---
 
 <div align="center">
 
 **SourceSense — Sense → Understand → Act**
 
-*Autonomous Environmental Monitoring & Remediation Platform*
+*Source-aware air quality monitoring and response*
 
 </div>

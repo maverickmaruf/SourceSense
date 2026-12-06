@@ -11,3 +11,5 @@ build/
 .vscode/
 *.db
 *.db-journal
+# ESP32 sketch secrets (Wi-Fi, device key)
+edge_device/**/secrets.h

@@ -3,5 +3,7 @@ from app.models.node import Node
 from app.models.reading import Reading
 from app.models.event import Event
 from app.models.alert import Alert
+from app.models.label_session import LabelSession
+from app.models.impact_run import ImpactRun
 
-__all__ = ["Node", "Reading", "Event", "Alert"]
+__all__ = ["Node", "Reading", "Event", "Alert", "LabelSession", "ImpactRun"]

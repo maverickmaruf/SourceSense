@@ -2,7 +2,7 @@
 SourceSense – Alert dispatcher.
 
 Sends SMS, WhatsApp (via Twilio), and email (via SMTP) notifications
-to site managers when relay state changes.
+to site managers when a cloud action is dispatched or stood down.
 
 All credentials are read from env vars. If credentials are absent,
 the channel is marked "skipped" rather than raising an error.
@@ -21,17 +21,25 @@ def _build_message(event_data: dict) -> str:
     action = event_data.get("relay_action", "?")
     pm10 = event_data.get("pm10_corrected", "N/A")
     label = event_data.get("classifier_label", "N/A")
-    confidence = event_data.get("classifier_confidence", 0)
+    confidence = event_data.get("classifier_confidence", 0) or 0
     ts = event_data.get("timestamp", "N/A")
     node = event_data.get("node_name", "Unknown Node")
+    title = event_data.get("action_title") or "Mitigation"
+    status = "DISPATCHED" if action == "ON" else "STOOD DOWN" if action == "OFF" else action
 
-    return (
-        f"[SourceSense Alert] Node: {node}\n"
-        f"Relay: {action}\n"
-        f"PM10: {pm10} µg/m³ | Source: {label} ({confidence*100:.0f}%)\n"
-        f"Time: {ts}\n"
-        f"Reason: {event_data.get('trigger_reason', '')}"
-    )
+    lines = [
+        f"[SourceSense] {title}: {status}",
+        f"Node: {node}",
+        f"PM10: {pm10} µg/m³ | Source: {label} ({confidence*100:.0f}%)",
+        f"Time: {ts}",
+    ]
+    if action == "ON":
+        for step in event_data.get("action_steps") or []:
+            lines.append(f"- {step.get('responder')}: {step.get('task')}")
+        if event_data.get("public_advisory"):
+            lines.append(f"Advisory: {event_data['public_advisory']}")
+    lines.append(f"Reason: {event_data.get('trigger_reason', '')}")
+    return "\n".join(lines)
 
 
 def _send_twilio_sms(to: str, body: str) -> dict:
@@ -106,7 +114,7 @@ def dispatch(
         channels = ["sms", "whatsapp", "email"]
 
     body = _build_message(event_data)
-    subject = f"[SourceSense] Relay {event_data.get('relay_action')} — {event_data.get('node_name', 'Node')}"
+    subject = f"[SourceSense] {event_data.get('action_title') or 'Action'} {'dispatched' if event_data.get('relay_action') == 'ON' else 'stood down'} — {event_data.get('node_name', 'Node')}"
     results = []
 
     for ch in channels:

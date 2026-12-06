@@ -47,6 +47,10 @@ class Reading(Base):
 
     # ── AI Layer ─────────────────────────────────────────────────────────────
     action_reason: Mapped[str] = mapped_column(String(256), nullable=True)
+    # Cloud action plan (edge nodes never actuate). relay_state above means
+    # "a cloud action is dispatched", kept under its old name for compatibility.
+    action_type: Mapped[str] = mapped_column(String(32), nullable=True)
+    action_plan: Mapped[dict] = mapped_column(JSON, nullable=True)
     intensity: Mapped[float] = mapped_column(Float, nullable=True)
     duration_min: Mapped[int] = mapped_column(Integer, nullable=True)
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -55,6 +59,11 @@ class Reading(Base):
     forecast_20m: Mapped[float] = mapped_column(Float, nullable=True)
     forecast_30m: Mapped[float] = mapped_column(Float, nullable=True)
     
+    # ── Ground-truth label session (set at ingest while a session is open) ──
+    label_session_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("label_sessions.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
     # ── Telemetry ─────────────────────────────────────────────────────────────
     battery_level: Mapped[float] = mapped_column(Float, nullable=True)
     is_solar_charging: Mapped[bool] = mapped_column(Boolean, nullable=True, default=False)

@@ -32,23 +32,38 @@ async def get_db():
 async def create_all_tables():
     """Create all tables on startup (idempotent)."""
     async with engine.begin() as conn:
-        from app.models import node, reading, event, alert  # noqa: F401 – register models
+        from app.models import node, reading, event, alert, label_session, impact_run  # noqa: F401 – register models
         await conn.run_sync(Base.metadata.create_all)
 
-    # Auto-migration: add new columns outside the main transaction so a
-    # duplicate-column error on re-deploy does NOT poison the whole connection.
-    # PostgreSQL supports "ADD COLUMN IF NOT EXISTS" (pg 9.6+).
-    from sqlalchemy import text
-    migrations = [
-        "ALTER TABLE readings ADD COLUMN IF NOT EXISTS battery_level FLOAT;",
-        "ALTER TABLE readings ADD COLUMN IF NOT EXISTS is_solar_charging BOOLEAN;",
-    ]
-    for stmt in migrations:
+    # Auto-migration: add columns that create_all cannot add to existing tables.
+    # Inspect first so this works on both SQLite (no ADD COLUMN IF NOT EXISTS)
+    # and PostgreSQL, and one failure does not poison the connection.
+    from sqlalchemy import inspect, text
+    migrations = {
+        ("readings", "battery_level"): "ALTER TABLE readings ADD COLUMN battery_level FLOAT",
+        ("readings", "is_solar_charging"): "ALTER TABLE readings ADD COLUMN is_solar_charging BOOLEAN",
+        ("readings", "label_session_id"): "ALTER TABLE readings ADD COLUMN label_session_id INTEGER REFERENCES label_sessions(id)",
+        ("readings", "action_type"): "ALTER TABLE readings ADD COLUMN action_type VARCHAR(32)",
+        ("readings", "action_plan"): "ALTER TABLE readings ADD COLUMN action_plan JSON",
+        ("events", "action_type"): "ALTER TABLE events ADD COLUMN action_type VARCHAR(32)",
+        ("events", "action_plan"): "ALTER TABLE events ADD COLUMN action_plan JSON",
+    }
+    tables = {t for t, _ in migrations}
+    async with engine.begin() as conn:
+        existing = await conn.run_sync(
+            lambda sync_conn: {
+                (t, c["name"]) for t in tables for c in inspect(sync_conn).get_columns(t)
+            }
+        )
+    for column, stmt in migrations.items():
+        if column in existing:
+            continue
         try:
             async with engine.begin() as conn:
                 await conn.execute(text(stmt))
-        except Exception:
-            pass  # Column already exists on this DB instance (SQLite fallback)
+        except Exception as exc:  # pragma: no cover – logged, startup continues
+            import logging
+            logging.getLogger(__name__).warning("Migration for %s failed: %s", column, exc)
 
 
 async def seed_essential_nodes():
@@ -57,7 +72,7 @@ async def seed_essential_nodes():
     from app.models.node import Node
     async with AsyncSessionLocal() as session:
         try:
-            result = await session.execute(select(Node).where(Node.name == "00 - Judge View Node"))
+            result = await session.execute(select(Node).where(Node.name.in_(["01 - Judge View Node (Sim)", "00 - Judge View Node"])))
             judge_node = result.scalar_one_or_none()
             if not judge_node:
                 judge_node = Node(
@@ -74,7 +89,6 @@ async def seed_essential_nodes():
                     battery_level=99.0,
                     is_charging=True,
                     health_score=100.0,
-                    power_consumption_w=0.15
                 )
                 session.add(judge_node)
                 await session.commit()
@@ -105,13 +119,14 @@ async def seed_essential_nodes():
                         pm10_corrected=pm10,
                         humidity_used=88.0 if label == "humid_haze" else 60.0,
                         mq2=mq2, mq7=mq7, mq135=mq135,
-                        quality_flags={"pm10": "normal", "humidity": "normal"},
+                        quality_flags={},
                         aqi=aqi,
                         aqi_category="Severe" if aqi > 200 else "Moderate" if aqi > 100 else "Good",
                         classifier_label=label,
                         classifier_confidence=0.92,
                         relay_state=(aqi > 100 and label != "humid_haze"),
                         action_reason=f"Demonstration reading for {label}",
+                        is_synthetic=True,
                         sensor_trust_score=100.0,
                         battery_level=99.0,
                         is_solar_charging=True
@@ -137,8 +152,7 @@ async def seed_essential_nodes():
                     is_active=True,
                     battery_level=100.0,
                     is_charging=True,
-                    health_score=100.0,
-                    power_consumption_w=0.15
+                    health_score=100.0
                 )
                 session.add(node30)
                 await session.commit()

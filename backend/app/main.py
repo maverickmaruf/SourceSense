@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import create_all_tables, seed_essential_nodes
-from app.routers import readings, nodes, events, export, forecast, classifier, ws
+from app.routers import readings, nodes, events, export, forecast, classifier, ws, label_sessions, external_apis
+from app.routers.evidence import validation_router, impact_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s – %(message)s")
 logger = logging.getLogger(__name__)
@@ -23,20 +24,40 @@ async def lifespan(app: FastAPI):
     from app.services.classifier import get_model
     get_model()
     
-    # Start the simulator in the background so the dashboard is alive on Render
-    import subprocess
-    import sys
-    import os
-    logger.info("Starting background city simulator...")
-    sim_process = subprocess.Popen(
-        [sys.executable, "city_sensors.py", "--loop", "--interval", "3"], 
-        cwd=os.path.join(os.path.dirname(__file__), "..")
-    )
+    # Start the synthetic city simulator in the background so the dashboard
+    # is alive on a fresh deploy. Disable with SIMULATOR_ENABLED=false.
+    sim_process = None
+    if settings.simulator_enabled:
+        import subprocess
+        import sys
+        import os
+        import secrets
+        from app.security import SIMULATOR_KEY_ENV
+        logger.info("Starting background city simulator (SIMULATOR_ENABLED=true)...")
+        # Fresh random key per server start: the simulator child process uses it
+        # to pass the device-key check without any configured secret.
+        os.environ[SIMULATOR_KEY_ENV] = secrets.token_hex(24)
+        sim_process = subprocess.Popen(
+            [sys.executable, "city_sensors.py", "--loop", "--interval", str(settings.simulator_interval_s)],
+            cwd=os.path.join(os.path.dirname(__file__), ".."),
+            env=os.environ.copy(),
+        )
+    else:
+        logger.info("City simulator disabled (SIMULATOR_ENABLED=false).")
 
+    from app.security import device_auth_enabled
+    if not device_auth_enabled():
+        logger.warning(
+            "DEVICE_KEYS is not set: sensor uploads are accepted without a key. "
+            "Set DEVICE_KEYS on any public deployment."
+        )
+    if not settings.admin_api_key:
+        logger.warning("ADMIN_API_KEY is not set: node and training-data changes are only accepted from localhost.")
     logger.info("Startup complete.")
     yield
     logger.info("SourceSense shutting down.")
-    sim_process.terminate()
+    if sim_process is not None:
+        sim_process.terminate()
 
 
 app = FastAPI(
@@ -44,9 +65,9 @@ app = FastAPI(
     description=(
         "IoT Air Quality Monitoring & Pollution Source Detection System.\n\n"
         "Pilot: Mumbai, India. Pipeline: Sense → Understand → Act.\n\n"
-        "Sensors: PM1.0/2.5/10, Temperature, Humidity, MQ2/4/6/7/8/131/135.\n"
+        "Sensors: PM1.0/2.5/10, Temperature, Humidity, MQ2/7/135 (sensing-only edge nodes).\n"
         "Actions: CPCB AQI calculation, RandomForest source classification, "
-        "relay-triggered water-mist suppression."
+        "cloud-dispatched mitigation plans per pollution source and situation."
     ),
     version="1.0.0",
     lifespan=lifespan,
@@ -68,6 +89,10 @@ app.include_router(export.router)
 app.include_router(forecast.router)
 app.include_router(classifier.router)
 app.include_router(ws.router)
+app.include_router(label_sessions.router)
+app.include_router(external_apis.router)
+app.include_router(validation_router)
+app.include_router(impact_router)
 
 
 
@@ -79,7 +104,13 @@ from fastapi.responses import FileResponse
 
 @app.get("/health", tags=["health"])
 async def health():
-    return {"status": "ok"}
+    from app.security import device_auth_enabled
+    return {
+        "status": "ok",
+        "device_auth": "on" if device_auth_enabled() else "off",
+        "admin_auth": "key" if settings.admin_api_key else "localhost-only",
+        "simulator": "on" if settings.simulator_enabled else "off",
+    }
 
 # Mount the React frontend (only if the static directory exists, which it will in Docker)
 static_dir = os.path.join(os.path.dirname(__file__), "..", "static")

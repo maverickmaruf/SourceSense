@@ -17,7 +17,8 @@ function getSolarScore(charging) {
 }
 
 function getTrustScore(trust) {
-  const t = trust ?? 100;
+  if (trust == null) return { score: 0, label: 'Not reported', color: '#64748b' };
+  const t = trust;
   if (t >= 80) return { score: 30, label: 'Good', color: '#16a34a' };
   if (t >= 50) return { score: 15, label: 'Degraded', color: '#d97706' };
   return { score: 0, label: 'Faulty', color: '#dc2626' };
@@ -50,7 +51,11 @@ function NodeHealthRow({ node, reading }) {
   const solar = getSolarScore(reading?.is_solar_charging);
   const trust = getTrustScore(reading?.sensor_trust_score);
   const fresh = getFreshnessScore(reading?.timestamp);
-  const totalScore = battery.score + solar.score + trust.score + fresh.score;
+  // Nodes that report no battery or solar data (mains powered, like the ESP32
+  // node) are scored only on what they report, instead of being penalised.
+  const hasPower = reading?.battery_level != null;
+  const rawScore = battery.score + solar.score + trust.score + fresh.score;
+  const totalScore = hasPower ? rawScore : Math.round(((trust.score + fresh.score) / 45) * 100);
 
   let status, statusColor, statusBg, StatusIcon;
   if (totalScore >= 75) {
@@ -58,9 +63,9 @@ function NodeHealthRow({ node, reading }) {
   } else if (totalScore >= 50) {
     status = 'Monitor'; statusColor = '#d97706'; statusBg = 'bg-amber-50/70 border-amber-200/80'; StatusIcon = AlertTriangle;
   } else if (totalScore >= 25) {
-    status = 'Maintenance Needed'; statusColor = '#ea580c'; statusBg = 'bg-orange-50/70 border-orange-200/80'; StatusIcon = Wrench;
+    status = 'Needs maintenance'; statusColor = '#ea580c'; statusBg = 'bg-orange-50/70 border-orange-200/80'; StatusIcon = Wrench;
   } else {
-    status = 'CRITICAL'; statusColor = '#dc2626'; statusBg = 'bg-rose-50/70 border-rose-200/80'; StatusIcon = AlertTriangle;
+    status = 'Critical'; statusColor = '#dc2626'; statusBg = 'bg-rose-50/70 border-rose-200/80'; StatusIcon = AlertTriangle;
   }
 
   const isOnline = fresh.score > 0;
@@ -80,15 +85,15 @@ function NodeHealthRow({ node, reading }) {
             {status}
           </span>
           <span className="text-[10px] font-mono font-bold text-slate-700 bg-white/80 px-2 py-0.5 rounded-md border border-slate-200/80 shadow-sm">
-            {totalScore}/100 PTS
+            {totalScore}/100
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <MetricPill icon={<Battery size={11} />} label="Battery" value={`${reading?.battery_level?.toFixed(0) ?? '?'}%`} color={battery.color} subLabel={battery.label} />
-        <MetricPill icon={<Sun size={11} />} label="Solar" value={reading?.is_solar_charging == null ? '?' : reading.is_solar_charging ? 'ON' : 'OFF'} color={solar.color} subLabel={solar.label} />
-        <MetricPill icon={<Activity size={11} />} label="Trust" value={`${(reading?.sensor_trust_score ?? 100).toFixed(0)}%`} color={trust.color} subLabel={trust.label} />
+        <MetricPill icon={<Battery size={11} />} label="Battery" value={reading?.battery_level != null ? `${reading.battery_level.toFixed(0)}%` : '—'} color={battery.color} subLabel={reading?.battery_level == null ? 'Not reported' : battery.label} />
+        <MetricPill icon={<Sun size={11} />} label="Solar" value={!hasPower || reading?.is_solar_charging == null ? '—' : reading.is_solar_charging ? 'ON' : 'OFF'} color={solar.color} subLabel={!hasPower || reading?.is_solar_charging == null ? 'Not reported' : solar.label} />
+        <MetricPill icon={<Activity size={11} />} label="Trust" value={reading?.sensor_trust_score != null ? `${Number(reading.sensor_trust_score).toFixed(0)}%` : '—'} color={trust.color} subLabel={trust.label} />
         <MetricPill icon={<Wifi size={11} />} label="Signal" value={fresh.ageMin != null ? `${fresh.ageMin}m ago` : 'Offline'} color={fresh.color} subLabel={fresh.label} />
       </div>
     </div>
@@ -128,9 +133,9 @@ export default function DeviceHealthMonitor({ nodes, latestReadings }) {
   return (
     <div className="space-y-3">
       <div className="flex gap-3 mb-3">
-        <SummaryChip count={healthyCount} label="Healthy Nodes" color="#16a34a" />
-        <SummaryChip count={maintenanceCount} label="Needs Maintenance" color="#ea580c" />
-        <SummaryChip count={criticalCount} label="Critical Alerts" color="#dc2626" pulse={criticalCount > 0} />
+        <SummaryChip count={healthyCount} label="Healthy nodes" color="#16a34a" />
+        <SummaryChip count={maintenanceCount} label="Need maintenance" color="#ea580c" />
+        <SummaryChip count={criticalCount} label="Critical alerts" color="#dc2626" pulse={criticalCount > 0} />
       </div>
 
       <div className="max-h-[460px] overflow-y-auto pr-1 space-y-1">

@@ -36,6 +36,11 @@ import os
 PORT = os.environ.get("PORT", "8000")
 API_URL = f"http://127.0.0.1:{PORT}/api/v1"
 
+# Keys for a server that requires them. The server passes its simulator a fresh
+# per-process device key; ADMIN_API_KEY (if set) lets it create/update its nodes.
+DEVICE_HEADERS = {"X-Device-Key": os.environ["SOURCESENSE_SIMULATOR_KEY"]} if os.environ.get("SOURCESENSE_SIMULATOR_KEY") else {}
+ADMIN_HEADERS = {"X-Admin-Key": os.environ["ADMIN_API_KEY"]} if os.environ.get("ADMIN_API_KEY") else {}
+
 # ─── Node definitions ─────────────────────────────────────────────────────────
 # Each node maps to a real Dhaka-area landmark with realistic coordinates.
 # 'scenario' drives the sensor data generation logic.
@@ -455,12 +460,12 @@ def get_or_create_node(node_info: dict, reset: bool = False) -> int:
     }
 
     if existing:
-        res = requests.patch(f"{API_URL}/nodes/{existing['id']}", json=create_payload, timeout=30)
+        res = requests.patch(f"{API_URL}/nodes/{existing['id']}", json=create_payload, headers=ADMIN_HEADERS, timeout=30)
         if res.status_code not in (200, 201):
             print(f"  ERROR Failed to update node {existing['id']}: {res.text}")
         return existing["id"]
 
-    res = requests.post(f"{API_URL}/nodes", json=create_payload, timeout=30)
+    res = requests.post(f"{API_URL}/nodes", json=create_payload, headers=ADMIN_HEADERS, timeout=30)
     if res.status_code not in (200, 201):
         print(f"  ERROR Failed to create node: {res.text}")
         sys.exit(1)
@@ -518,13 +523,13 @@ def send_reading(node_id: int, node_info: dict, t: datetime) -> dict | None:
         "node_id": node_id,
         "Timestamp": t.isoformat(),
         # Per-node battery/solar; fallback to healthy defaults for normal nodes
-        "battery_level": _jitter(node_info.get("battery_level", 85.0), pct=0.03),
+        "battery_level": min(100.0, _jitter(node_info.get("battery_level", 85.0), pct=0.03)),
         "is_solar_charging": node_info.get("is_solar_charging", True),
         **data,
     }
 
     try:
-        res = requests.post(f"{API_URL}/readings", json=payload, timeout=30)
+        res = requests.post(f"{API_URL}/readings", json=payload, headers=DEVICE_HEADERS, timeout=30)
         if res.status_code == 201:
             resp = res.json()
             return {
@@ -532,6 +537,7 @@ def send_reading(node_id: int, node_info: dict, t: datetime) -> dict | None:
                 "aqi_category": resp.get("aqi_category"),
                 "classifier_label": resp.get("classifier_label"),
                 "relay_state": resp.get("relay_state"),
+                "action_type": resp.get("action_type"),
                 "trust": resp.get("sensor_trust_score"),
                 "is_fault": is_fault,
             }
@@ -568,7 +574,7 @@ def print_reading_result(i: int, node: dict, result: dict | None, t: datetime):
     aqi     = result.get("aqi") or "---"
     cat     = (result.get("aqi_category") or "N/A")[:13]
     label   = (result.get("classifier_label") or "unknown").replace("_", " ")[:18]
-    relay   = "[ON] " if result.get("relay_state") else "[off]"
+    relay   = f"[{(result.get('action_type') or 'ON')[:10]:<10}]" if result.get("relay_state") else "[none      ]"
     trust   = result.get("trust") or 100.0
     fault   = " !! FAULT" if result.get("is_fault") else ""
     trust_mark = "LOW" if trust < 50 else "MID" if trust < 80 else "OK "
@@ -576,7 +582,7 @@ def print_reading_result(i: int, node: dict, result: dict | None, t: datetime):
     print(
         f"  [{i:2d}] {node['name'][:30]:<30}  "
         f"AQI {str(aqi):>3} {cat:<14}"
-        f"| {label:<20}| Relay {relay} "
+        f"| {label:<20}| Action {relay} "
         f"| Trust {trust_mark} {trust:5.1f}%{fault}"
     )
 

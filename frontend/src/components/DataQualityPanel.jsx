@@ -64,7 +64,7 @@ export default function DataQualityPanel({ readings = [] }) {
     const barData = [
       { name: 'Failed Read', count: failedRead, color: '#ef4444' },
       { name: 'Below Detect', count: belowDetection, color: '#f59e0b' },
-      { name: 'Warmup', count: possibleWarmup, color: '#0284c7' },
+      { name: 'Warmup', count: possibleWarmup, color: '#7c5cff' },
       { name: 'Glitch', count: sensorGlitch, color: '#8b5cf6' },
       { name: 'Log Gap', count: loggingGap, color: '#06b6d4' },
     ];
@@ -76,19 +76,19 @@ export default function DataQualityPanel({ readings = [] }) {
     <div className="flex flex-col gap-4">
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard icon={BarChart2}     label="Total Readings" value={stats.total}        color="#0284c7" />
+        <StatCard icon={BarChart2}     label="Total readings" value={stats.total}        color="#7c5cff" />
         <StatCard icon={ShieldAlert}   label="Flagged"         value={stats.flagged}      color="#d97706" />
-        <StatCard icon={Zap}           label="Failed Reads"    value={stats.failedRead}   color="#dc2626" />
-        <StatCard icon={AlertTriangle} label="Sensor Glitches" value={stats.sensorGlitch} color="#7c3aed" />
+        <StatCard icon={Zap}           label="Failed reads"    value={stats.failedRead}   color="#dc2626" />
+        <StatCard icon={AlertTriangle} label="Sensor glitches" value={stats.sensorGlitch} color="#7c3aed" />
       </div>
 
       {/* Flag rate bar and chart */}
       <div className="glass-card p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-3.5 bg-sky-500 rounded-sm"></span>
+            <span className="w-1.5 h-3.5 bg-violet-500 rounded-sm"></span>
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Telemetry Quality & Flag Distribution
+              Data quality flags
             </span>
           </div>
           <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#d97706', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
@@ -158,7 +158,7 @@ export default function DataQualityPanel({ readings = [] }) {
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-3.5 bg-amber-500 rounded-sm"></span>
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Flagged Telemetry Records
+              Flagged readings
             </span>
           </div>
           <span className="text-xs text-slate-500 font-mono">
@@ -172,8 +172,8 @@ export default function DataQualityPanel({ readings = [] }) {
                 <th>Timestamp</th>
                 <th>PM10 Raw</th>
                 <th>Humidity</th>
-                <th>Quality Flags</th>
-                <th>Source Classified</th>
+                <th>Quality flags</th>
+                <th>Source classified</th>
                 <th>AQI</th>
               </tr>
             </thead>
@@ -186,7 +186,7 @@ export default function DataQualityPanel({ readings = [] }) {
                       {r.timestamp ? new Date(r.timestamp).toLocaleString() : '—'}
                     </td>
                     <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 600, color: r.quality_flags?.pm10 === 'failed_read' ? '#ef4444' : 'var(--text-secondary)' }}>
-                      {r.pm10_raw ?? <span style={{ color: '#ef4444', fontWeight: 700 }}>NULL</span>}
+                      {r.pm10_raw ?? <span style={{ color: '#ef4444', fontWeight: 700 }}>Null</span>}
                     </td>
                     <td style={{ color: r.quality_flags?.humidity === 'sensor_glitch' ? '#8b5cf6' : 'var(--text-secondary)' }} className="font-mono">
                       {r.humidity_percent != null ? `${r.humidity_percent}%` : '—'}

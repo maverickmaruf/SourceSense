@@ -4,8 +4,10 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { getAQIInfo } from '../utils/aqiColors';
 import { Layers, MapPin } from 'lucide-react';
+import { isPhysicalNode } from '../utils/nodeKind';
+import { humanize } from '../utils/format';
 
-export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeId, onSelectNode }) {
+export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeId, onSelectNode, height = 490 }) {
   const [viewState, setViewState] = useState({
     longitude: 90.4125,
     latitude: 23.8103,
@@ -17,43 +19,42 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
   const [popupInfo, setPopupInfo] = useState(null);
   const [mapType, setMapType] = useState('street');
 
-  // Using custom raster style for MapLibre so we don't need API keys
+  // Raster style without API keys. OpenStreetMap for streets, Esri World
+  // Imagery for satellite. A plain background layer sits underneath, so with
+  // no internet the map still shows the node markers on a neutral canvas.
   const mapStyle = useMemo(() => {
-    const tileUrl = mapType === 'satellite'
-      ? 'https://mt1.google.com/vt/lyrs=y&hl=en&x={x}&y={y}&z={z}'
-      : 'https://mt1.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}';
-
+    const satellite = mapType === 'satellite';
     return {
       version: 8,
       sources: {
-        osm: {
+        base: {
           type: 'raster',
-          tiles: [tileUrl],
+          tiles: satellite
+            ? ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
+            : ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
           tileSize: 256,
-          attribution: 'Map data &copy; Google'
+          maxzoom: 19,
+          attribution: satellite
+            ? 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+            : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }
       },
       layers: [
-        {
-          id: 'osm',
-          type: 'raster',
-          source: 'osm',
-          minzoom: 0,
-          maxzoom: 22
-        }
+        { id: 'background', type: 'background', paint: { 'background-color': '#eef2f6' } },
+        { id: 'base', type: 'raster', source: 'base', minzoom: 0, maxzoom: 22 }
       ]
     };
   }, [mapType]);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/80 shadow-inner" style={{ height: 490 }}>
+    <div className="relative overflow-hidden rounded-xl border border-slate-200/80 shadow-inner" style={{ height }}>
       {/* Frosted Map Layer Toggle */}
       <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white/85 backdrop-blur-md p-1 rounded-xl border border-slate-200/80 shadow-md">
         <button
           onClick={() => setMapType('street')}
           className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
             mapType === 'street'
-              ? 'bg-blue-600 text-white shadow-sm'
+              ? 'bg-violet-600 text-white shadow-sm'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -63,7 +64,7 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
           onClick={() => setMapType('satellite')}
           className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
             mapType === 'satellite'
-              ? 'bg-blue-600 text-white shadow-sm'
+              ? 'bg-violet-600 text-white shadow-sm'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -149,6 +150,9 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
                 <div className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-xl p-3 shadow-xl min-w-[210px] text-slate-800 font-sans">
                   <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-slate-100">
                     <span className="font-extrabold text-xs text-slate-900 truncate">{popupInfo.name}</span>
+                    <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${isPhysicalNode(popupInfo) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                      {isPhysicalNode(popupInfo) ? 'Physical' : 'Simulated'}
+                    </span>
                     <button
                       onClick={() => setPopupInfo(null)}
                       className="text-slate-400 hover:text-slate-600 text-xs font-bold leading-none"
@@ -182,9 +186,9 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
                         <span>PM10:</span><strong className="text-slate-900">{reading.pm10_corrected?.toFixed(1) ?? '—'} µg</strong>
                       </div>
                       <div className="flex justify-between text-slate-500 pt-1 border-t border-slate-100 text-[10px]">
-                        <span>Actuator:</span>
+                        <span>Cloud action:</span>
                         <span className={`font-bold ${reading.relay_state ? 'text-rose-600' : 'text-slate-400'}`}>
-                          {reading.relay_state ? 'ENGAGED' : 'IDLE'}
+                          {reading.relay_state ? humanize(reading.action_type, 'Dispatched') : 'None'}
                         </span>
                       </div>
                     </div>
