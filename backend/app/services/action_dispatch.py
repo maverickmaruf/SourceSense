@@ -4,7 +4,9 @@ SourceSense – Action dispatch log.
 Records every cloud-dispatched action plan in the in-process dispatch log
 served at GET /api/v1/external/logs. This is the integration point where a
 real city system (traffic control, sanitation, fire service, regulator) would
-be called. No real external system is contacted today, and the log says so.
+be called. A class with a webhook configured on the Settings page is also
+POSTed to that endpoint (see app/services/webhooks.py); otherwise the entry
+says "logged_only".
 """
 import logging
 from datetime import datetime, timezone
@@ -23,7 +25,7 @@ ACTION_CHANNEL = {
 }
 
 
-def dispatch_action(node_id: int, zone: str, dispatch: str, plan: dict, source: str, aqi, reason: str) -> None:
+def dispatch_action(node_id: int, zone: str, dispatch: str, plan: dict, source: str, aqi, reason: str) -> dict:
     """Log a dispatch ("ON") or a stand-down ("OFF") for the plan's channel."""
     channel = ACTION_CHANNEL.get(plan.get("action"), "public_health")
     entry = {
@@ -42,5 +44,6 @@ def dispatch_action(node_id: int, zone: str, dispatch: str, plan: dict, source: 
         "delivery": "logged_only",
         "dispatched_at": datetime.now(timezone.utc).isoformat(),
     }
-    record_dispatch(channel, entry)
+    stored = record_dispatch(channel, entry)
     logger.info("Action %s %s for node %s (%s)", dispatch, plan.get("action"), node_id, channel)
+    return stored

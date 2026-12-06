@@ -77,7 +77,7 @@ docker run --rm -p 8000:8000 sourcesense      # dashboard + API on http://localh
 
 ## Where data comes from
 
-* **Built-in city simulator (on by default).** The backend starts `backend/city_sensors.py`, which posts **synthetic** readings for about 25 nodes every 3 seconds so the dashboard is never empty. Simulated nodes are labelled `(Sim)` or are the named Dhaka-area nodes the script creates. Turn it off with `--no-sim` or `SIMULATOR_ENABLED=false`.
+* **Built-in city simulator (on by default).** The backend starts `backend/city_sensors.py`, which posts **synthetic** readings for about 25 nodes every 3 seconds so the dashboard is never empty. Simulated nodes are the named Powai (Mumbai) nodes the script creates; all except the judge demo node use the bandwidth-saver upload rule. Turn it off with `--no-sim` or `SIMULATOR_ENABLED=false`.
 * **Your ESP32.** Point the firmware's server URL at `http://<your-computer's-LAN-IP>:8000/api/v1/readings`. The API listens on all interfaces, so a device on the same Wi-Fi can reach it. Allow port 8000 through your firewall if needed.
 * **Manual test readings.** With the stack running: `cd backend && .venv/bin/python test_sensor.py --type construction_dust --pm10 250` (Windows: `.venv\Scripts\python test_sensor.py ...`).
 * **Recorded field data.** `cd backend && .venv/bin/python seed.py` loads `seed_data/real_data_2026_08_06.csv`.

@@ -7,7 +7,7 @@ memory at once and there is no row cap.
 """
 import csv
 import io
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from typing import AsyncIterator, Optional
 
 from fastapi import APIRouter, Depends, Query
@@ -24,8 +24,19 @@ router = APIRouter(prefix="/api/v1/export", tags=["export"])
 BATCH = 2000
 
 
-def _filters(node_id: Optional[int], date_from: Optional[date], date_to: Optional[date]):
+def _naive_utc(dt: datetime) -> datetime:
+    """Readings are stored as naive UTC; accept any offset from the caller."""
+    return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt
+
+
+def _filters(node_id: Optional[int], date_from: Optional[date], date_to: Optional[date],
+             from_ts: Optional[datetime] = None, to_ts: Optional[datetime] = None):
     conds = []
+    # Exact date-and-time range (e.g. 2026-12-06T09:30:00+05:30), both ends inclusive.
+    if from_ts:
+        conds.append(Reading.timestamp >= _naive_utc(from_ts))
+    if to_ts:
+        conds.append(Reading.timestamp <= _naive_utc(to_ts))
     if node_id is not None:
         conds.append(Reading.node_id == node_id)
     if date_from:
@@ -65,14 +76,19 @@ async def export_csv(
     node_id: Optional[int] = Query(None),
     date_from: Optional[date] = Query(None),
     date_to: Optional[date] = Query(None),
+    from_ts: Optional[datetime] = Query(None, description="Start date and time, ISO 8601 with offset; inclusive"),
+    to_ts: Optional[datetime] = Query(None, description="End date and time, ISO 8601 with offset; inclusive"),
     db: AsyncSession = Depends(get_db),
 ):
-    """Every stored reading as CSV (all columns, no row cap, dates inclusive)."""
-    conds = _filters(node_id, date_from, date_to)
+    """Every stored reading as CSV (all columns, no row cap, dates inclusive).
+
+    Narrow it with whole days (date_from/date_to) or an exact date-and-time
+    range (from_ts/to_ts)."""
+    conds = _filters(node_id, date_from, date_to, from_ts, to_ts)
     # The body is streamed after this function returns, so each batch opens its
     # own short session on the same engine instead of holding this one open.
     Session = async_sessionmaker(db.bind, expire_on_commit=False)
-    stamp = datetime.utcnow().strftime("%Y%m%d-%H%M")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
     filename = f"sourcesense_node{node_id if node_id is not None else 'all'}_{stamp}.csv"
     return StreamingResponse(
         _csv_rows(conds, Session),
@@ -86,10 +102,12 @@ async def export_summary(
     node_id: Optional[int] = Query(None),
     date_from: Optional[date] = Query(None),
     date_to: Optional[date] = Query(None),
+    from_ts: Optional[datetime] = Query(None),
+    to_ts: Optional[datetime] = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
     """How many readings are stored and the time span they cover."""
-    conds = _filters(node_id, date_from, date_to)
+    conds = _filters(node_id, date_from, date_to, from_ts, to_ts)
     q = select(func.count(Reading.id), func.min(Reading.timestamp), func.max(Reading.timestamp)).where(*conds)
     count, first, last = (await db.execute(q)).one()
     return {"node_id": node_id, "count": count, "first": iso_utc(first), "last": iso_utc(last)}

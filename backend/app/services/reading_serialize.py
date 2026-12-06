@@ -31,13 +31,14 @@ DERIVED_COLUMNS = [
     "aqi", "aqi_category", "aqi_pm25_subindex", "aqi_pm10_subindex",
     "classifier_label", "classifier_confidence",
     "sensor_trust_score", "forecast_10m", "forecast_20m", "forecast_30m",
+    "forecast_aqi_10m", "forecast_aqi_20m", "forecast_aqi_30m",
     "relay_state", "action_type", "action_reason", "intensity", "duration_min",
     "battery_level", "is_solar_charging", "power_consumption_w",
     "quality_flags", "action_plan",
 ]
 
 # Date and time in the deployment's local time zone (LOCAL_TIMEZONE, default
-# Asia/Dhaka) right after the UTC timestamp, so a spreadsheet reads naturally.
+# Asia/Kolkata) right after the UTC timestamp, so a spreadsheet reads naturally.
 LOCAL_COLUMNS = ["Local_date", "Local_time"]
 
 CSV_HEADERS = ["Timestamp"] + LOCAL_COLUMNS + [h for h, _ in HARDWARE_COLUMNS[1:]] + DERIVED_COLUMNS
@@ -51,7 +52,7 @@ def _local_parts(ts: datetime | None) -> tuple[str, str]:
     from app.config import settings
     aware = ts if ts.tzinfo is not None else ts.replace(tzinfo=timezone.utc)
     try:
-        local = aware.astimezone(ZoneInfo(settings.local_timezone or "Asia/Dhaka"))
+        local = aware.astimezone(ZoneInfo(settings.local_timezone or "Asia/Kolkata"))
     except ZoneInfoNotFoundError:
         local = aware
     return local.strftime("%Y-%m-%d"), local.strftime("%H:%M:%S")

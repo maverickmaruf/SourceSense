@@ -44,11 +44,14 @@ export const api = {
 
   // Export
   // Full stored record as CSV: every reading, every column, no row cap.
-  exportCSV: (nodeId, { from, to } = {}) => {
+  // fromTs / toTs: Date objects (or ISO strings) for an exact date-and-time range.
+  exportCSV: (nodeId, { from, to, fromTs, toTs } = {}) => {
     const params = new URLSearchParams();
     if (nodeId) params.set('node_id', nodeId);
     if (from) params.set('date_from', from);
     if (to) params.set('date_to', to);
+    if (fromTs) params.set('from_ts', new Date(fromTs).toISOString());
+    if (toTs) params.set('to_ts', new Date(toTs).toISOString());
     const a = document.createElement('a');
     a.href = `${API_BASE}/api/v1/export/csv${params.toString() ? `?${params}` : ''}`;
     a.download = '';
@@ -56,8 +59,15 @@ export const api = {
     a.click();
     a.remove();
   },
-  getExportSummary: (nodeId) =>
-    fetch(`${API_BASE}/api/v1/export/summary${nodeId ? `?node_id=${nodeId}` : ''}`).then((r) => r.json()),
+  getExportSummary: (nodeId, { fromTs, toTs } = {}) => {
+    const params = new URLSearchParams();
+    if (nodeId) params.set('node_id', nodeId);
+    if (fromTs) params.set('from_ts', new Date(fromTs).toISOString());
+    if (toTs) params.set('to_ts', new Date(toTs).toISOString());
+    return fetch(`${API_BASE}/api/v1/export/summary${params.toString() ? `?${params}` : ''}`).then((r) => r.json());
+  },
+  // Live / delayed / offline per node, from when the server last received a packet
+  getNodeStatus: () => fetch(`${API_BASE}/api/v1/nodes/status`).then(jsonOrThrow),
 
   // Forecast
   getForecast: (nodeId) => fetch(`${API_BASE}/api/v1/forecast/${nodeId}`).then(r => r.json()),
@@ -109,6 +119,13 @@ export const api = {
   }).then(jsonOrThrow),
   deleteDeviceKey: (nodeId) => fetch(`${API_BASE}/api/v1/settings/device-auth/keys/${encodeURIComponent(nodeId)}`, {
     method: 'DELETE', headers: adminHeaders(),
+  }).then(jsonOrThrow),
+  getWebhooks: () => fetch(`${API_BASE}/api/v1/settings/webhooks`).then(jsonOrThrow),
+  setWebhook: (label, body) => fetch(`${API_BASE}/api/v1/settings/webhooks/${encodeURIComponent(label)}`, {
+    method: 'PUT', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body),
+  }).then(jsonOrThrow),
+  testWebhook: (label) => fetch(`${API_BASE}/api/v1/settings/webhooks/${encodeURIComponent(label)}/test`, {
+    method: 'POST', headers: adminHeaders(),
   }).then(jsonOrThrow),
   getPlaybook: () => fetch(`${API_BASE}/api/v1/settings/playbook`).then(jsonOrThrow),
   previewPlaybook: (q) => fetch(`${API_BASE}/api/v1/settings/playbook/preview?${new URLSearchParams(q)}`).then(jsonOrThrow),

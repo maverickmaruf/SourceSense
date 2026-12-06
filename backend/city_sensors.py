@@ -1,19 +1,15 @@
 """
-SourceSense – City-Wide 25-Node Sensor Simulator
-================================================
-Simulates 25 sensor nodes spread across a fictional Dhaka-area city,
-each with a DISTINCT pollution profile that triggers different AI actions:
+SourceSense – City sensor simulator (Powai, Mumbai)
+===================================================
+Simulates 25 sensor nodes around Powai, Mumbai, plus a judge demo node and a
+degraded unit. Each node has a distinct pollution profile (construction dust,
+traffic, industry, waste burning, lake haze, clean background, a faulty sensor)
+so every cloud action and safety check can be seen. Where Open-Meteo is
+reachable, the PM values follow the real air quality at the node's location.
 
- Node │ Location             │ Scenario                      │ AI Action
-──────┼──────────────────────┼───────────────────────────────┼──────────────────────────────
-  1   | Gulshan Construction         | Active construction site       | SPRAY (water mist ON)
-  2   | Farmgate Traffic             | Peak-hour vehicle combustion   | Traffic advisory + monitoring
-  3   | Amin Bazar Dump              | Waste burning / garbage fire   | Fire control dispatch
-  4   | Hatirjheel Lakefront         | Humid sea-haze, no action      | No action (weather event)
-  5   | Motijheel Commercial         | Clean air, normal baseline     | Standby - all good
-  6   | Tejgaon Industrial           | Mixed construction + vehicles  | SPRAY (elevated combined)
-  7   | Kamalapur Station            | Faulty sensor (PM10 spikes)    | Safety block (low trust)
-  8   | Dhanmondi Lake               | Rising dust storm incoming     | Forecast-triggered SPRAY
+City nodes upload like the bandwidth-saver firmware: immediately while the
+local AQI is above 100, otherwise one heartbeat every 2 minutes. The judge demo
+node streams every cycle.
 
 Run with:
     python city_sensors.py [--loop] [--interval 5]
@@ -42,50 +38,62 @@ DEVICE_HEADERS = {"X-Device-Key": os.environ["SOURCESENSE_SIMULATOR_KEY"]} if os
 ADMIN_HEADERS = {"X-Admin-Key": os.environ["ADMIN_API_KEY"]} if os.environ.get("ADMIN_API_KEY") else {}
 
 # ─── Node definitions ─────────────────────────────────────────────────────────
-# Each node maps to a real Dhaka-area landmark with realistic coordinates.
-# 'scenario' drives the sensor data generation logic.
+# Powai, Mumbai: places around IIT Bombay (the InnovateX venue) with the kind of
+# pollution each is known for. Coordinates are approximate street locations.
+# Real PM2.5/PM10 for each point comes from Open-Meteo when it is reachable.
+# 'aliases' are the old (Dhaka) names: an existing node is renamed in place so
+# it keeps its id and history.
+#
+# Upload mode: every simulated city node runs like the bandwidth-saver firmware
+# (send at once when local AQI > 100, else a heartbeat every 2 min). Only the
+# judge demo node streams every cycle, like the physical node.
+
+from app import node_catalog as cat
+from app.services.aqi_calculator import calculate_aqi
 
 CITY_NODES = [
-    # Judge View Node — Barrier-free fast cycling action demonstrator
-    {"name": "01 - Judge View Node (Sim)", "location_lat": 23.8105, "location_lon": 90.4130, "zone": "Demo", "description": "Barrier-free demonstrator node — cycles actions every 10 sec", "control_mode": "AUTONOMOUS", "pm10_threshold": 100.0, "scenario": "judge_view_cycling", "calib_a": 0.33, "calib_b": 0.17, "skip_real_aqi": True, "battery_level": 99.0, "is_solar_charging": True},
+    # Judge demo node: cycles through the pollution sources every 10 s
+    {"name": cat.JUDGE_NODE_NAME, "aliases": list(cat.LEGACY_JUDGE_NAMES),
+     "location_lat": cat.JUDGE_NODE_LAT, "location_lon": cat.JUDGE_NODE_LON, "zone": "Demo",
+     "description": cat.JUDGE_NODE_DESCRIPTION, "control_mode": "AUTONOMOUS", "pm10_threshold": 100.0,
+     "scenario": "judge_view_cycling", "calib_a": 0.33, "calib_b": 0.17, "skip_real_aqi": True,
+     "upload_mode": "continuous"},
 
-    # Special Test Node for UI demonstrations
-    # Note: Physical hardware (Node 30) handles 00 - AI Edge Test Node, not simulated here.
+    # The physical ESP32 (node 30) is not simulated here.
+    {"name": "Saki Vihar Road industrial estate", "aliases": ["Gazipur City"], "location_lat": 19.1123, "location_lon": 72.8899, "zone": "Industrial", "description": "Small engineering units and generator sets", "control_mode": "AUTONOMOUS", "pm10_threshold": 160.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Chandivali Farm Road workshops", "aliases": ["Tongi"], "location_lat": 19.1093, "location_lon": 72.8978, "zone": "Industrial", "description": "Fabrication workshops and diesel gensets", "control_mode": "AUTONOMOUS", "pm10_threshold": 155.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Vikhroli industrial area", "aliases": ["Narayanganj City"], "location_lat": 19.1092, "location_lon": 72.932, "zone": "Industrial", "description": "Manufacturing belt along LBS Marg", "control_mode": "AUTONOMOUS", "pm10_threshold": 165.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Kanjurmarg industrial estate", "aliases": ["Savar"], "location_lat": 19.1295, "location_lon": 72.9358, "zone": "Industrial", "description": "Warehouses and light industry", "control_mode": "AUTONOMOUS", "pm10_threshold": 160.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Bhandup West industrial belt", "aliases": ["Sreepur"], "location_lat": 19.1435, "location_lon": 72.9365, "zone": "Industrial", "description": "Industrial units near the LBS corridor", "control_mode": "AUTONOMOUS", "pm10_threshold": 160.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Marol MIDC", "aliases": ["Narsingdi"], "location_lat": 19.117, "location_lon": 72.878, "zone": "Industrial", "description": "MIDC industrial area, Andheri East", "control_mode": "AUTONOMOUS", "pm10_threshold": 165.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "SEEPZ gate", "aliases": ["Manikganj"], "location_lat": 19.129, "location_lon": 72.874, "zone": "Industrial", "description": "Export zone gate, truck and bus traffic", "control_mode": "AUTONOMOUS", "pm10_threshold": 155.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Hiranandani Gardens tower site", "aliases": ["Tangail"], "location_lat": 19.1185, "location_lon": 72.9095, "zone": "Construction", "description": "High-rise construction, excavation and haul roads", "control_mode": "AUTONOMOUS", "pm10_threshold": 130.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "JVLR metro works · Powai", "aliases": ["Mirpur (Eastern Housing & Pallabi)"], "location_lat": 19.1265, "location_lon": 72.914, "zone": "Construction", "description": "Metro Line 6 viaduct works on JVLR", "control_mode": "AUTONOMOUS", "pm10_threshold": 125.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "Chandivali new towers", "aliases": ["Azimpur"], "location_lat": 19.112, "location_lon": 72.903, "zone": "Construction", "description": "Residential tower construction", "control_mode": "AUTONOMOUS", "pm10_threshold": 125.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "Vikhroli West redevelopment", "aliases": ["Tejgaon Industrial Area"], "location_lat": 19.1155, "location_lon": 72.9235, "zone": "Construction", "description": "Slum redevelopment and demolition", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "Raheja Vihar site", "aliases": ["Kalyanpur"], "location_lat": 19.1105, "location_lon": 72.91, "zone": "Construction", "description": "Building construction and debris", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "Saki Naka junction", "aliases": ["Motijheel"], "location_lat": 19.1035, "location_lon": 72.8885, "zone": "Traffic", "description": "Congested junction on Andheri–Kurla Road", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
+    {"name": "JVLR–IIT market gate junction", "aliases": ["Hazaribagh"], "location_lat": 19.128, "location_lon": 72.9185, "zone": "Traffic", "description": "JVLR signal near IIT Bombay market gate", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
+    {"name": "LBS Marg · Kanjurmarg", "aliases": ["Mohakhali"], "location_lat": 19.129, "location_lon": 72.933, "zone": "Traffic", "description": "Arterial road with heavy bus and truck traffic", "control_mode": "AUTONOMOUS", "pm10_threshold": 125.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
+    {"name": "Eastern Express Highway · Vikhroli", "aliases": ["Uttara (Sectors 10-14)"], "location_lat": 19.107, "location_lon": 72.936, "zone": "Traffic", "description": "Expressway traffic, heavy goods vehicles", "control_mode": "AUTONOMOUS", "pm10_threshold": 130.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
+    {"name": "Marol Naka", "aliases": ["Khilgaon"], "location_lat": 19.1085, "location_lon": 72.88, "zone": "Traffic", "description": "Junction under the Metro Line 1", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
+    {"name": "Hiranandani Central Avenue", "aliases": ["Becharam Deuri (Old Dhaka)"], "location_lat": 19.117, "location_lon": 72.9065, "zone": "Traffic", "description": "Main commercial avenue, peak-hour queues", "control_mode": "AUTONOMOUS", "pm10_threshold": 115.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
+    {"name": "Adi Shankaracharya Marg · Powai Lake", "aliases": ["Badda"], "location_lat": 19.1238, "location_lon": 72.903, "zone": "Traffic", "description": "Lake road between Powai and JVLR", "control_mode": "AUTONOMOUS", "pm10_threshold": 115.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
+    {"name": "Kanjurmarg dumping ground", "aliases": ["Malibagh"], "location_lat": 19.1335, "location_lon": 72.9495, "zone": "Waste", "description": "Landfill edge, open waste burning reported", "control_mode": "AUTONOMOUS", "pm10_threshold": 165.0, "scenario": "waste_burning", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Filterpada waste lane", "aliases": ["Gabtoli"], "location_lat": 19.1355, "location_lon": 72.9215, "zone": "Waste", "description": "Uncollected waste, evening burning", "control_mode": "AUTONOMOUS", "pm10_threshold": 150.0, "scenario": "waste_burning", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Powai Lake shore", "aliases": ["Jatrabari"], "location_lat": 19.1275, "location_lon": 72.9045, "zone": "Lakefront", "description": "Humid lakefront, morning haze", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "humid_haze", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "Vihar Lake · forest edge", "aliases": ["Paltan"], "location_lat": 19.1495, "location_lon": 72.9035, "zone": "Green", "description": "Sanjay Gandhi National Park edge, background air", "control_mode": "AUTONOMOUS", "pm10_threshold": 100.0, "scenario": "clean", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "Aarey Road open plots", "aliases": ["Bashundhara R/A"], "location_lat": 19.139, "location_lon": 72.889, "zone": "Construction", "description": "Open plots, wind-blown dust building up", "control_mode": "AUTONOMOUS", "pm10_threshold": 125.0, "scenario": "dust_storm_rising", "calib_a": 0.33, "calib_b": 0.17},
+    {"name": "Kanjurmarg station (sensor fault)", "aliases": ["Banani"], "location_lat": 19.13, "location_lon": 72.939, "zone": "Traffic", "description": "Node with an intermittent PM10 fault, kept to show the trust check", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "faulty_sensor", "calib_a": 0.28, "calib_b": 0.15},
 
-    # Top 25 Most Polluted Urban Cities and Areas in Dhaka Region
-    {"name": "Gazipur City", "location_lat": 23.9999, "location_lon": 90.4203, "zone": "Industrial", "description": "High Industrial Emissions", "control_mode": "AUTONOMOUS", "pm10_threshold": 170.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Tongi", "location_lat": 23.8900, "location_lon": 90.4000, "zone": "Industrial", "description": "Heavy Industrial Activity", "control_mode": "AUTONOMOUS", "pm10_threshold": 160.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Narayanganj City", "location_lat": 23.6230, "location_lon": 90.5000, "zone": "Industrial", "description": "Textile and Industrial Hub", "control_mode": "AUTONOMOUS", "pm10_threshold": 175.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Savar", "location_lat": 23.8480, "location_lon": 90.2560, "zone": "Industrial", "description": "Industrial and Factory Hub", "control_mode": "AUTONOMOUS", "pm10_threshold": 160.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Sreepur", "location_lat": 24.2000, "location_lon": 90.4700, "zone": "Industrial", "description": "Factories and Industrial Expansion", "control_mode": "AUTONOMOUS", "pm10_threshold": 155.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Narsingdi", "location_lat": 23.9200, "location_lon": 90.7200, "zone": "Industrial", "description": "Textile Mills and Industrial Zone", "control_mode": "AUTONOMOUS", "pm10_threshold": 150.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Manikganj", "location_lat": 23.8600, "location_lon": 90.0000, "zone": "Industrial", "description": "Brick Kilns and Manufacturing", "control_mode": "AUTONOMOUS", "pm10_threshold": 150.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Tangail", "location_lat": 24.2500, "location_lon": 89.9200, "zone": "Industrial", "description": "Textile Weaving and Kilns", "control_mode": "AUTONOMOUS", "pm10_threshold": 145.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Mirpur (Eastern Housing & Pallabi)", "location_lat": 23.8220, "location_lon": 90.3650, "zone": "Construction", "description": "High-Construction and Dust", "control_mode": "AUTONOMOUS", "pm10_threshold": 130.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
-    {"name": "Azimpur", "location_lat": 23.7270, "location_lon": 90.3830, "zone": "Traffic", "description": "Dense Traffic Area", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Tejgaon Industrial Area", "location_lat": 23.7600, "location_lon": 90.3950, "zone": "Industrial", "description": "Central Industrial and Factory Zone", "control_mode": "AUTONOMOUS", "pm10_threshold": 150.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Kalyanpur", "location_lat": 23.7780, "location_lon": 90.3650, "zone": "Traffic", "description": "Congested Traffic Corridor", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Motijheel", "location_lat": 23.7330, "location_lon": 90.4170, "zone": "Traffic", "description": "High-Density Commercial Hub", "control_mode": "AUTONOMOUS", "pm10_threshold": 125.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Hazaribagh", "location_lat": 23.7340, "location_lon": 90.3700, "zone": "Industrial", "description": "Tanneries and Waste Burning", "control_mode": "AUTONOMOUS", "pm10_threshold": 165.0, "scenario": "waste_burning", "calib_a": 0.35, "calib_b": 0.18},
-    {"name": "Mohakhali", "location_lat": 23.7780, "location_lon": 90.4000, "zone": "Traffic", "description": "Busy Traffic Intersection", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Uttara (Sectors 10-14)", "location_lat": 23.8700, "location_lon": 90.4000, "zone": "Construction", "description": "Major Construction Activities", "control_mode": "AUTONOMOUS", "pm10_threshold": 125.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
-    {"name": "Khilgaon", "location_lat": 23.7430, "location_lon": 90.4350, "zone": "Traffic", "description": "Densely Populated with Heavy Traffic", "control_mode": "AUTONOMOUS", "pm10_threshold": 115.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Becharam Deuri (Old Dhaka)", "location_lat": 23.7160, "location_lon": 90.3880, "zone": "Construction", "description": "Congested Narrow Roads and Dust", "control_mode": "AUTONOMOUS", "pm10_threshold": 115.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
-    {"name": "Badda", "location_lat": 23.7800, "location_lon": 90.4260, "zone": "Construction", "description": "Construction and Road Work", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
-    {"name": "Malibagh", "location_lat": 23.7480, "location_lon": 90.4130, "zone": "Traffic", "description": "Severe Traffic Congestion", "control_mode": "AUTONOMOUS", "pm10_threshold": 115.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Gabtoli", "location_lat": 23.7820, "location_lon": 90.3440, "zone": "Traffic", "description": "Major Inter-city Bus Terminal", "control_mode": "AUTONOMOUS", "pm10_threshold": 130.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Jatrabari", "location_lat": 23.7100, "location_lon": 90.4320, "zone": "Traffic", "description": "Heavy Truck and Bus Movement", "control_mode": "AUTONOMOUS", "pm10_threshold": 125.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Paltan", "location_lat": 23.7330, "location_lon": 90.4130, "zone": "Traffic", "description": "Commercial Hub Traffic", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-    {"name": "Bashundhara R/A", "location_lat": 23.8150, "location_lon": 90.4270, "zone": "Construction", "description": "Ongoing Real Estate Construction", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
-    {"name": "Banani", "location_lat": 23.7920, "location_lon": 90.4130, "zone": "Traffic", "description": "Commercial and Traffic Emissions", "control_mode": "AUTONOMOUS", "pm10_threshold": 115.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
-
-    # ── Faulty device for Device Health Monitor demonstration ──────────────────
-    {"name": "ZZ - Faulty Node (Maintenance)", "location_lat": 23.8250, "location_lon": 90.3500, "zone": "Demo",
-     "description": "Degraded sensor node - battery dying, solar panel offline, erratic PM readings",
+    # Degraded device, for the node health view (no battery/solar on real hardware;
+    # this simulated unit reports them to show what the health check flags)
+    {"name": "Powai Plaza node (maintenance)", "aliases": ["ZZ - Faulty Node (Maintenance)"],
+     "location_lat": 19.1205, "location_lon": 72.9060, "zone": "Maintenance",
+     "description": "Degraded simulated unit: battery dying, solar panel offline, erratic PM readings",
      "control_mode": "MANUAL", "pm10_threshold": 120.0, "scenario": "faulty_device_degraded",
      "calib_a": 0.33, "calib_b": 0.17, "skip_real_aqi": True,
-     "battery_level": 8.0,    # critically low
-     "is_solar_charging": False},  # solar offline
+     "battery_level": 8.0, "is_solar_charging": False},
 ]
 
 
@@ -441,6 +449,10 @@ def get_or_create_node(node_info: dict, reset: bool = False) -> int:
                 sys.exit(1)
 
     existing = next((n for n in nodes if n.get("name") == node_info["name"]), None)
+    if existing is None:
+        # An older name for the same node: rename it in place (keeps id and history)
+        aliases = set(node_info.get("aliases") or [])
+        existing = next((n for n in nodes if n.get("name") in aliases), None)
 
     create_payload = {
         "name":               node_info["name"],
@@ -503,8 +515,41 @@ def get_real_aqi(lat, lon):
         return c["pm10"], c["pm25"]
     return None, None
 
-def send_reading(node_id: int, node_info: dict, t: datetime) -> dict | None:
-    """Generate and POST one reading for the given node."""
+# ─── Bandwidth-saver upload policy (same rules as EdgeNode_BandwidthSaver) ───
+AQI_ALERT_THRESHOLD = 100      # above this, every sample is uploaded
+CLEAR_SAMPLES_REQUIRED = 3     # consecutive OK samples before leaving alert mode
+HEARTBEAT_S = 120              # otherwise one upload every 2 minutes
+
+_saver_state: dict[int, dict] = {}
+
+
+def should_upload(node_id: int, node_info: dict, payload: dict, now_s: float) -> tuple[bool, str]:
+    """Decide like the bandwidth-saver firmware whether this sample is sent."""
+    if node_info.get("upload_mode") == "continuous":
+        return True, "continuous"
+    st = _saver_state.setdefault(node_id, {"alert": False, "clear": 0, "last_up": None})
+    aqi = calculate_aqi(pm2_5=payload.get("PM2.5"), pm10=payload.get("PM10")).get("aqi")
+    leaving = False
+    if aqi is not None and aqi > AQI_ALERT_THRESHOLD:
+        st["alert"], st["clear"] = True, 0
+    elif st["alert"]:
+        st["clear"] += 1
+        if st["clear"] >= CLEAR_SAMPLES_REQUIRED:
+            st["alert"], leaving = False, True
+    if st["alert"]:
+        reason = "aqi_alert"
+    elif leaving:
+        reason = "aqi_recovered"
+    elif st["last_up"] is None or now_s - st["last_up"] >= HEARTBEAT_S:
+        reason = "heartbeat"
+    else:
+        return False, "held"
+    st["last_up"] = now_s
+    return True, reason
+
+
+def build_reading(node_id: int, node_info: dict, t: datetime) -> tuple[dict, bool]:
+    """Generate one sample for the node: (payload, is_fault)."""
     gen = SCENARIO_GENERATORS[node_info["scenario"]]
     data = gen(t)
 
@@ -522,11 +567,18 @@ def send_reading(node_id: int, node_info: dict, t: datetime) -> dict | None:
     payload = {
         "node_id": node_id,
         "Timestamp": t.isoformat(),
+        "upload_mode": node_info.get("upload_mode", "bandwidth_saver"),
         # Per-node battery/solar; fallback to healthy defaults for normal nodes
         "battery_level": min(100.0, _jitter(node_info.get("battery_level", 85.0), pct=0.03)),
         "is_solar_charging": node_info.get("is_solar_charging", True),
         **data,
     }
+    return payload, is_fault
+
+
+def send_reading(node_id: int, node_info: dict, t: datetime, prepared: tuple | None = None) -> dict | None:
+    """POST one reading for the given node (generated here unless prepared)."""
+    payload, is_fault = prepared or build_reading(node_id, node_info, t)
 
     try:
         res = requests.post(f"{API_URL}/readings", json=payload, headers=DEVICE_HEADERS, timeout=30)
@@ -618,9 +670,17 @@ def main():
             t = datetime.now(timezone.utc)
             print(f"  --- Cycle {cycle:04d} | {t.strftime('%H:%M:%S')} " + "-" * 45)
 
+            now_s = time.time()
+            sent = 0
             for i, (node_info, node_id) in enumerate(zip(CITY_NODES, node_ids), 1):
-                result = send_reading(node_id, node_info, t)
+                prepared = build_reading(node_id, node_info, t)
+                upload, why = should_upload(node_id, node_info, prepared[0], now_s)
+                if not upload:
+                    continue
+                sent += 1
+                result = send_reading(node_id, node_info, t, prepared)
                 print_reading_result(i, node_info, result, t)
+            print(f"  {sent}/{len(CITY_NODES)} nodes uploaded this cycle (others held by bandwidth saver)")
 
             print()
 

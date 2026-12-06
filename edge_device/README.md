@@ -24,6 +24,12 @@ Bandwidth saver details:
 - The local AQI uses PM2.5/PM10 only (`calculateAQI` in the sketch). The cloud
   recomputes the official CPCB AQI with humidity correction.
 
+Each packet also carries `"upload_mode": "continuous"` or `"bandwidth_saver"`.
+The dashboard uses it to judge when a node is late: a continuous node is
+**Live** if a packet arrived in the last 30 s, a bandwidth-saver node within
+3 min (one heartbeat plus margin). Older firmware without the field still works;
+the mode is then inferred from the gaps between packets.
+
 ## No made-up values
 
 - A failed DHT22 read is sent as `"Temperature_C": null` / `"Humidity_Percent": null`,

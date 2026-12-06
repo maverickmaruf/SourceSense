@@ -12,7 +12,10 @@ import {
   Radio
 } from 'lucide-react';
 import AppNavbar from '../components/AppNavbar';
-import CyberPhysicalPipeline from '../components/CyberPhysicalPipeline';
+import SystemFlow from '../components/SystemFlow';
+import AqiOutlookCard from '../components/AqiOutlookCard';
+import NodeStatusPill from '../components/NodeStatusPill';
+import { useNodeStatus, agoLabel } from '../utils/useNodeStatus';
 import NodeMap from '../components/NodeMap';
 import ActionWindow from '../components/ActionWindow';
 import ActionPropertiesCard from '../components/ActionPropertiesCard';
@@ -44,6 +47,7 @@ export default function Dashboard() {
   const [readings, setReadings] = useState([]);
   const [_loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('health');
+  const { byId: statusById, ageNow } = useNodeStatus();
 
   // Every live packet is merged as it arrives, so a burst (or a backlog the
   // device flushes after a Wi-Fi drop) never loses a reading on screen.
@@ -74,7 +78,6 @@ export default function Dashboard() {
           const defaultNode =
             nodeList.find((n) => n.id === 30 || n.name.toLowerCase().includes('physical') || n.name.toLowerCase().includes('edge')) ||
             nodeList.find((n) => n.name.includes('Judge')) ||
-            nodeList.find((n) => n.name.includes('Gulshan') && n.name.startsWith('Node-01')) ||
             nodeList.find((n) => n.name.startsWith('Node-01')) ||
             nodeList[0];
           setSelectedNodeId(defaultNode.id);
@@ -128,6 +131,14 @@ export default function Dashboard() {
   const isPhysicalNode = useMemo(() => isPhysical(selectedNode), [selectedNode]);
   const intervalLabel = useMemo(() => readingIntervalLabel(readings), [readings]);
   const physicalCount = useMemo(() => nodes.filter((n) => isPhysical(n)).length, [nodes]);
+  // A node counts as reporting only while the server keeps receiving its packets
+  const isReporting = useCallback((id) => {
+    const st = statusById[id]?.status;
+    return st === 'live' || st === 'delayed' || (st == null && Object.keys(statusById).length === 0);
+  }, [statusById]);
+  const livePhysical = useMemo(() => nodes.filter((n) => isPhysical(n) && statusById[n.id]?.status === 'live').length, [nodes, statusById]);
+  const liveCount = useMemo(() => nodes.filter((n) => statusById[n.id]?.status === 'live').length, [nodes, statusById]);
+  const selectedStatus = statusById[selectedNodeId];
 
   // Fast live polling fallback (every 3s) for the physical node so continuous 5s packets show immediately
   useEffect(() => {
@@ -147,17 +158,17 @@ export default function Dashboard() {
     return () => clearInterval(timer);
   }, [isPhysicalNode, selectedNodeId]);
 
-  const activeRelaysCount = nodes.filter((n) => latestReadings[n.id]?.relay_state).length;
+  const activeRelaysCount = nodes.filter((n) => isReporting(n.id) && latestReadings[n.id]?.relay_state).length;
 
   const fleetAvgAqi = useMemo(() => {
-    const vals = nodes.map((n) => latestReadings[n.id]?.aqi).filter(Boolean);
+    const vals = nodes.filter((n) => isReporting(n.id)).map((n) => latestReadings[n.id]?.aqi).filter(Boolean);
     return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : '—';
-  }, [nodes, latestReadings]);
+  }, [nodes, latestReadings, isReporting]);
 
   const fleetAvgTrust = useMemo(() => {
-    const vals = nodes.map((n) => latestReadings[n.id]?.sensor_trust_score).filter((v) => v != null);
+    const vals = nodes.filter((n) => isReporting(n.id)).map((n) => latestReadings[n.id]?.sensor_trust_score).filter((v) => v != null);
     return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : '—';
-  }, [nodes, latestReadings]);
+  }, [nodes, latestReadings, isReporting]);
 
   // Recent relay events stream
   const eventLogs = useMemo(() => {
@@ -176,8 +187,9 @@ export default function Dashboard() {
 
   // Hotspots sorted list
   const sortedHotspots = useMemo(() => {
-    return [...nodes].sort((a, b) => (latestReadings[b.id]?.aqi || 0) - (latestReadings[a.id]?.aqi || 0));
-  }, [nodes, latestReadings]);
+    return nodes.filter((n) => isReporting(n.id))
+      .sort((a, b) => (latestReadings[b.id]?.aqi || 0) - (latestReadings[a.id]?.aqi || 0));
+  }, [nodes, latestReadings, isReporting]);
 
   return (
     <div className="min-h-screen bg-transparent text-slate-900 flex flex-col font-sans selection:bg-violet-100 selection:text-violet-900">
@@ -195,42 +207,59 @@ export default function Dashboard() {
           eyebrow={greeting()}
           title="Air quality overview"
           description={selectedNode
-            ? `Showing ${selectedNode.name} · ${isPhysicalNode ? 'physical ESP32 node' : 'simulated node'} · ${nodes.length} nodes in the network`
+            ? `Showing ${selectedNode.name} · Powai, Mumbai · ${liveCount} of ${nodes.length} nodes live`
             : 'Waiting for nodes to report'}
           actions={nodes.length > 0 && (
-            <label className="flex items-center gap-2 text-[12px] text-slate-500">
-              Node
-              <select className="tech-select text-xs min-w-[220px]" value={selectedNodeId || ''}
-                onChange={(e) => setSelectedNodeId(Number(e.target.value))}>
-                {nodes.map((n) => (
-                  <option key={n.id} value={n.id}>{n.name}{isPhysical(n) ? ' · Physical' : ' · Simulated'}</option>
-                ))}
-              </select>
-            </label>
+            <div className="flex items-center gap-2 flex-wrap justify-end">
+              <NodeStatusPill status={selectedStatus} age={ageNow(selectedNodeId)} showMode />
+              <label className="flex items-center gap-2 text-[12px] text-slate-500">
+                Node
+                <select className="tech-select text-xs min-w-[240px]" value={selectedNodeId || ''}
+                  onChange={(e) => setSelectedNodeId(Number(e.target.value))}>
+                  {nodes.map((n) => {
+                    const st = statusById[n.id]?.status;
+                    const tag = st === 'live' ? 'live' : st === 'delayed' ? 'delayed' : st === 'offline' ? 'offline' : 'no data';
+                    return (
+                      <option key={n.id} value={n.id}>{n.name} · {isPhysical(n) ? 'physical' : 'simulated'} · {tag}</option>
+                    );
+                  })}
+                </select>
+              </label>
+            </div>
           )}
         />
 
-        {/* ── 5-Stage Closed-Loop Pipeline Strip ── */}
-        <CyberPhysicalPipeline
-          reading={currentReading}
-          selectedNode={selectedNode}
-          intervalLabel={intervalLabel}
-        />
+        {/* Not live: say so instead of passing old values off as current */}
+        {selectedStatus && (selectedStatus.status === 'offline' || selectedStatus.status === 'never') && (
+          <div className="tech-card px-4 py-3 flex items-center gap-3 border-rose-200/80 bg-rose-50/60">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+            <div className="text-[13px] text-slate-700">
+              <strong className="text-slate-900">{selectedNode?.name}</strong>{' '}
+              {selectedStatus.status === 'never'
+                ? 'has not sent any data yet.'
+                : <>has sent nothing for {agoLabel(ageNow(selectedNodeId)).replace(' ago', '')}. The values below are its last reading{currentReading?.timestamp ? ` (${new Date(currentReading.timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })})` : ''}.</>}
+              {isPhysicalNode && ' Check that the board has power and Wi-Fi.'}
+            </div>
+          </div>
+        )}
 
         {/* ── Fleet KPIs ── */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <KpiTile icon={Server} tone="emerald" value={physicalCount} unit="physical"
-            label={`Nodes reporting · ${nodes.length - physicalCount} simulated`} />
+          <KpiTile icon={Server} tone={livePhysical > 0 ? 'emerald' : 'rose'} value={livePhysical} unit={`of ${physicalCount} live`}
+            label={`Physical node · ${liveCount - livePhysical} simulated live`} />
           <KpiTile icon={Activity} tone="amber" value={typeof fleetAvgAqi === 'number' ? fleetAvgAqi : '—'} unit="AQI"
-            label="Network average (CPCB)" />
+            label="Network average AQI, live nodes (CPCB)" />
           <KpiTile icon={Zap} tone={activeRelaysCount > 0 ? 'rose' : 'slate'} pulse={activeRelaysCount > 0}
             value={activeRelaysCount} unit="dispatched" label="Active mitigations" />
           <KpiTile icon={TrendingUp} tone="violet" value={intervalLabel}
-            label={`Reporting interval · ${isPhysicalNode ? 'ESP32 node' : 'simulated node'}`} />
+            label={`Upload interval · ${selectedStatus?.mode === 'bandwidth_saver' ? 'bandwidth saver' : isPhysicalNode ? 'ESP32 node' : 'selected node'}`} />
           <KpiTile icon={ShieldCheck} tone="emerald" className="col-span-2 md:col-span-1"
             value={typeof fleetAvgTrust === 'number' ? fleetAvgTrust : '—'} unit={typeof fleetAvgTrust === 'number' ? '%' : ''}
             label="Average sensor trust" />
         </div>
+
+        {/* ── How it works, live: one reading from sensor to action ── */}
+        <SystemFlow reading={currentReading} isPhysical={isPhysicalNode} status={selectedStatus} />
 
         {/* ── Primary Row: Geospatial Map + 3D Action Center ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -257,6 +286,7 @@ export default function Dashboard() {
                 <div className="absolute inset-2">
                 <NodeMap
                   height="100%"
+                  statusById={statusById}
                   nodes={nodes}
                   latestReadings={latestReadings}
                   selectedNodeId={selectedNodeId}
@@ -308,7 +338,7 @@ export default function Dashboard() {
           {/* Right Column (5 cols): Action Command Center */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             {/* 3D Action Window */}
-            <div className="h-[330px] shrink-0">
+            <div className="h-[370px] shrink-0">
               <ActionWindow
                 classifierLabel={currentReading?.classifier_label}
                 isRelayOn={currentReading?.relay_state}
@@ -321,7 +351,7 @@ export default function Dashboard() {
             </div>
 
             {/* Cloud action plan: fixed height so the row never jumps */}
-            <div className="h-[420px] shrink-0">
+            <div className="h-[380px] shrink-0">
               <ActionPropertiesCard
                 reading={currentReading}
                 selectedNode={selectedNode}
@@ -382,8 +412,29 @@ export default function Dashboard() {
                         style={{ width: `${(currentReading.classifier_confidence ?? 0) * 100}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-slate-500 m-0 mt-2 leading-snug">When confidence is too low the classifier abstains and no action is sent.</p>
                   </div>
+                  {/* The two signals the classifier weighs, shown as measured */}
+                  {(() => {
+                    const pm25 = currentReading.pm2_5_raw, pm10 = currentReading.pm10_raw;
+                    const ratio = pm25 > 0 && pm10 != null ? pm10 / pm25 : null;
+                    const kind = ratio == null ? 'no PM data' : ratio < 2 ? 'mostly fine particles' : ratio > 4 ? 'mostly coarse dust' : 'fine and coarse mixed';
+                    const gases = [['MQ-2', currentReading.mq2], ['MQ-7', currentReading.mq7], ['MQ-135', currentReading.mq135]];
+                    const top = gases.filter(([, v]) => v != null).sort((a, b) => b[1] - a[1])[0];
+                    return (
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <div className="p-2 rounded-xl bg-white/70 border border-slate-200/80">
+                          <div className="text-[10.5px] text-slate-500">PM10 ÷ PM2.5</div>
+                          <div className="text-[14px] font-bold text-slate-900 tabular-nums">{ratio != null ? ratio.toFixed(1) : '—'}</div>
+                          <div className="text-[10.5px] text-slate-500 truncate">{kind}</div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-white/70 border border-slate-200/80">
+                          <div className="text-[10.5px] text-slate-500">Strongest gas signal</div>
+                          <div className="text-[14px] font-bold text-slate-900 tabular-nums">{top ? `${top[0]} ${Math.round(top[1])}` : '—'}</div>
+                          <div className="text-[10.5px] text-slate-500 truncate">raw sensor level</div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <div className="mt-auto p-2.5 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80 font-mono text-[10.5px] text-slate-600 space-y-1">
                     <div className="flex justify-between">
                       <span>Gas sensor array:</span>
@@ -405,52 +456,17 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Card 3: 30-Min Predictive Horizon */}
+          {/* Card 3: 30-minute AQI outlook */}
           <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-indigo-500" />
-                30-minute PM10 outlook
+                30-minute AQI outlook
               </span>
-              <span className="tech-badge tech-badge-muted">Trend</span>
+              <span className="tech-badge tech-badge-muted" title="Trend of the last minutes of PM2.5 and PM10, turned into AQI. Its error has not been measured yet.">Trend</span>
             </div>
-            <div className="tech-card-body flex-1 min-h-0 flex flex-col gap-3">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] font-mono text-slate-500">+10 min</div>
-                  <div className="text-sm font-mono font-extrabold text-slate-800 mt-0.5">
-                    {currentReading?.forecast_10m != null ? Math.round(currentReading.forecast_10m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
-                  </div>
-                </div>
-                <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] font-mono text-slate-500">+20 min</div>
-                  <div className="text-sm font-mono font-extrabold text-slate-800 mt-0.5">
-                    {currentReading?.forecast_20m != null ? Math.round(currentReading.forecast_20m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
-                  </div>
-                </div>
-                <div className="p-2 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80">
-                  <div className="text-[9.5px] font-mono text-slate-500">+30 min</div>
-                  <div className="text-sm font-mono font-extrabold text-violet-700 mt-0.5">
-                    {currentReading?.forecast_30m != null ? Math.round(currentReading.forecast_30m) : '—'} <span className="text-[9px] text-slate-400">µg</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-auto p-2.5 rounded-xl bg-violet-50/70 backdrop-blur-md border border-violet-200/80 text-xs">
-                <div className="flex items-center justify-between text-slate-600 font-mono text-[10.5px] mb-1">
-                  <span>Trend trajectory:</span>
-                  {currentReading?.forecast_30m != null && currentReading?.pm10_corrected != null ? (
-                    <span className={`font-extrabold ${currentReading.forecast_30m > currentReading.pm10_corrected ? 'text-rose-600' : 'text-emerald-600'}`}>
-                      {currentReading.forecast_30m > currentReading.pm10_corrected ? '▲ Rising' : '▼ Falling or flat'}
-                    </span>
-                  ) : (
-                    <span className="font-extrabold text-slate-400">Not enough data</span>
-                  )}
-                </div>
-                <p className="text-[10.5px] text-slate-600 m-0 leading-relaxed">
-                  Extrapolates the smoothed PM10 slope of the last minutes. Its error has not been measured yet, so treat it as a trend, not a prediction.
-                </p>
-              </div>
+            <div className="tech-card-body flex-1 min-h-0 flex flex-col gap-2">
+              <AqiOutlookCard reading={currentReading} readings={readings} />
             </div>
           </div>
 
@@ -613,7 +629,7 @@ export default function Dashboard() {
 
           <div className="p-4 bg-white/60 backdrop-blur-sm">
             {activeTab === 'health' && (
-              <DeviceHealthMonitor nodes={nodes} latestReadings={latestReadings} />
+              <DeviceHealthMonitor nodes={nodes} statusById={statusById} ageNow={ageNow} />
             )}
 
             {activeTab === 'quality' && (

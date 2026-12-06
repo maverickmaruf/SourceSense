@@ -45,6 +45,10 @@ async def create_all_tables():
         ("readings", "label_session_id"): "ALTER TABLE readings ADD COLUMN label_session_id INTEGER REFERENCES label_sessions(id)",
         ("readings", "action_type"): "ALTER TABLE readings ADD COLUMN action_type VARCHAR(32)",
         ("readings", "action_plan"): "ALTER TABLE readings ADD COLUMN action_plan JSON",
+        ("nodes", "upload_mode"): "ALTER TABLE nodes ADD COLUMN upload_mode VARCHAR(20)",
+        ("readings", "forecast_aqi_10m"): "ALTER TABLE readings ADD COLUMN forecast_aqi_10m INTEGER",
+        ("readings", "forecast_aqi_20m"): "ALTER TABLE readings ADD COLUMN forecast_aqi_20m INTEGER",
+        ("readings", "forecast_aqi_30m"): "ALTER TABLE readings ADD COLUMN forecast_aqi_30m INTEGER",
         ("events", "action_type"): "ALTER TABLE events ADD COLUMN action_type VARCHAR(32)",
         ("events", "action_plan"): "ALTER TABLE events ADD COLUMN action_plan JSON",
     }
@@ -70,17 +74,26 @@ async def seed_essential_nodes():
     """Ensure essential demo nodes exist directly in DB on startup."""
     from sqlalchemy import select
     from app.models.node import Node
+    from app import node_catalog as cat
     async with AsyncSessionLocal() as session:
         try:
-            result = await session.execute(select(Node).where(Node.name.in_(["01 - Judge View Node (Sim)", "00 - Judge View Node"])))
-            judge_node = result.scalar_one_or_none()
+            judge_names = [cat.JUDGE_NODE_NAME, *cat.LEGACY_JUDGE_NAMES]
+            result = await session.execute(select(Node).where(Node.name.in_(judge_names)).order_by(Node.id))
+            judge_node = result.scalars().first()
+            if judge_node and judge_node.name != cat.JUDGE_NODE_NAME:
+                # Rename in place (keeps its id and history), now placed in Powai
+                judge_node.name = cat.JUDGE_NODE_NAME
+                judge_node.location_lat = cat.JUDGE_NODE_LAT
+                judge_node.location_lon = cat.JUDGE_NODE_LON
+                judge_node.description = cat.JUDGE_NODE_DESCRIPTION
+                await session.commit()
             if not judge_node:
                 judge_node = Node(
-                    name="01 - Judge View Node (Sim)",
-                    location_lat=23.8105,
-                    location_lon=90.4130,
+                    name=cat.JUDGE_NODE_NAME,
+                    location_lat=cat.JUDGE_NODE_LAT,
+                    location_lon=cat.JUDGE_NODE_LON,
                     zone="Demo",
-                    description="Barrier-free demonstrator node — cycles actions every 10 sec",
+                    description=cat.JUDGE_NODE_DESCRIPTION,
                     control_mode="AUTONOMOUS",
                     pm10_threshold=100.0,
                     calib_a=0.33,
@@ -134,24 +147,32 @@ async def seed_essential_nodes():
                     session.add(r)
                 await session.commit()
 
-            # Seed Physical Edge Node 30 if it doesn't exist
-            res30 = await session.execute(select(Node).where(Node.id == 30))
+            # Physical ESP32 node (id 30): create it, or rename the old name in place
+            res30 = await session.execute(select(Node).where(Node.id == cat.PHYSICAL_NODE_ID))
             node30 = res30.scalar_one_or_none()
+            if node30 and node30.name in cat.LEGACY_PHYSICAL_NAMES:
+                node30.name = cat.PHYSICAL_NODE_NAME
+                node30.location_lat = cat.PHYSICAL_NODE_LAT
+                node30.location_lon = cat.PHYSICAL_NODE_LON
+                node30.description = cat.PHYSICAL_NODE_DESCRIPTION
+                node30.zone = "Field"
+                await session.commit()
             if not node30:
                 node30 = Node(
-                    id=30,
-                    name="00 - AI Edge Test Node",
-                    location_lat=23.8103,
-                    location_lon=90.4125,
-                    zone="Demo",
-                    description="Hardware ESP32 Edge Device (3-MQ Continuous Live Stream)",
+                    id=cat.PHYSICAL_NODE_ID,
+                    name=cat.PHYSICAL_NODE_NAME,
+                    location_lat=cat.PHYSICAL_NODE_LAT,
+                    location_lon=cat.PHYSICAL_NODE_LON,
+                    zone="Field",
+                    description=cat.PHYSICAL_NODE_DESCRIPTION,
                     control_mode="AUTONOMOUS",
                     pm10_threshold=100.0,
                     calib_a=0.33,
                     calib_b=0.17,
                     is_active=True,
+                    # Mains/USB powered: no battery monitor on this board
                     battery_level=100.0,
-                    is_charging=True,
+                    is_charging=False,
                     health_score=100.0
                 )
                 session.add(node30)

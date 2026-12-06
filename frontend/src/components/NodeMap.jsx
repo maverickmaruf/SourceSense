@@ -7,11 +7,11 @@ import { Layers, MapPin } from 'lucide-react';
 import { isPhysicalNode } from '../utils/nodeKind';
 import { humanize } from '../utils/format';
 
-export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeId, onSelectNode, height = 490 }) {
+export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeId, onSelectNode, height = 490, statusById = {} }) {
   const [viewState, setViewState] = useState({
-    longitude: 90.4125,
-    latitude: 23.8103,
-    zoom: 12,
+    longitude: 72.9081,
+    latitude: 19.1197,
+    zoom: 13,
     pitch: 0,
     bearing: 0
   });
@@ -85,7 +85,9 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
           const info = getAQIInfo(aqi);
           const isSelected = node.id === selectedNodeId;
           const isSpike = aqi >= 250;
-          const isRelayOn = reading?.relay_state;
+          const st = statusById[node.id]?.status;
+          const notLive = st === 'offline' || st === 'never';
+          const isRelayOn = !notLive && reading?.relay_state;
 
           return (
             <Marker
@@ -105,7 +107,8 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
                   style={{
                     width: isSelected ? 36 : 24,
                     height: isSelected ? 36 : 24,
-                    backgroundColor: info.color,
+                    backgroundColor: notLive ? '#cbd5e1' : info.color,
+                    opacity: notLive ? 0.85 : 1,
                     borderRadius: '50%',
                     border: `2px solid ${isSelected ? '#ffffff' : 'rgba(255,255,255,0.8)'}`,
                     boxShadow: isSelected
@@ -114,13 +117,13 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
                     transform: 'translate(-50%, -50%)',
                     transition: 'all 0.25s ease',
                   }}
-                  className={isSpike || isRelayOn ? 'animate-pulse' : ''}
+                  className={!notLive && (isSpike || isRelayOn) ? 'animate-pulse' : ''}
                 />
 
                 {/* Micro Label on Hover or Selected */}
                 {isSelected && (
                   <div className="absolute left-1/2 -top-8 -translate-x-1/2 bg-slate-900/90 backdrop-blur-md text-white text-[10px] font-mono px-2 py-0.5 rounded-md shadow-md whitespace-nowrap pointer-events-none">
-                    {node.name} • {aqi ?? '—'} AQI
+                    {node.name} • {notLive ? (st === 'never' ? 'no data yet' : 'offline') : `${aqi ?? '—'} AQI`}
                   </div>
                 )}
               </div>

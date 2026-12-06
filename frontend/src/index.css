@@ -761,3 +761,13 @@ button:active:not(:disabled), a[role='button']:active, .tech-btn:active {
   .tech-card.ss-reveal { opacity: 1; transform: none; }
   button:active:not(:disabled) { transform: none; }
 }
+
+/* SystemFlow: a dot runs along the sense → act line once per new packet */
+.ss-flow-dot { animation: ss-flow-run 2.4s var(--ease-out, cubic-bezier(0.16,1,0.3,1)) both; }
+@keyframes ss-flow-run {
+  0% { left: 10%; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: 90%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ss-flow-dot { animation: none; opacity: 0; } }

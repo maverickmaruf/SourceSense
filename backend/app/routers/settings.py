@@ -23,6 +23,7 @@ from app.security import (
     protection_active, require_admin,
 )
 from app.services.ai import actions as A
+from app.services import webhooks as W
 
 router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
 
@@ -151,7 +152,7 @@ async def get_playbook():
 
 
 def settings_tz() -> str:
-    return getattr(settings, "local_timezone", None) or "Asia/Dhaka"
+    return getattr(settings, "local_timezone", None) or "Asia/Kolkata"
 
 
 @router.get("/playbook/preview")
@@ -185,3 +186,75 @@ async def preview_playbook(
         })
     return {"situation": {"aqi": aqi, "severity": name, "trend": trend, "time_window": time_window, "humidity": humidity},
             "plans": plans}
+
+
+# ── Per-class action webhooks ─────────────────────────────────────────────────
+# Where the cloud sends the warning and its data when it dispatches (or stands
+# down) an action for a pollution class. URLs can hold tokens, so the API only
+# ever returns a masked form.
+def _webhooks_view(hooks: dict) -> dict:
+    names = dict(SOURCES)
+    rows = []
+    for lab, action in W.WEBHOOK_CLASSES.items():
+        cfg = hooks.get(lab) or {}
+        rows.append({
+            "label": lab,
+            "name": names.get(lab, lab),
+            "action": action,
+            "title": A.ACTION_TITLES.get(action),
+            "enabled": bool(cfg.get("enabled")) and bool(cfg.get("url")),
+            "has_url": bool(cfg.get("url")),
+            "url_masked": W.mask_url(cfg.get("url")),
+            "last_delivery": W.last_delivery.get(lab),
+        })
+    return {"classes": rows, "timeout_s": W.TIMEOUT_S}
+
+
+@router.get("/webhooks")
+async def get_webhooks(db: AsyncSession = Depends(get_db)):
+    """Webhook per pollution class (URLs masked)."""
+    return _webhooks_view(await W.load_webhooks(db))
+
+
+class WebhookIn(BaseModel):
+    enabled: bool
+    url: Optional[str] = Field(default=None, max_length=500, description="Leave out to keep the saved URL; empty string removes it")
+
+
+@router.put("/webhooks/{label}", dependencies=[Depends(require_admin)])
+async def set_webhook(label: str, body: WebhookIn, db: AsyncSession = Depends(get_db)):
+    if label not in W.WEBHOOK_CLASSES:
+        raise HTTPException(404, "No cloud action for that class.")
+    hooks = await W.load_webhooks(db)
+    cfg = dict(hooks.get(label) or {})
+    if body.url is not None:
+        url = body.url.strip()
+        if url and not W.valid_url(url):
+            raise HTTPException(422, "Use a full http:// or https:// URL.")
+        cfg["url"] = url or None
+    if body.enabled and not cfg.get("url"):
+        raise HTTPException(400, "Add a URL before turning this webhook on.")
+    cfg["enabled"] = body.enabled
+    await _put(db, W.WEBHOOKS_KEY, {**hooks, label: cfg})
+    return _webhooks_view({**hooks, label: cfg})
+
+
+@router.post("/webhooks/{label}/test", dependencies=[Depends(require_admin)])
+async def test_webhook(label: str, db: AsyncSession = Depends(get_db)):
+    """Send one sample warning (marked "test") to the saved URL and report the answer."""
+    if label not in W.WEBHOOK_CLASSES:
+        raise HTTPException(404, "No cloud action for that class.")
+    cfg = (await W.load_webhooks(db)).get(label) or {}
+    if not cfg.get("url"):
+        raise HTTPException(400, "No URL saved for this class.")
+    level, name = A.severity_for_aqi(250)
+    sit = A.Situation(aqi=250, severity_level=level, severity=name, trend="rising", pm10_now=None,
+                      pm10_forecast_30m=None, local_hour=18, time_window="rush_hour", humidity=60.0)
+    plan = A.build_action_plan(label, sit, 80.0)
+
+    class _Sample:  # stand-in node for the sample message
+        id, name, zone, location_lat, location_lon = None, "Test message from the Settings page", None, None, None
+
+    payload = W.build_payload(event="test", node=_Sample(), reading={"note": "sample values, not a measurement"},
+                              plan=plan, source=label, confidence=None, aqi=250, aqi_category=name)
+    return await W.deliver(cfg["url"], payload, label)

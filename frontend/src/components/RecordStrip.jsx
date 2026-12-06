@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Database, Download, Radio } from 'lucide-react';
+import { CalendarRange, Database, Download, Radio } from 'lucide-react';
 import { api } from '../utils/api';
 
 // One row that answers two questions for the selected node:
@@ -20,9 +20,33 @@ function when(iso) {
   return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+// Value for <input type="datetime-local"> in the browser's own time zone.
+function toLocalInput(d) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connected, packets, lastPacketAt }) {
   const [summary, setSummary] = useState(null);
   const [now, setNow] = useState(Date.now());
+  const [rangeOpen, setRangeOpen] = useState(false);
+  const [fromVal, setFromVal] = useState(() => toLocalInput(new Date(Date.now() - 24 * 3600 * 1000)));
+  const [toVal, setToVal] = useState(() => toLocalInput(new Date()));
+  const [rangeCount, setRangeCount] = useState(null);
+  const fromTs = fromVal ? new Date(fromVal) : null;
+  // The end minute is included in full
+  const toTs = toVal ? new Date(new Date(toVal).getTime() + 59999) : null;
+  const rangeBad = fromTs && toTs && fromTs > toTs;
+
+  useEffect(() => {
+    if (!rangeOpen || !nodeId || rangeBad) { setRangeCount(null); return undefined; }
+    let alive = true;
+    const t = setTimeout(() => {
+      api.getExportSummary(nodeId, { fromTs, toTs }).then((d) => alive && setRangeCount(d?.count ?? null)).catch(() => {});
+    }, 250);
+    return () => { alive = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rangeOpen, nodeId, fromVal, toVal]);
 
   useEffect(() => {
     if (!nodeId) return undefined;
@@ -83,6 +107,15 @@ export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connecte
 
       <div className="flex items-center gap-2 ml-auto">
         <button
+          className={`tech-btn ${rangeOpen ? '!border-violet-300 !text-violet-700' : ''}`}
+          disabled={!nodeId}
+          onClick={() => setRangeOpen((v) => !v)}
+          title="Download only the readings between two dates and times"
+        >
+          <CalendarRange size={13} />
+          <span>Date and time range</span>
+        </button>
+        <button
           className="tech-btn"
           disabled={!nodeId || summary?.count === 0}
           onClick={() => api.exportCSV(nodeId)}
@@ -92,6 +125,42 @@ export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connecte
           <span>Download all</span>
         </button>
       </div>
+
+      {rangeOpen && (
+        <div className="basis-full flex flex-wrap items-end gap-3 pt-3 border-t border-slate-200/70 ss-swap">
+          <label className="text-[12px] text-slate-500 flex flex-col gap-1">
+            From
+            <input type="datetime-local" className="tech-input text-[12.5px]" value={fromVal} max={toVal || undefined}
+              onChange={(e) => setFromVal(e.target.value)} />
+          </label>
+          <label className="text-[12px] text-slate-500 flex flex-col gap-1">
+            To
+            <input type="datetime-local" className="tech-input text-[12.5px]" value={toVal} min={fromVal || undefined}
+              onChange={(e) => setToVal(e.target.value)} />
+          </label>
+          <div className="flex gap-1.5 pb-0.5">
+            {[['Last hour', 1], ['Last 24 h', 24], ['Last 7 days', 168]].map(([lab, h]) => (
+              <button key={lab} className="tech-btn !py-1 !px-2 text-[11.5px]"
+                onClick={() => { setFromVal(toLocalInput(new Date(Date.now() - h * 3600 * 1000))); setToVal(toLocalInput(new Date())); }}>
+                {lab}
+              </button>
+            ))}
+          </div>
+          <div className="text-[12.5px] text-slate-600 pb-1.5">
+            {rangeBad ? <span className="text-rose-600">"From" is after "To"</span>
+              : rangeCount == null ? '…' : `${Number(rangeCount).toLocaleString()} readings in this range`}
+          </div>
+          <button
+            className="tech-btn tech-btn-primary ml-auto"
+            disabled={!nodeId || rangeBad || !rangeCount}
+            onClick={() => api.exportCSV(nodeId, { fromTs, toTs })}
+            title="Times are your local time; the file has UTC and local date/time columns"
+          >
+            <Download size={13} />
+            <span>Download range</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
