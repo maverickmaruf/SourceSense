@@ -90,6 +90,15 @@ float emaMq2   = -1.0f;
 float emaMq7   = -1.0f;
 float emaMq135 = -1.0f;
 
+// One queued sample (store-and-forward queue below). Declared before the first
+// function: the Arduino builder puts function prototypes above that point, and
+// prototypes such as enqueueSample(const Sample &) need the type already known.
+struct Sample {
+  unsigned long ms;  // millis() when measured
+  time_t epoch;      // UTC seconds when measured, 0 if the clock was not set yet
+  float temp, hum, pm1, pm25, pm10, mq2, mq7, mq135;  // NAN = no valid reading
+};
+
 // =======================================
 // ADC HELPERS (12-bit ESP32 -> 10-bit ML scale)
 // =======================================
@@ -208,11 +217,6 @@ int calculateAQI(float pm25Val, float pm10Val) {
 // server answers 2xx. A Wi-Fi drop or a slow cold start therefore delays
 // packets instead of losing them. The server keeps one copy of an exact
 // repeat, so resending a packet that was in fact stored is harmless.
-struct Sample {
-  unsigned long ms;  // millis() when measured
-  time_t epoch;      // UTC seconds when measured, 0 if the clock was not set yet
-  float temp, hum, pm1, pm25, pm10, mq2, mq7, mq135;  // NAN = no valid reading
-};
 
 // JSON number, or null when the sensor gave no valid value (NAN).
 // The cloud stores null as "no data" instead of a made-up number.
