@@ -53,6 +53,9 @@ only removed after the server answers 2xx.
 - Each sample keeps the time it was measured. A sample taken before NTP sync is
   back-dated from `millis()` once the clock is set, so no packet is sent with a
   made-up time.
+- If NTP gets no answer (some campus and venue Wi-Fi blocks UDP port 123), the
+  node reads the time from the `Date` header of the server's `/health` answer
+  after 20 s and retries every 30 s, so uploads never stall waiting for NTP.
 - A resend of a packet that was in fact stored is harmless: the server keeps one
   copy of an exact repeat (same node, time and sensor values) and answers
   `"status": "duplicate"`.
@@ -96,3 +99,28 @@ the device key from `secrets.h` in the sketch folder. It is git-ignored.
 | PMS7003 | UART2 RX=16, TX=17 |
 
 GPIO 26 is no longer used.
+
+## Power (the board keeps restarting at "Connecting to WiFi")
+
+The three MQ heaters draw about 150 mA each at 5 V, the PMS7003 about 100 mA,
+and the ESP32's Wi-Fi radio takes 300-500 mA peaks when it starts. Fed from one
+USB port through the dev board, the 5 V line sags, the ESP32's brownout detector
+resets it, and the boot banner repeats. The serial log now prints the reason
+for the last restart; `BROWNOUT` confirms this.
+
+Hardware fix (in order of effect):
+1. Power the MQ modules and the PMS7003 from a separate 5 V, 2 A (or more)
+   supply, not from the ESP32's 5V/VIN pin. Join its GND to the ESP32 GND.
+2. Put a 470-1000 µF electrolytic capacitor (plus 0.1 µF ceramic) across 5 V and
+   GND near the ESP32, and one near the MQ heaters.
+3. Use a short, thick USB cable and a 5 V 2 A adapter; a laptop port gives 500 mA.
+4. Do not disable the brownout detector: the board would then run on a sagging
+   supply and give wrong ADC readings or corrupt flash.
+
+MQ modules powered at 5 V can output up to 5 V on AO, above the ESP32's 3.3 V
+ADC limit. Use a divider on each AO (for example 10 kΩ over 20 kΩ). The DHT22
+runs on 3.3 V.
+
+Firmware side: the sketch waits 4 s after power-up (8 s after a brownout) so the
+heaters take their start-up current first, then starts Wi-Fi at reduced
+transmit power (11 dBm) to keep the radio's current peaks smaller.
