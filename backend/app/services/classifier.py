@@ -133,6 +133,21 @@ def classify(
     -------
     dict: label, confidence, pm_ratio_used (bool), all_probabilities (dict)
     """
+    # No particulate or humidity data (sensor fault, stale frame): the model
+    # would be guessing from a made-up input, so abstain instead.
+    missing = [name for name, val in (("PM2.5", pm2_5), ("humidity", humidity)) if val is None]
+    if missing:
+        card = get_model_card()
+        return {
+            "label": "unknown",
+            "confidence": 0.0,
+            "model_version": card.get("model_version"),
+            "validated": card.get("status") == "validated",
+            "pm_ratio_used": False,
+            "missing_inputs": missing,
+            "all_probabilities": {},
+        }
+
     # Substitute failed MQ reads with 0 so model still runs
     mq_vals = {
         "mq2": mq2 if quality_flags.get("mq2") != "failed_read" else 0.0,

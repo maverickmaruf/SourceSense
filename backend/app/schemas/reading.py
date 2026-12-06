@@ -8,11 +8,14 @@ class SensorPayload(BaseModel):
     """Incoming JSON payload from a hardware node. Column names match CSV schema exactly."""
     node_id: int
     Timestamp: datetime
-    Temperature_C: float
-    Humidity_Percent: float
-    PM1_0: float = Field(alias="PM1.0")
-    PM2_5: float = Field(alias="PM2.5")
-    PM10: float
+    # None (JSON null) means the sensor gave no valid value for this sample
+    # (DHT22 read failed, PMS7003 frame stale). Firmware sends null instead of
+    # a made-up number so placeholder values are never stored as real data.
+    Temperature_C: Optional[float] = None
+    Humidity_Percent: Optional[float] = None
+    PM1_0: Optional[float] = Field(default=None, alias="PM1.0")
+    PM2_5: Optional[float] = Field(default=None, alias="PM2.5")
+    PM10: Optional[float] = None
     MQ2: float
     MQ4: Optional[float] = None
     MQ6: Optional[float] = None

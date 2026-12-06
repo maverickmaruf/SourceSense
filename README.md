@@ -290,6 +290,8 @@ The validation engine catches known hardware failure modes before data enters th
 | Humidity glitch | RH < 10% or > 100% | `humidity: sensor_glitch` | Previous valid RH substituted |
 | MQ channel zero | Any MQx = 0 | `mq{x}: failed_read` | That channel substituted 0 |
 | Timestamp gap | Gap > 10 minutes | `timestamp: logging_gap` | Gap duration logged in event |
+| No PM data | Device sends PM2.5 and PM10 as `null` (no fresh PMS7003 frame) | `pm: no_data` | No AQI; classifier abstains; no action |
+| No humidity / temperature | Device sends `null` (DHT22 read failed) | `humidity: no_data`, `temperature: no_data` | Last valid RH used for correction; classifier abstains if none |
 
 **Humidity Correction Formula (Laulainen / Chakrabarti):**
 ```

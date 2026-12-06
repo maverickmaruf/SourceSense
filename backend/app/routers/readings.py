@@ -197,14 +197,26 @@ async def ingest_reading(
             node_first_seen=ctx["first_seen"],
         )
 
-    # ── Effective humidity (substitute if glitched) ───────────────────────────
-    effective_rh = get_effective_humidity(
-        current_humidity=payload.Humidity_Percent,
-        quality_flags=quality_flags,
-        prev_valid_humidity=ctx["prev_valid_humidity"],
-    )
-    if quality_flags.get("humidity") != "sensor_glitch":
-        ctx["prev_valid_humidity"] = payload.Humidity_Percent
+    # ── Sensors that sent no value (null from firmware) ──────────────────────
+    # Flagged so the gap is visible; never replaced by an invented number.
+    if payload.PM2_5 is None and payload.PM10 is None:
+        quality_flags["pm"] = "no_data"
+    if payload.Humidity_Percent is None:
+        quality_flags["humidity"] = "no_data"
+    if payload.Temperature_C is None:
+        quality_flags["temperature"] = "no_data"
+
+    # ── Effective humidity (substitute if glitched or missing) ────────────────
+    if payload.Humidity_Percent is None:
+        effective_rh = ctx["prev_valid_humidity"]
+    else:
+        effective_rh = get_effective_humidity(
+            current_humidity=payload.Humidity_Percent,
+            quality_flags=quality_flags,
+            prev_valid_humidity=ctx["prev_valid_humidity"],
+        )
+        if quality_flags.get("humidity") != "sensor_glitch":
+            ctx["prev_valid_humidity"] = payload.Humidity_Percent
 
     # ── PM correction ─────────────────────────────────────────────────────────
     correction = correct_reading(
@@ -277,7 +289,9 @@ async def ingest_reading(
     )
 
     # Safety / approval gate (evidence based)
-    if clf_result["label"] == "unknown":
+    if clf_result.get("missing_inputs"):
+        safe_decision = {"relay_action": "OFF", "reason": f"No {' or '.join(clf_result['missing_inputs'])} data in this sample. Check the sensor; no action until readings return."}
+    elif clf_result["label"] == "unknown":
         safe_decision = {"relay_action": "OFF", "reason": "Source unclear (classifier abstained). Operator review needed before any action."}
     elif opt_plan.get("action") == "NONE":
         safe_decision = {"relay_action": "OFF", "reason": opt_plan.get("reason")}

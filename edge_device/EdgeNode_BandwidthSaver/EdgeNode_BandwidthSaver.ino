@@ -211,8 +211,14 @@ int calculateAQI(float pm25Val, float pm10Val) {
 struct Sample {
   unsigned long ms;  // millis() when measured
   time_t epoch;      // UTC seconds when measured, 0 if the clock was not set yet
-  float temp, hum, pm1, pm25, pm10, mq2, mq7, mq135;
+  float temp, hum, pm1, pm25, pm10, mq2, mq7, mq135;  // NAN = no valid reading
 };
+
+// JSON number, or null when the sensor gave no valid value (NAN).
+// The cloud stores null as "no data" instead of a made-up number.
+String jsonNum(float v, int decimals) {
+  return isnan(v) ? String("null") : String(v, decimals);
+}
 
 const int QUEUE_SIZE = 360;          // 30 min of 5 s samples (~17 KB RAM); oldest dropped when full
 const int MAX_SENDS_PER_LOOP = 6;    // catch up a backlog without starving sampling
@@ -272,16 +278,16 @@ int postSample(const Sample &s) {
   String payload = "{";
   payload += "\"node_id\":" + String(node_id) + ",";
   payload += "\"Timestamp\":\"" + String(timeStringBuff) + "\",";
-  payload += "\"Temperature_C\":" + String(s.temp, 2) + ",";
-  payload += "\"Humidity_Percent\":" + String(s.hum, 2) + ",";
-  payload += "\"PM1.0\":" + String(s.pm1, 1) + ",";
-  payload += "\"PM2.5\":" + String(s.pm25, 1) + ",";
-  payload += "\"PM10\":" + String(s.pm10, 1) + ",";
+  payload += "\"Temperature_C\":" + jsonNum(s.temp, 2) + ",";
+  payload += "\"Humidity_Percent\":" + jsonNum(s.hum, 2) + ",";
+  payload += "\"PM1.0\":" + jsonNum(s.pm1, 1) + ",";
+  payload += "\"PM2.5\":" + jsonNum(s.pm25, 1) + ",";
+  payload += "\"PM10\":" + jsonNum(s.pm10, 1) + ",";
   payload += "\"MQ2\":" + String(s.mq2, 2) + ",";
   payload += "\"MQ7\":" + String(s.mq7, 2) + ",";
-  payload += "\"MQ135\":" + String(s.mq135, 2) + ",";
-  payload += "\"battery_level\":95.0,";
-  payload += "\"is_solar_charging\":true";
+  payload += "\"MQ135\":" + String(s.mq135, 2);
+  // No battery_level / is_solar_charging: this board has no battery monitor,
+  // so it reports nothing rather than a fixed number.
   payload += "}";
 
   int code = http.POST(payload);
@@ -411,25 +417,30 @@ void loop() {
   float mq7Val   = applyEMA(normalizeTo10Bit(rawMq7), emaMq7);
   float mq135Val = applyEMA(normalizeTo10Bit(rawMq135), emaMq135);
 
-  // 2. Read DHT22
+  // 2. Read DHT22 (NAN on a failed read; sent to the cloud as null)
   float temp = dht.readTemperature();
   float hum  = dht.readHumidity();
-  if (isnan(temp)) temp = 25.0f;
-  if (isnan(hum))  hum  = 60.0f;
 
-  // 3. Check PMS7003 freshness
+  // 3. Check PMS7003 freshness (stale frame = no PM data, sent as null)
   bool pmsValid = pmsDataAvailable && (nowMs - lastPMSUpdate < 10000);
-  float pm1Val  = pmsValid ? (float)pm1_0 : 0.0f;
-  float pm25Val = pmsValid ? (float)pm2_5 : 0.0f;
-  float pm10Val = pmsValid ? (float)pm10  : 0.0f;
+  float pm1Val  = pmsValid ? (float)pm1_0 : NAN;
+  float pm25Val = pmsValid ? (float)pm2_5 : NAN;
+  float pm10Val = pmsValid ? (float)pm10  : NAN;
 
-  // 4. Build 7-Feature Vector: [pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ7, MQ135, humidity]
-  float ratio = (pm25Val > 0.0f) ? (pm10Val / pm25Val) : -1.0f;
-  float features[7] = {ratio, pm25Val, pm10Val, mq2Val, mq7Val, mq135Val, hum};
-
-  // 5. Autonomous Edge Inference
-  String classification = String(classifier.predictLabel(features));
-  int localAqi = calculateAQI(pm25Val, pm10Val);
+  // 4-5. Local inference only when its inputs are real
+  // Feature vector: [pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ7, MQ135, humidity]
+  String classification = "no_data";
+  int localAqi = -1;
+  if (pmsValid) {
+    localAqi = calculateAQI(pm25Val, pm10Val);
+    if (!isnan(hum)) {
+      float ratio = (pm25Val > 0.0f) ? (pm10Val / pm25Val) : -1.0f;
+      float features[7] = {ratio, pm25Val, pm10Val, mq2Val, mq7Val, mq135Val, hum};
+      classification = String(classifier.predictLabel(features));
+    }
+  }
+  if (!pmsValid) Serial.printf("[Node ID: %d] PMS7003: no fresh frame, PM sent as null\n", node_id);
+  if (isnan(temp) || isnan(hum)) Serial.printf("[Node ID: %d] DHT22: read failed, temperature/humidity sent as null\n", node_id);
 
   Serial.printf("[Node ID: %d] PM2.5=%.1f PM10=%.1f | MQ2=%.1f(raw %d) MQ7=%.1f(raw %d) MQ135=%.1f(raw %d) | RH=%.1f%% T=%.1fC | AQI=%d | Class=%s\n",
                 node_id, pm25Val, pm10Val,
