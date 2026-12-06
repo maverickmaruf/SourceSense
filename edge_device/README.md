@@ -102,6 +102,14 @@ GPIO 26 is no longer used.
 
 ## Power (the board keeps restarting at "Connecting to WiFi")
 
+First tell code from hardware: flash `WifiPowerTest/WifiPowerTest.ino` on the
+same board and circuit. It reads no sensor and touches no pin, only Wi-Fi. If it
+also restarts at "Connecting to WiFi", the cause is power or wiring. A restart
+reported as "power on" (`rst:0x1 POWERON_RESET`) cannot come from code: the
+supply dropped out or the EN pin was pulled low. If the test prints PSRAM above
+0 KB, the board is a WROVER: GPIO 16/17 belong to PSRAM there, so move the
+PMS7003 UART to other pins (for example RX 25, TX 26).
+
 The three MQ heaters draw about 150 mA each at 5 V, the PMS7003 about 100 mA,
 and the ESP32's Wi-Fi radio takes 300-500 mA peaks when it starts. Fed from one
 USB port through the dev board, the 5 V line sags, the ESP32's brownout detector
