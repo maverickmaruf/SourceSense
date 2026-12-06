@@ -3,6 +3,7 @@
 #include <HTTPClient.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include <sys/time.h>
 #include <time.h>
 #include "model.h"
 
@@ -309,13 +310,63 @@ int postSample(const Sample &s) {
   return code;
 }
 
+// Fallback clock. Some networks (campus or venue Wi-Fi) block NTP (UDP 123),
+// and without a real clock no sample can be sent. Every HTTP answer carries a
+// "Date" header, so read the time from our own server's /health instead.
+unsigned long lastHttpClockAttempt = 0;
+bool syncClockFromServer() {
+  String url = String(serverUrl);
+  int api = url.indexOf("/api/");
+  String healthUrl = (api > 0 ? url.substring(0, api) : url) + "/health";
+
+  WiFiClientSecure secureClient;
+  WiFiClient plainClient;
+  HTTPClient http;
+  http.setTimeout(20000);
+  if (healthUrl.startsWith("https://")) {
+    secureClient.setInsecure();
+    http.begin(secureClient, healthUrl);
+  } else {
+    http.begin(plainClient, healthUrl);
+  }
+  const char *wanted[] = {"Date"};
+  http.collectHeaders(wanted, 1);
+  int code = http.GET();
+  String date = http.header("Date");   // e.g. "Sun, 06 Dec 2026 17:45:12 GMT"
+  http.end();
+  if (code <= 0 || date.length() < 29) {
+    Serial.printf("[Clock] No time from server (%d)\n", code);
+    return false;
+  }
+  int d, y, H, M, S;
+  char mon[4] = {0};
+  if (sscanf(date.c_str() + 5, "%d %3s %d %d:%d:%d", &d, mon, &y, &H, &M, &S) != 6) return false;
+  const char *months = "JanFebMarAprMayJunJulAugSepOctNovDec";
+  const char *m = strstr(months, mon);
+  if (m == nullptr) return false;
+  struct tm t = {};
+  t.tm_mday = d; t.tm_mon = (m - months) / 3; t.tm_year = y - 1900;
+  t.tm_hour = H; t.tm_min = M; t.tm_sec = S;
+  time_t epoch = mktime(&t);            // TZ is UTC (configTime(0, 0, ...)), so this is UTC
+  struct timeval tv = { epoch, 0 };
+  settimeofday(&tv, nullptr);
+  Serial.printf("[Clock] Set from server Date header: %s\n", date.c_str());
+  return clockIsSet();
+}
+
 // Send queued samples oldest first, stopping at the first failure so order is kept.
 void flushQueue() {
   int sent = 0;
   while (queueCount > 0 && sent < MAX_SENDS_PER_LOOP && WiFi.status() == WL_CONNECTED) {
     int code = postSample(sampleQueue[queueHead]);
     if (code == SEND_NOT_READY) {
-      Serial.println("[Queue] Waiting for NTP time before sending");
+      // No NTP answer yet. After 20 s, ask our server for the time (every 30 s).
+      unsigned long nowMs = millis();
+      if (nowMs > 20000 && (lastHttpClockAttempt == 0 || nowMs - lastHttpClockAttempt >= 30000)) {
+        lastHttpClockAttempt = nowMs;
+        if (syncClockFromServer()) continue;
+      }
+      Serial.println("[Queue] Waiting for a real clock (NTP or server time) before sending");
       return;
     }
     const bool stored = code >= 200 && code < 300;

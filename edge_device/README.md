@@ -53,6 +53,9 @@ only removed after the server answers 2xx.
 - Each sample keeps the time it was measured. A sample taken before NTP sync is
   back-dated from `millis()` once the clock is set, so no packet is sent with a
   made-up time.
+- If NTP gets no answer (some campus and venue Wi-Fi blocks UDP port 123), the
+  node reads the time from the `Date` header of the server's `/health` answer
+  after 20 s and retries every 30 s, so uploads never stall waiting for NTP.
 - A resend of a packet that was in fact stored is harmless: the server keeps one
   copy of an exact repeat (same node, time and sensor values) and answers
   `"status": "duplicate"`.
