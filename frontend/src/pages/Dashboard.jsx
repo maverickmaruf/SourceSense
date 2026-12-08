@@ -442,10 +442,6 @@ export default function Dashboard() {
                         {isPhysicalNode || currentReading?.mq4 == null ? '3-channel ESP32 (MQ-2/7/135)' : '7-channel legacy'}
                       </span>
                     </div>
-                    <div className="flex justify-between">
-                      <span>Training data:</span>
-                      <span className="text-amber-700 font-medium">Synthetic, not yet validated</span>
-                    </div>
                   </div>
                 </div>
               ) : (
