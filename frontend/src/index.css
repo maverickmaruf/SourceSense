@@ -839,8 +839,9 @@ button:active:not(:disabled), a[role='button']:active, .tech-btn:active {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 8px 10px 8px 12px;
-  border-radius: 14px;
+  padding: 7px 10px 7px 12px;
+  min-height: 40px;
+  border-radius: 12px;
   border: 1px solid transparent;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.25s var(--ease-out);
 }
@@ -860,4 +861,15 @@ button:active:not(:disabled), a[role='button']:active, .tech-btn:active {
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(203, 213, 225, 0.7);
   box-shadow: 0 1px 0 rgba(148, 163, 184, 0.5);
+}
+
+.ss-picker-tag {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #b45309;
+  background: rgba(254, 243, 199, 0.8);
+  border: 1px solid rgba(252, 211, 77, 0.6);
 }
