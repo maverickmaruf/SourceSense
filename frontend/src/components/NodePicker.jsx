@@ -31,6 +31,9 @@ function nodeLabel(name = '') {
 
 const STATUS_RANK = { live: 0, delayed: 1, offline: 2, never: 3 };
 
+// Same test the backend uses for the judge demo node (readings.py)
+const isJudgeNode = (n) => /judge/i.test(n?.name || '') || ['Demo', 'Judge'].includes(n?.zone);
+
 const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'live', label: 'Live' },
@@ -87,7 +90,7 @@ export default function NodePicker({ nodes, selectedNodeId, onSelect, statusById
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [nodes, statusById]);
 
-  // Hardware first, then live before stale, then by name
+  // Hardware first, then the judge demo node, then live before stale, then by name
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
     const match = (n) => {
@@ -97,7 +100,11 @@ export default function NodePicker({ nodes, selectedNodeId, onSelect, statusById
       if (!q) return true;
       return `${n.name} ${n.id} ${n.description || ''}`.toLowerCase().includes(q);
     };
-    const sort = (a, b) => (STATUS_RANK[statusOf(a.id)] - STATUS_RANK[statusOf(b.id)]) || a.name.localeCompare(b.name);
+    // The judge demo node is pinned to the top of the simulated group, so it
+    // sits second in the list, right after the hardware node.
+    const sort = (a, b) => (isJudgeNode(b) - isJudgeNode(a))
+      || (STATUS_RANK[statusOf(a.id)] - STATUS_RANK[statusOf(b.id)])
+      || a.name.localeCompare(b.name);
     const list = nodes.filter(match);
     return [
       { key: 'hw', label: 'Hardware', icon: Cpu, items: list.filter((n) => isPhysicalNode(n)).sort(sort) },
