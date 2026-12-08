@@ -7,7 +7,6 @@ import {
   Download,
   BarChart3,
   Server,
-  DollarSign,
   FileText,
   Radio
 } from 'lucide-react';
@@ -580,18 +579,6 @@ export default function Dashboard() {
               >
                 <Server size={13} />
                 <span>Device health</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('economics')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
-                  activeTab === 'economics'
-                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80 font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <DollarSign size={13} />
-                <span>Cost model</span>
               </button>
 
               <button

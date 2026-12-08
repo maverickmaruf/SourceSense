@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Box, Sphere } from '@react-three/drei';
 import { Activity, AlertTriangle, Server, Leaf, Settings2, CheckCircle, RefreshCcw, Zap, Radio } from 'lucide-react';
@@ -505,11 +504,6 @@ export default function JudgeView() {
               </div>
             </div>
           </div>
-        </div>
-        <div className="tech-card p-4 bg-white/80 border border-slate-200/80 rounded-2xl text-xs text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="font-semibold text-slate-800">Looking for measured evidence?</span>
-          <Link to="/validation" className="text-violet-700 hover:underline">Validation: node vs reference station, classifier model card</Link>
-          <Link to="/impact" className="text-violet-700 hover:underline">Impact: box-test runs, with and without mitigation</Link>
         </div>
       </main>
     </div>
