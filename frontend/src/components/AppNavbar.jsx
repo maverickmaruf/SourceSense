@@ -8,8 +8,6 @@ import {
   Radio,
   Zap,
   Clock,
-  Scale,
-  FlaskConical,
   Settings2,
 } from 'lucide-react';
 
@@ -60,8 +58,6 @@ export default function AppNavbar({
     { path: '/', label: 'Overview', icon: Activity },
     { path: '/nodes', label: 'Nodes', icon: Layers },
     { path: '/events', label: 'Actions log', icon: FileText },
-    { path: '/validation', label: 'Validation', icon: Scale },
-    { path: '/impact', label: 'Impact', icon: FlaskConical },
     { path: '/judge', label: 'Simulation', icon: Sliders },
     { path: '/settings', label: 'Settings', icon: Settings2 },
   ];
