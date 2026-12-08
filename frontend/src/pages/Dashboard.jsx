@@ -15,6 +15,7 @@ import AppNavbar from '../components/AppNavbar';
 import SystemFlow from '../components/SystemFlow';
 import AqiOutlookCard from '../components/AqiOutlookCard';
 import NodeStatusPill from '../components/NodeStatusPill';
+import NodePicker from '../components/NodePicker';
 import { useNodeStatus, agoLabel } from '../utils/useNodeStatus';
 import NodeMap from '../components/NodeMap';
 import ActionWindow from '../components/ActionWindow';
@@ -46,7 +47,7 @@ export default function Dashboard() {
   const [prevReadings, setPrevReadings] = useState({});
   const [readings, setReadings] = useState([]);
   const [_loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('health');
+  const [activeTab, setActiveTab] = useState('quality');
   const { byId: statusById, ageNow } = useNodeStatus();
 
   // Every live packet is merged as it arrives, so a burst (or a backlog the
@@ -212,19 +213,14 @@ export default function Dashboard() {
           actions={nodes.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap justify-end">
               <NodeStatusPill status={selectedStatus} age={ageNow(selectedNodeId)} showMode />
-              <label className="flex items-center gap-2 text-[12px] text-slate-500">
-                Node
-                <select className="tech-select text-xs min-w-[240px]" value={selectedNodeId || ''}
-                  onChange={(e) => setSelectedNodeId(Number(e.target.value))}>
-                  {nodes.map((n) => {
-                    const st = statusById[n.id]?.status;
-                    const tag = st === 'live' ? 'live' : st === 'delayed' ? 'delayed' : st === 'offline' ? 'offline' : 'no data';
-                    return (
-                      <option key={n.id} value={n.id}>{n.name} · {isPhysical(n) ? 'physical' : 'simulated'} · {tag}</option>
-                    );
-                  })}
-                </select>
-              </label>
+              <NodePicker
+                nodes={nodes}
+                selectedNodeId={selectedNodeId}
+                onSelect={setSelectedNodeId}
+                statusById={statusById}
+                latestReadings={latestReadings}
+                ageNow={ageNow}
+              />
             </div>
           )}
         />
@@ -563,18 +559,6 @@ export default function Dashboard() {
           <div className="tech-card-header border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-1 bg-slate-100/70 backdrop-blur-md p-1 rounded-xl border border-slate-200/80">
               <button
-                onClick={() => setActiveTab('health')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
-                  activeTab === 'health'
-                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80 font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Server size={13} />
-                <span>Device health</span>
-              </button>
-
-              <button
                 onClick={() => setActiveTab('quality')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
                   activeTab === 'quality'
@@ -584,6 +568,18 @@ export default function Dashboard() {
               >
                 <BarChart3 size={13} />
                 <span>Data quality</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('health')}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-normal transition-all ${
+                  activeTab === 'health'
+                    ? 'bg-white text-violet-700 shadow-sm border border-slate-200/80 font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Server size={13} />
+                <span>Device health</span>
               </button>
 
               <button
