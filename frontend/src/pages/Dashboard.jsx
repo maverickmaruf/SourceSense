@@ -539,13 +539,6 @@ export default function Dashboard() {
           />
         </div>
 
-        {/* ── Ground-truth recording for the source classifier (physical node only) ── */}
-        {isPhysicalNode && selectedNodeId && (
-          <div className="w-full">
-            <LabelSessionPanel nodeId={selectedNodeId} />
-          </div>
-        )}
-
         {/* ── Quaternary Row: PM Timeseries Chart ── */}
         <div className="w-full">
           <TimelineChart
@@ -553,6 +546,13 @@ export default function Dashboard() {
             pm10Threshold={selectedNode?.pm10_threshold || 50}
           />
         </div>
+
+        {/* ── Ground-truth recording for the source classifier (physical node only) ── */}
+        {isPhysicalNode && selectedNodeId && (
+          <div className="w-full">
+            <LabelSessionPanel nodeId={selectedNodeId} />
+          </div>
+        )}
 
         {/* ── Deep Technical Console (Tabbed Frosted Glass Center) ── */}
         <div className="tech-card bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
