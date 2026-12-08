@@ -97,7 +97,10 @@ export default function NodePicker({ nodes, selectedNodeId, onSelect, statusById
       if (!q) return true;
       return `${n.name} ${n.id} ${n.description || ''}`.toLowerCase().includes(q);
     };
-    const sort = (a, b) => (STATUS_RANK[statusOf(a.id)] - STATUS_RANK[statusOf(b.id)]) || a.name.localeCompare(b.name);
+    // The judge demo node is pinned first among simulated nodes, right after the hardware
+    const isJudge = (n) => /judge/i.test(n.name);
+    const sort = (a, b) => (isJudge(b) - isJudge(a))
+      || (STATUS_RANK[statusOf(a.id)] - STATUS_RANK[statusOf(b.id)]) || a.name.localeCompare(b.name);
     const list = nodes.filter(match);
     return [
       { key: 'hw', label: 'Hardware', icon: Cpu, items: list.filter((n) => isPhysicalNode(n)).sort(sort) },
