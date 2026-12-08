@@ -4,10 +4,29 @@ import { STATUS_STYLE, agoLabel } from '../utils/useNodeStatus';
 import { getAQIInfo } from '../utils/aqiColors';
 import { isPhysicalNode } from '../utils/nodeKind';
 
-// "Live ESP32 node (physical) · IIT Bombay" -> title + place
-function splitName(name = '') {
-  const i = name.indexOf(' · ');
-  return i === -1 ? { title: name, place: '' } : { title: name.slice(0, i), place: name.slice(i + 3) };
+// Short, scannable label for a node, plus an optional tag and place.
+// "Live ESP32 node (physical) · IIT Bombay" -> { short: "ESP32 node", place: "IIT Bombay" }
+// "Kanjurmarg station (sensor fault)"      -> { short: "Kanjurmarg station", tag: "Sensor fault" }
+const ABBREV = [
+  [/\bindustrial estate\b/i, 'Ind. Estate'],
+  [/\bindustrial belt\b/i, 'Ind. Belt'],
+  [/\bindustrial area\b/i, 'Ind. Area'],
+  [/\bredevelopment\b/i, 'Redev.'],
+  [/\bjunction\b/i, 'Jn.'],
+  [/\bCentral Avenue\b/i, 'Central Ave'],
+];
+const KIND_TAGS = /^(physical|simulated)$/i;
+function nodeLabel(name = '') {
+  let [main, ...rest] = name.split(' · ');
+  const place = rest.join(' · ');
+  let tag = '';
+  main = main.replace(/\s*\(([^)]+)\)\s*/g, (_, t) => {
+    if (!KIND_TAGS.test(t.trim())) tag = t.trim().replace(/^./, (c) => c.toUpperCase());
+    return ' ';
+  }).trim();
+  main = main.replace(/^Live\s+/i, '').replace(/\s+demo node$/i, ' demo').replace(/^(.+?)\s+node$/i, (m, a) => (a.split(' ').length > 1 && !/ESP32/i.test(a) ? a : m));
+  ABBREV.forEach(([re, rep]) => { main = main.replace(re, rep); });
+  return { short: main, place, tag };
 }
 
 const STATUS_RANK = { live: 0, delayed: 1, offline: 2, never: 3 };
@@ -130,7 +149,7 @@ export default function NodePicker({ nodes, selectedNodeId, onSelect, statusById
   };
 
   const selStatus = statusOf(selectedNodeId);
-  const selName = splitName(selected?.name);
+  const selName = nodeLabel(selected?.name);
   const selAqi = latestReadings[selectedNodeId]?.aqi;
 
   let rowIdx = -1;
@@ -154,7 +173,7 @@ export default function NodePicker({ nodes, selectedNodeId, onSelect, statusById
             <StatusDot status={selStatus} size={6} />
             {isPhysicalNode(selected) ? 'Hardware node' : 'Simulated node'} · {(STATUS_STYLE[selStatus] || STATUS_STYLE.never).label}
           </span>
-          <span className="text-[13px] font-semibold text-slate-900 truncate max-w-[220px]">{selName.title || 'Choose a node'}</span>
+          <span className="text-[13px] font-semibold text-slate-900 truncate max-w-[220px]">{selName.short || 'Choose a node'}</span>
           {selName.place && <span className="text-[11px] text-slate-500 truncate max-w-[220px]">{selName.place}</span>}
         </span>
         <span className="ml-auto flex items-center gap-2 pl-2">
@@ -218,11 +237,11 @@ export default function NodePicker({ nodes, selectedNodeId, onSelect, statusById
                   rowIdx += 1;
                   const idx = rowIdx;
                   const st = statusOf(n.id);
-                  const { title, place } = splitName(n.name);
+                  const { short, place, tag } = nodeLabel(n.name);
                   const isSel = n.id === selectedNodeId;
                   const isCur = idx === cursor;
                   const age = ageNow(n.id);
-                  const when = st === 'never' ? 'No data yet' : st === 'live' ? `Live · ${agoLabel(age)}` : `${STATUS_STYLE[st].label} · ${agoLabel(age)}`;
+                  const when = st === 'never' ? 'no data' : agoLabel(age).replace(' ago', '').replace(' ', '');
                   return (
                     <button
                       key={n.id}
@@ -232,16 +251,16 @@ export default function NodePicker({ nodes, selectedNodeId, onSelect, statusById
                       data-idx={idx}
                       onMouseEnter={() => setCursor(idx)}
                       onClick={() => choose(n)}
+                      title={`${n.name} · ${(STATUS_STYLE[st] || STATUS_STYLE.never).label}`}
                       className={`ss-picker-row ${isCur ? 'is-cursor' : ''} ${isSel ? 'is-selected' : ''}`}
                     >
                       <StatusDot status={st} />
-                      <span className="flex-1 min-w-0 text-left">
-                        <span className="block text-[13px] font-semibold text-slate-800 truncate">{title}</span>
-                        <span className="block text-[11.5px] text-slate-500 truncate">
-                          {place && <>{place} · </>}
-                          <span className={(STATUS_STYLE[st] || STATUS_STYLE.never).text}>{when}</span>
-                        </span>
+                      <span className="flex-1 min-w-0 flex items-center gap-1.5 text-left">
+                        <span className="text-[13px] font-semibold text-slate-800 truncate min-w-[60px]">{short}</span>
+                        {tag && <span className="ss-picker-tag">{tag}</span>}
+                        {place && <span className="text-[11.5px] text-slate-400 truncate hidden sm:inline shrink-[4] min-w-0">· {place}</span>}
                       </span>
+                      <span className={`text-[11px] tabular-nums shrink-0 w-[42px] text-right ${(STATUS_STYLE[st] || STATUS_STYLE.never).text}`}>{when}</span>
                       <AqiChip aqi={latestReadings[n.id]?.aqi} stale={st !== 'live'} />
                       <span className="w-4 shrink-0 flex justify-center">
                         {isSel && <Check size={14} className="text-violet-600" />}
