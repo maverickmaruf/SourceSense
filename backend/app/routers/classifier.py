@@ -22,7 +22,7 @@ from app.database import get_db
 from app.models.label_session import LabelSession
 from app.models.reading import Reading
 from app.security import require_admin
-from app.services.classifier import get_model_card, reload_model
+from app.services.classifier import get_model_card, get_node_model_card, reload_model
 
 router = APIRouter(prefix="/api/v1/classifier", tags=["classifier"])
 
@@ -72,8 +72,16 @@ def _to_csv(rows: list[dict]) -> str:
 
 
 @router.get("/model-card")
-async def model_card():
-    """What the deployed classifier was trained on and how it was evaluated."""
+async def model_card(node_id: Optional[int] = Query(None)):
+    """What the deployed classifier was trained on and how it was evaluated.
+
+    With node_id: the card of that node's own model when it has one (readings
+    from that node are classified with it), else the reference model's card.
+    """
+    if node_id is not None:
+        card = get_node_model_card(node_id)
+        if card is not None:
+            return card
     return get_model_card()
 
 

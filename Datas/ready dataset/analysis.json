@@ -1,0 +1,1106 @@
+{
+  "generated_from": {
+    "clean.csv": {
+      "rows_in_file": 69,
+      "rows_with_data": 69,
+      "header_missing": true,
+      "first_utc": "2026-12-09 18:26:28+00:00",
+      "last_utc": "2026-12-09 18:29:52+00:00",
+      "duplicate_timestamps": 0
+    },
+    "regional haze.csv": {
+      "rows_in_file": 346,
+      "rows_with_data": 346,
+      "header_missing": false,
+      "first_utc": "2026-12-09 19:18:38+00:00",
+      "last_utc": "2026-12-09 19:32:51+00:00",
+      "duplicate_timestamps": 0
+    },
+    "regional haze + waste burn.csv": {
+      "rows_in_file": 427,
+      "rows_with_data": 425,
+      "header_missing": false,
+      "first_utc": "2026-12-09 18:15:54+00:00",
+      "last_utc": "2026-12-09 18:48:39+00:00",
+      "duplicate_timestamps": 0
+    },
+    "humid haze + dust .csv": {
+      "rows_in_file": 784,
+      "rows_with_data": 784,
+      "header_missing": false,
+      "first_utc": "2026-12-09 18:15:54+00:00",
+      "last_utc": "2026-12-09 19:17:51+00:00",
+      "duplicate_timestamps": 0
+    }
+  },
+  "timezone_note": "Local times are UTC+6 (Dhaka). Recording ran 00:15-01:32 local on 2026-12-10.",
+  "mq7": "MQ-7 read 0 on every node-30 row: the channel is dead (heater, wiring or divider). It is not used.",
+  "segments": {
+    "1_coil_on_haze": {
+      "label": "waste_burning",
+      "readings": 78,
+      "start_local": "2026-12-10 00:15:54",
+      "end_local": "2026-12-10 00:22:13",
+      "duration_s": 379,
+      "pm1_0": {
+        "median": 100.0,
+        "min": 78.0,
+        "min_at": "00:15:54",
+        "max": 104.0,
+        "max_at": "00:21:02"
+      },
+      "pm2_5": {
+        "median": 145.0,
+        "min": 121.0,
+        "min_at": "00:15:54",
+        "max": 151.0,
+        "max_at": "00:21:06"
+      },
+      "pm10": {
+        "median": 166.0,
+        "min": 139.0,
+        "min_at": "00:15:54",
+        "max": 175.0,
+        "max_at": "00:20:31"
+      },
+      "mq2": {
+        "median": 82.4,
+        "min": 39.3,
+        "min_at": "00:22:13",
+        "max": 174.1,
+        "max_at": "00:16:27"
+      },
+      "mq135": {
+        "median": 38.1,
+        "min": 18.7,
+        "min_at": "00:22:13",
+        "max": 100.9,
+        "max_at": "00:16:11"
+      },
+      "temperature_c": {
+        "median": 26.4,
+        "min": 23.9,
+        "min_at": "00:15:54",
+        "max": 27.5,
+        "max_at": "00:22:13"
+      },
+      "humidity": {
+        "median": 58.5,
+        "min": 56.0,
+        "min_at": "00:21:34",
+        "max": 63.9,
+        "max_at": "00:16:06"
+      },
+      "pm10_over_pm25": {
+        "median": 1.15,
+        "max": 1.2
+      },
+      "pm1_over_pm25": {
+        "median": 0.69
+      }
+    },
+    "2_closed_box": {
+      "label": "clean",
+      "readings": 165,
+      "start_local": "2026-12-10 00:30:02",
+      "end_local": "2026-12-10 00:44:58",
+      "duration_s": 896,
+      "pm1_0": {
+        "median": 11.0,
+        "min": 10.0,
+        "min_at": "00:43:16",
+        "max": 18.0,
+        "max_at": "00:30:02"
+      },
+      "pm2_5": {
+        "median": 16.0,
+        "min": 14.0,
+        "min_at": "00:43:22",
+        "max": 26.0,
+        "max_at": "00:44:58"
+      },
+      "pm10": {
+        "median": 18.0,
+        "min": 16.0,
+        "min_at": "00:43:20",
+        "max": 29.0,
+        "max_at": "00:30:08"
+      },
+      "mq2": {
+        "median": 60.3,
+        "min": 53.9,
+        "min_at": "00:30:08",
+        "max": 64.5,
+        "max_at": "00:43:58"
+      },
+      "mq135": {
+        "median": 2.9,
+        "min": 1.9,
+        "min_at": "00:35:44",
+        "max": 4.5,
+        "max_at": "00:44:52"
+      },
+      "temperature_c": {
+        "median": 44.4,
+        "min": 37.0,
+        "min_at": "00:30:02",
+        "max": 46.2,
+        "max_at": "00:44:34"
+      },
+      "humidity": {
+        "median": 38.0,
+        "min": 35.6,
+        "min_at": "00:44:58",
+        "max": 48.4,
+        "max_at": "00:30:02"
+      },
+      "pm10_over_pm25": {
+        "median": 1.1,
+        "max": 1.16
+      },
+      "pm1_over_pm25": {
+        "median": 0.71
+      }
+    },
+    "3_room_air_A": {
+      "label": "regional_haze",
+      "readings": 63,
+      "start_local": "2026-12-10 00:46:00",
+      "end_local": "2026-12-10 00:48:19",
+      "duration_s": 139,
+      "pm1_0": {
+        "median": 106.0,
+        "min": 97.0,
+        "min_at": "00:46:29",
+        "max": 109.0,
+        "max_at": "00:47:25"
+      },
+      "pm2_5": {
+        "median": 154.0,
+        "min": 140.0,
+        "min_at": "00:46:27",
+        "max": 157.0,
+        "max_at": "00:47:13"
+      },
+      "pm10": {
+        "median": 173.0,
+        "min": 157.0,
+        "min_at": "00:46:21",
+        "max": 175.0,
+        "max_at": "00:47:13"
+      },
+      "mq2": {
+        "median": 29.5,
+        "min": 28.4,
+        "min_at": "00:47:44",
+        "max": 36.3,
+        "max_at": "00:46:00"
+      },
+      "mq135": {
+        "median": 0.0,
+        "min": 0.0,
+        "min_at": "00:47:17",
+        "max": 0.3,
+        "max_at": "00:46:00"
+      },
+      "temperature_c": {
+        "median": 38.7,
+        "min": 36.2,
+        "min_at": "00:48:19",
+        "max": 42.9,
+        "max_at": "00:46:00"
+      },
+      "humidity": {
+        "median": 38.0,
+        "min": 35.1,
+        "min_at": "00:46:13",
+        "max": 39.7,
+        "max_at": "00:48:17"
+      },
+      "pm10_over_pm25": {
+        "median": 1.12,
+        "max": 1.13
+      },
+      "pm1_over_pm25": {
+        "median": 0.69
+      }
+    },
+    "4_powder_puff_1": {
+      "label": "construction_dust",
+      "readings": 284,
+      "start_local": "2026-12-10 00:48:29",
+      "end_local": "2026-12-10 00:59:06",
+      "duration_s": 637,
+      "pm1_0": {
+        "median": 263.5,
+        "min": 160.0,
+        "min_at": "00:48:29",
+        "max": 409.0,
+        "max_at": "00:49:28"
+      },
+      "pm2_5": {
+        "median": 488.5,
+        "min": 272.0,
+        "min_at": "00:48:29",
+        "max": 1612.0,
+        "max_at": "00:49:26"
+      },
+      "pm10": {
+        "median": 626.5,
+        "min": 315.0,
+        "min_at": "00:48:29",
+        "max": 2942.0,
+        "max_at": "00:49:24"
+      },
+      "mq2": {
+        "median": 79.6,
+        "min": 29.9,
+        "min_at": "00:48:29",
+        "max": 192.9,
+        "max_at": "00:50:09"
+      },
+      "mq135": {
+        "median": 9.3,
+        "min": 0.0,
+        "min_at": "00:48:29",
+        "max": 30.7,
+        "max_at": "00:50:17"
+      },
+      "temperature_c": {
+        "median": 31.9,
+        "min": 31.3,
+        "min_at": "00:59:02",
+        "max": 36.2,
+        "max_at": "00:48:29"
+      },
+      "humidity": {
+        "median": 44.7,
+        "min": 39.6,
+        "min_at": "00:48:29",
+        "max": 46.0,
+        "max_at": "00:59:04"
+      },
+      "pm10_over_pm25": {
+        "median": 1.23,
+        "max": 1.86
+      },
+      "pm1_over_pm25": {
+        "median": 0.54
+      }
+    },
+    "5_powder_puff_2": {
+      "label": "construction_dust",
+      "readings": 66,
+      "start_local": "2026-12-10 01:03:54",
+      "end_local": "2026-12-10 01:09:46",
+      "duration_s": 352,
+      "pm1_0": {
+        "median": 372.0,
+        "min": 142.0,
+        "min_at": "01:05:49",
+        "max": 441.0,
+        "max_at": "01:03:59"
+      },
+      "pm2_5": {
+        "median": 711.5,
+        "min": 286.0,
+        "min_at": "01:05:49",
+        "max": 2044.0,
+        "max_at": "01:03:59"
+      },
+      "pm10": {
+        "median": 858.5,
+        "min": 398.0,
+        "min_at": "01:05:51",
+        "max": 4482.0,
+        "max_at": "01:03:59"
+      },
+      "mq2": {
+        "median": 42.2,
+        "min": 39.6,
+        "min_at": "01:08:48",
+        "max": 292.8,
+        "max_at": "01:05:06"
+      },
+      "mq135": {
+        "median": 4.8,
+        "min": 3.7,
+        "min_at": "01:09:34",
+        "max": 65.2,
+        "max_at": "01:05:06"
+      },
+      "temperature_c": {
+        "median": 29.6,
+        "min": 29.3,
+        "min_at": "01:03:54",
+        "max": 29.8,
+        "max_at": "01:05:16"
+      },
+      "humidity": {
+        "median": 47.9,
+        "min": 46.9,
+        "min_at": "01:05:37",
+        "max": 48.8,
+        "max_at": "01:05:47"
+      },
+      "pm10_over_pm25": {
+        "median": 1.21,
+        "max": 2.71
+      },
+      "pm1_over_pm25": {
+        "median": 0.53
+      }
+    },
+    "6_room_air_B": {
+      "label": "regional_haze",
+      "readings": 346,
+      "start_local": "2026-12-10 01:18:38",
+      "end_local": "2026-12-10 01:32:51",
+      "duration_s": 853,
+      "pm1_0": {
+        "median": 218.0,
+        "min": 205.0,
+        "min_at": "01:18:38",
+        "max": 231.0,
+        "max_at": "01:27:37"
+      },
+      "pm2_5": {
+        "median": 330.0,
+        "min": 307.0,
+        "min_at": "01:20:43",
+        "max": 359.0,
+        "max_at": "01:27:45"
+      },
+      "pm10": {
+        "median": 375.0,
+        "min": 352.0,
+        "min_at": "01:20:43",
+        "max": 408.0,
+        "max_at": "01:27:45"
+      },
+      "mq2": {
+        "median": 62.8,
+        "min": 48.2,
+        "min_at": "01:24:52",
+        "max": 80.9,
+        "max_at": "01:32:51"
+      },
+      "mq135": {
+        "median": 6.8,
+        "min": 3.5,
+        "min_at": "01:23:38",
+        "max": 11.7,
+        "max_at": "01:32:49"
+      },
+      "temperature_c": {
+        "median": 30.8,
+        "min": 28.1,
+        "min_at": "01:18:38",
+        "max": 31.8,
+        "max_at": "01:32:49"
+      },
+      "humidity": {
+        "median": 52.5,
+        "min": 49.0,
+        "min_at": "01:31:09",
+        "max": 57.6,
+        "max_at": "01:18:38"
+      },
+      "pm10_over_pm25": {
+        "median": 1.14,
+        "max": 1.16
+      },
+      "pm1_over_pm25": {
+        "median": 0.66
+      }
+    },
+    "excluded_box_closing": {
+      "label": "excluded",
+      "readings": 107,
+      "start_local": "2026-12-10 00:24:30",
+      "end_local": "2026-12-10 00:29:57",
+      "duration_s": 327,
+      "pm1_0": {
+        "median": 38.0,
+        "min": 18.0,
+        "min_at": "00:29:52",
+        "max": 103.0,
+        "max_at": "00:24:32"
+      },
+      "pm2_5": {
+        "median": 53.0,
+        "min": 25.0,
+        "min_at": "00:29:57",
+        "max": 147.0,
+        "max_at": "00:24:38"
+      },
+      "pm10": {
+        "median": 65.0,
+        "min": 28.0,
+        "min_at": "00:29:57",
+        "max": 166.0,
+        "max_at": "00:24:42"
+      },
+      "mq2": {
+        "median": 46.7,
+        "min": 30.3,
+        "min_at": "00:24:40",
+        "max": 54.0,
+        "max_at": "00:29:57"
+      },
+      "mq135": {
+        "median": 4.1,
+        "min": 3.2,
+        "min_at": "00:24:42",
+        "max": 5.0,
+        "max_at": "00:27:56"
+      },
+      "temperature_c": {
+        "median": 32.9,
+        "min": 29.2,
+        "min_at": "00:24:30",
+        "max": 36.9,
+        "max_at": "00:29:57"
+      },
+      "humidity": {
+        "median": 53.0,
+        "min": 48.6,
+        "min_at": "00:29:57",
+        "max": 55.8,
+        "max_at": "00:25:49"
+      },
+      "pm10_over_pm25": {
+        "median": 1.18,
+        "max": 1.24
+      },
+      "pm1_over_pm25": {
+        "median": 0.7
+      }
+    },
+    "excluded_box_opening": {
+      "label": "excluded",
+      "readings": 10,
+      "start_local": "2026-12-10 00:45:00",
+      "end_local": "2026-12-10 00:45:55",
+      "duration_s": 55,
+      "pm1_0": {
+        "median": 89.5,
+        "min": 30.0,
+        "min_at": "00:45:00",
+        "max": 97.0,
+        "max_at": "00:45:50"
+      },
+      "pm2_5": {
+        "median": 131.5,
+        "min": 44.0,
+        "min_at": "00:45:00",
+        "max": 141.0,
+        "max_at": "00:45:55"
+      },
+      "pm10": {
+        "median": 146.0,
+        "min": 52.0,
+        "min_at": "00:45:00",
+        "max": 157.0,
+        "max_at": "00:45:55"
+      },
+      "mq2": {
+        "median": 43.8,
+        "min": 37.0,
+        "min_at": "00:45:55",
+        "max": 58.4,
+        "max_at": "00:45:00"
+      },
+      "mq135": {
+        "median": 1.2,
+        "min": 0.4,
+        "min_at": "00:45:55",
+        "max": 3.7,
+        "max_at": "00:45:00"
+      },
+      "temperature_c": {
+        "median": 45.1,
+        "min": 43.1,
+        "min_at": "00:45:55",
+        "max": 46.1,
+        "max_at": "00:45:00"
+      },
+      "humidity": {
+        "median": 34.6,
+        "min": 33.4,
+        "min_at": "00:45:14",
+        "max": 35.8,
+        "max_at": "00:45:00"
+      },
+      "pm10_over_pm25": {
+        "median": 1.11,
+        "max": 1.18
+      },
+      "pm1_over_pm25": {
+        "median": 0.69
+      }
+    },
+    "excluded_powder_settling": {
+      "label": "excluded",
+      "readings": 52,
+      "start_local": "2026-12-10 01:10:01",
+      "end_local": "2026-12-10 01:17:51",
+      "duration_s": 470,
+      "pm1_0": {
+        "median": 210.5,
+        "min": 121.0,
+        "min_at": "01:13:24",
+        "max": 235.0,
+        "max_at": "01:17:07"
+      },
+      "pm2_5": {
+        "median": 311.5,
+        "min": 178.0,
+        "min_at": "01:13:24",
+        "max": 366.0,
+        "max_at": "01:16:53"
+      },
+      "pm10": {
+        "median": 358.0,
+        "min": 203.0,
+        "min_at": "01:13:24",
+        "max": 419.0,
+        "max_at": "01:16:55"
+      },
+      "mq2": {
+        "median": 36.8,
+        "min": 22.2,
+        "min_at": "01:14:48",
+        "max": 51.6,
+        "max_at": "01:17:51"
+      },
+      "mq135": {
+        "median": 2.2,
+        "min": 0.0,
+        "min_at": "01:14:48",
+        "max": 5.0,
+        "max_at": "01:17:51"
+      },
+      "temperature_c": {
+        "median": 28.2,
+        "min": 26.7,
+        "min_at": "01:16:53",
+        "max": 29.9,
+        "max_at": "01:10:01"
+      },
+      "humidity": {
+        "median": 49.1,
+        "min": 48.0,
+        "min_at": "01:10:12",
+        "max": 55.7,
+        "max_at": "01:17:37"
+      },
+      "pm10_over_pm25": {
+        "median": 1.15,
+        "max": 1.18
+      },
+      "pm1_over_pm25": {
+        "median": 0.66
+      }
+    }
+  },
+  "haze_baseline_for_pure_burning": {
+    "pm1_0": 106.0,
+    "pm2_5": 154.0,
+    "pm10": 173.0,
+    "mq2": 62.815,
+    "mq135": 6.765
+  },
+  "haze_size_band_for_dust_tail_rule": {
+    "pm10_pm25_max": 1.156,
+    "pm1_pm25_min": 0.645
+  },
+  "rise_events": {
+    "mq2": [
+      {
+        "rise_local": "00:16:01",
+        "peak_local": "00:16:27",
+        "back_below_local": "00:17:37",
+        "peak": 174.1,
+        "rise_to_peak_s": 26
+      },
+      {
+        "rise_local": "00:18:32",
+        "peak_local": "00:18:32",
+        "back_below_local": "00:18:47",
+        "peak": 105.2,
+        "rise_to_peak_s": 0
+      },
+      {
+        "rise_local": "00:49:24",
+        "peak_local": "00:50:09",
+        "back_below_local": "00:51:25",
+        "peak": 192.9,
+        "rise_to_peak_s": 45
+      },
+      {
+        "rise_local": "00:52:29",
+        "peak_local": "00:52:31",
+        "back_below_local": "00:52:39",
+        "peak": 89.9,
+        "rise_to_peak_s": 2
+      },
+      {
+        "rise_local": "00:57:18",
+        "peak_local": "00:57:38",
+        "back_below_local": "00:58:06",
+        "peak": 106.8,
+        "rise_to_peak_s": 20
+      },
+      {
+        "rise_local": "00:58:52",
+        "peak_local": "00:59:06",
+        "back_below_local": "00:59:06",
+        "peak": 97.6,
+        "rise_to_peak_s": 14
+      },
+      {
+        "rise_local": "01:05:06",
+        "peak_local": "01:05:06",
+        "back_below_local": "01:06:01",
+        "peak": 292.8,
+        "rise_to_peak_s": 0
+      }
+    ],
+    "mq135": [
+      {
+        "rise_local": "00:15:54",
+        "peak_local": "00:16:11",
+        "back_below_local": "00:17:37",
+        "peak": 100.9,
+        "rise_to_peak_s": 17
+      },
+      {
+        "rise_local": "00:18:32",
+        "peak_local": "00:18:32",
+        "back_below_local": "00:18:47",
+        "peak": 45.7,
+        "rise_to_peak_s": 0
+      },
+      {
+        "rise_local": "00:19:49",
+        "peak_local": "00:20:19",
+        "back_below_local": "00:21:20",
+        "peak": 38.7,
+        "rise_to_peak_s": 30
+      },
+      {
+        "rise_local": "00:21:34",
+        "peak_local": "00:21:34",
+        "back_below_local": "00:21:49",
+        "peak": 46.5,
+        "rise_to_peak_s": 0
+      },
+      {
+        "rise_local": "00:22:05",
+        "peak_local": "00:22:05",
+        "back_below_local": "00:22:13",
+        "peak": 29.8,
+        "rise_to_peak_s": 0
+      },
+      {
+        "rise_local": "00:49:44",
+        "peak_local": "00:50:17",
+        "back_below_local": "00:50:53",
+        "peak": 30.7,
+        "rise_to_peak_s": 33
+      },
+      {
+        "rise_local": "00:57:40",
+        "peak_local": "00:57:44",
+        "back_below_local": "00:57:50",
+        "peak": 15.1,
+        "rise_to_peak_s": 4
+      },
+      {
+        "rise_local": "01:05:06",
+        "peak_local": "01:05:06",
+        "back_below_local": "01:06:01",
+        "peak": 65.2,
+        "rise_to_peak_s": 0
+      },
+      {
+        "rise_local": "01:08:04",
+        "peak_local": "01:08:04",
+        "back_below_local": "01:08:10",
+        "peak": 23.0,
+        "rise_to_peak_s": 0
+      }
+    ],
+    "pm2_5": [
+      {
+        "rise_local": "00:49:08",
+        "peak_local": "00:49:26",
+        "back_below_local": "00:54:32",
+        "peak": 1612.0,
+        "rise_to_peak_s": 18
+      },
+      {
+        "rise_local": "00:57:04",
+        "peak_local": "00:57:32",
+        "back_below_local": "00:57:44",
+        "peak": 659.0,
+        "rise_to_peak_s": 28
+      },
+      {
+        "rise_local": "00:58:46",
+        "peak_local": "00:59:06",
+        "back_below_local": "00:59:06",
+        "peak": 800.0,
+        "rise_to_peak_s": 20
+      },
+      {
+        "rise_local": "01:05:06",
+        "peak_local": "01:05:32",
+        "back_below_local": "01:05:45",
+        "peak": 1636.0,
+        "rise_to_peak_s": 26
+      },
+      {
+        "rise_local": "01:08:04",
+        "peak_local": "01:08:10",
+        "back_below_local": "01:09:56",
+        "peak": 752.0,
+        "rise_to_peak_s": 6
+      }
+    ]
+  },
+  "pure_burning_increment": {
+    "pm1_0": {
+      "median": 0.0,
+      "p90": 0.0,
+      "max": 0.0
+    },
+    "pm2_5": {
+      "median": 0.0,
+      "p90": 0.0,
+      "max": 0.0
+    },
+    "pm10": {
+      "median": 0.0,
+      "p90": 1.0,
+      "max": 2.0
+    },
+    "mq2": {
+      "median": 19.6,
+      "p90": 95.6,
+      "max": 111.2
+    },
+    "mq135": {
+      "median": 31.3,
+      "p90": 65.7,
+      "max": 94.1
+    }
+  },
+  "row_counts": {
+    "node30_rows_merged": 1177,
+    "kept_labelled": 1002,
+    "dropped": {
+      "transition_or_ambiguous_phase": 169,
+      "dust_tail_haze_like": 6
+    },
+    "per_label": {
+      "regional_haze": 409,
+      "construction_dust": 350,
+      "clean": 165,
+      "waste_burning": 78
+    },
+    "augmented_burning_rows": 574,
+    "augmented_haze_level_rows": 818
+  },
+  "device_B_field_files": {
+    "industrial emmision - gas joydevpur.csv": {
+      "label": "industrial_emissions",
+      "place": "Joydevpur, Gazipur (gas industry)",
+      "rows": 641,
+      "kept": 641,
+      "gaps_over_10s": 2,
+      "start": "2026-10-16 09:06:26",
+      "end": "2026-10-16 09:28:34",
+      "pm10_over_pm25_median": 1.2,
+      "stats": {
+        "PM1.0": {
+          "median": 42.0,
+          "min": 34.0,
+          "max": 65.0,
+          "max_at": "09:17:22",
+          "cv_pct": 18.0
+        },
+        "PM2.5": {
+          "median": 66.0,
+          "min": 50.0,
+          "max": 141.0,
+          "max_at": "09:17:20",
+          "cv_pct": 22.2
+        },
+        "PM10": {
+          "median": 78.0,
+          "min": 61.0,
+          "max": 194.0,
+          "max_at": "09:17:22",
+          "cv_pct": 25.2
+        },
+        "MQ2": {
+          "median": 134.0,
+          "min": 118.0,
+          "max": 150.0,
+          "max_at": "09:18:35",
+          "cv_pct": 5.0
+        },
+        "MQ4": {
+          "median": 344.0,
+          "min": 323.0,
+          "max": 361.0,
+          "max_at": "09:18:13",
+          "cv_pct": 2.6
+        },
+        "MQ6": {
+          "median": 290.0,
+          "min": 259.0,
+          "max": 303.0,
+          "max_at": "09:18:35",
+          "cv_pct": 2.9
+        },
+        "MQ7": {
+          "median": 282.0,
+          "min": 265.0,
+          "max": 296.0,
+          "max_at": "09:18:35",
+          "cv_pct": 2.4
+        },
+        "MQ8": {
+          "median": 320.0,
+          "min": 283.0,
+          "max": 336.0,
+          "max_at": "09:22:55",
+          "cv_pct": 4.9
+        },
+        "MQ131": {
+          "median": 181.0,
+          "min": 167.0,
+          "max": 202.0,
+          "max_at": "09:06:26",
+          "cv_pct": 3.5
+        },
+        "MQ135": {
+          "median": 332.0,
+          "min": 310.0,
+          "max": 350.0,
+          "max_at": "09:18:13",
+          "cv_pct": 2.6
+        },
+        "Temperature_C": {
+          "median": 35.0,
+          "min": 32.2,
+          "max": 45.9,
+          "max_at": "09:28:28",
+          "cv_pct": 11.5
+        },
+        "Humidity_Percent": {
+          "median": 58.3,
+          "min": 35.1,
+          "max": 66.4,
+          "max_at": "09:06:34",
+          "cv_pct": 19.0
+        }
+      }
+    },
+    "vehicle combustion cowrasta gazipur.csv": {
+      "label": "vehicle_combustion",
+      "place": "Chowrasta, Gazipur (traffic)",
+      "rows": 553,
+      "kept": 553,
+      "gaps_over_10s": 0,
+      "start": "2026-10-16 10:10:12",
+      "end": "2026-10-16 10:29:03",
+      "pm10_over_pm25_median": 1.14,
+      "stats": {
+        "PM1.0": {
+          "median": 113.0,
+          "min": 50.0,
+          "max": 459.0,
+          "max_at": "10:14:41",
+          "cv_pct": 71.3
+        },
+        "PM2.5": {
+          "median": 153.0,
+          "min": 72.0,
+          "max": 1736.0,
+          "max_at": "10:14:23",
+          "cv_pct": 112.4
+        },
+        "PM10": {
+          "median": 176.0,
+          "min": 82.0,
+          "max": 2961.0,
+          "max_at": "10:14:00",
+          "cv_pct": 138.6
+        },
+        "MQ2": {
+          "median": 141.0,
+          "min": 129.0,
+          "max": 153.0,
+          "max_at": "10:11:25",
+          "cv_pct": 4.0
+        },
+        "MQ4": {
+          "median": 271.0,
+          "min": 246.0,
+          "max": 293.0,
+          "max_at": "10:11:15",
+          "cv_pct": 4.4
+        },
+        "MQ6": {
+          "median": 283.0,
+          "min": 257.0,
+          "max": 293.0,
+          "max_at": "10:16:00",
+          "cv_pct": 3.2
+        },
+        "MQ7": {
+          "median": 237.0,
+          "min": 213.0,
+          "max": 247.0,
+          "max_at": "10:11:25",
+          "cv_pct": 4.0
+        },
+        "MQ8": {
+          "median": 318.0,
+          "min": 294.0,
+          "max": 355.0,
+          "max_at": "10:14:47",
+          "cv_pct": 4.4
+        },
+        "MQ131": {
+          "median": 211.0,
+          "min": 193.0,
+          "max": 248.0,
+          "max_at": "10:23:50",
+          "cv_pct": 4.9
+        },
+        "MQ135": {
+          "median": 305.0,
+          "min": 285.0,
+          "max": 333.0,
+          "max_at": "10:13:48",
+          "cv_pct": 3.8
+        },
+        "Temperature_C": {
+          "median": 37.0,
+          "min": 36.8,
+          "max": 37.4,
+          "max_at": "10:23:43",
+          "cv_pct": 0.5
+        },
+        "Humidity_Percent": {
+          "median": 49.4,
+          "min": 48.6,
+          "max": 53.0,
+          "max_at": "10:13:56",
+          "cv_pct": 1.3
+        }
+      }
+    },
+    "waste decomposition moyla konabari.csv": {
+      "label": "waste_decomposition",
+      "place": "Konabari, Gazipur (waste dump)",
+      "rows": 224,
+      "kept": 224,
+      "gaps_over_10s": 0,
+      "start": "2026-10-16 11:14:07",
+      "end": "2026-10-16 11:21:51",
+      "pm10_over_pm25_median": 1.16,
+      "stats": {
+        "PM1.0": {
+          "median": 46.0,
+          "min": 39.0,
+          "max": 431.0,
+          "max_at": "11:21:35",
+          "cv_pct": 122.3
+        },
+        "PM2.5": {
+          "median": 65.0,
+          "min": 55.0,
+          "max": 1579.0,
+          "max_at": "11:21:23",
+          "cv_pct": 189.3
+        },
+        "PM10": {
+          "median": 74.0,
+          "min": 66.0,
+          "max": 2364.0,
+          "max_at": "11:21:18",
+          "cv_pct": 208.1
+        },
+        "MQ2": {
+          "median": 137.0,
+          "min": 125.0,
+          "max": 155.0,
+          "max_at": "11:18:02",
+          "cv_pct": 5.0
+        },
+        "MQ4": {
+          "median": 285.0,
+          "min": 277.0,
+          "max": 296.0,
+          "max_at": "11:18:00",
+          "cv_pct": 1.7
+        },
+        "MQ6": {
+          "median": 265.0,
+          "min": 256.0,
+          "max": 283.0,
+          "max_at": "11:14:46",
+          "cv_pct": 2.4
+        },
+        "MQ7": {
+          "median": 236.0,
+          "min": 229.0,
+          "max": 253.0,
+          "max_at": "11:18:02",
+          "cv_pct": 2.1
+        },
+        "MQ8": {
+          "median": 294.0,
+          "min": 284.0,
+          "max": 309.0,
+          "max_at": "11:14:46",
+          "cv_pct": 1.8
+        },
+        "MQ131": {
+          "median": 187.0,
+          "min": 176.0,
+          "max": 209.0,
+          "max_at": "11:14:09",
+          "cv_pct": 3.6
+        },
+        "MQ135": {
+          "median": 284.0,
+          "min": 276.0,
+          "max": 300.0,
+          "max_at": "11:14:11",
+          "cv_pct": 1.8
+        },
+        "Temperature_C": {
+          "median": 41.9,
+          "min": 41.1,
+          "max": 44.2,
+          "max_at": "11:21:47",
+          "cv_pct": 2.4
+        },
+        "Humidity_Percent": {
+          "median": 38.1,
+          "min": 32.4,
+          "max": 41.4,
+          "max_at": "11:14:09",
+          "cv_pct": 6.0
+        }
+      }
+    }
+  }
+}

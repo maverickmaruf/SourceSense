@@ -40,7 +40,8 @@ async def client(monkeypatch):
 def pkt(second, **over):
     p = {"node_id": 30, "Timestamp": f"2026-12-06T14:20:{second:02d}Z",
          "Temperature_C": 28.4, "Humidity_Percent": 61.2, "PM1.0": 18.0, "PM2.5": 34.0, "PM10": 52.0,
-         "MQ2": 310.25, "MQ7": 220.5, "MQ135": 280.75}
+         # Node 30's own gas readings (2026-12-09 room tests): MQ-7 dead, MQ-2/MQ-135 low.
+         "MQ2": 62.5, "MQ7": 0.0, "MQ135": 7.0}
     p.update(over)
     return p
 
@@ -74,8 +75,9 @@ async def test_null_humidity_uses_last_valid_and_is_flagged(client):
 
 
 async def test_null_humidity_without_history_uses_model_without_humidity(client):
-    """A dead DHT22 must not block classification: the synthetic model's
-    no-humidity twin runs instead (no humidity value is invented)."""
+    """A dead DHT22 must not block classification: node 30's own model does
+    not use humidity (other nodes get the reference model's no-humidity twin);
+    no humidity value is invented."""
     from app.routers import readings as readings_router
     readings_router._node_context.pop(30, None)  # fresh node: no earlier humidity
     r = await client.post("/api/v1/readings", json=pkt(20, Humidity_Percent=None))

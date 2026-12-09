@@ -53,6 +53,11 @@ CLASS_PM_FACTOR = 2.0   # PM more than this times the clean class's training max
 _PRETTY = {"pm2_5": "PM2.5", "pm10": "PM10", "mq2": "MQ2", "mq7": "MQ7", "mq135": "MQ135", "humidity": "humidity"}
 
 MODEL_CARD_PATH = MODEL_PATH.parent / "model_card.json"
+# Models trained on one node's own labelled recordings (app.ml.train_real
+# --promote --node-model ID): node_models/node_<ID>/model.pkl + model_card.json.
+# Readings from that node use it; every other node uses the reference model.
+NODE_MODELS_DIR = MODEL_PATH.parent / "node_models"
+_node_bundles: dict = {}
 
 
 def load_or_train_model():
@@ -163,6 +168,106 @@ def get_training_envelope() -> dict:
     return _envelope
 
 
+def get_node_bundle(node_id: Optional[int]) -> Optional[tuple]:
+    """(model, card) trained for this node, or None. A card whose hash does not match its model is ignored."""
+    if node_id is None:
+        return None
+    if node_id not in _node_bundles:
+        import json
+        d = NODE_MODELS_DIR / f"node_{int(node_id)}"
+        bundle = None
+        if (d / "model.pkl").exists() and (d / "model_card.json").exists():
+            try:
+                card = json.loads((d / "model_card.json").read_text(encoding="utf-8"))
+                if card.get("model_sha256_12") == _file_hash(d / "model.pkl"):
+                    bundle = (joblib.load(d / "model.pkl"), card)
+                else:
+                    logger.warning("Node %s model card does not match its model file; not used", node_id)
+            except Exception as e:  # pragma: no cover
+                logger.warning("Could not load node %s model (%s)", node_id, e)
+        _node_bundles[node_id] = bundle
+    return _node_bundles[node_id]
+
+
+def get_node_model_card(node_id: int) -> Optional[dict]:
+    bundle = get_node_bundle(node_id)
+    return bundle[1] if bundle else None
+
+
+def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidity, quality_flags: dict) -> dict:
+    """
+    Classify with a node's own model. It reads only the columns its card lists,
+    so a channel it was trained without (node 30's dead MQ-7, or humidity) is
+    not a reason to refuse. Same guards as the reference path: saturated or
+    unusable channels the model needs, values outside the training range, and
+    a 'clean' vote with PM far above the clean recordings.
+    """
+    from app.ml.features import named_features
+    feats = list(card["features"])
+    needed_mq = {k for k in mq_vals if k in feats or f"{k}_floored" in feats}
+    usable, unusable, saturated = split_mq_channels({k: mq_vals[k] for k in needed_mq}, quality_flags)
+    # A floored channel reading ~0 is inside its no-source band (node 30's MQ-135
+    # sat at 0-0.3 in room air after the box test), so it is used as "no gas
+    # source", with a note: a dead sensor would read the same.
+    notes = []
+    for k in list(unusable):
+        if f"{k}_floored" in feats and quality_flags.get(k) != "failed_read" and mq_vals.get(k) is not None:
+            notes.append(f"{_PRETTY[k]} reads about 0, taken as no gas source (a disconnected sensor reads the same)")
+            del unusable[k]
+    problems = list(saturated) + list(unusable.values())
+    if "pm1_pm25_ratio" in feats and pm1_0 is None:
+        problems.append("no PM1.0 in this sample (the model uses the PM1/PM2.5 share)")
+    if ("pm10" in feats or "pm10_pm25_ratio" in feats) and pm10 is None:
+        problems.append("no usable PM10 in this sample")
+    if "humidity" in feats and humidity is None:
+        problems.append("no humidity in this sample (DHT22)")
+    env = card.get("feature_ranges") or {}
+    for name, val in {"pm2_5": pm2_5, "pm10": pm10, "humidity": humidity, **usable}.items():
+        if val is None or name not in env:
+            continue
+        lo, hi = env[name]
+        if val > hi:
+            problems.append(f"{_PRETTY[name]} {val:.0f} is above the training range (max {hi:.0f})")
+        elif val < lo:
+            problems.append(f"{_PRETTY[name]} {val:.0f} is below the training range (min {lo:.0f})")
+    if problems:
+        return _abstain("Source not judged: " + "; ".join(problems) + ".", card, input_problems=problems)
+
+    values = named_features(pm1_0, pm2_5, pm10, mq_vals.get("mq2", 0.0), mq_vals.get("mq7", 0.0),
+                            mq_vals.get("mq135", 0.0), humidity, card.get("gas_floor"))
+    x = np.array([[values[f] for f in feats]], dtype=np.float64)
+    proba = model.predict_proba(x)[0]
+    i = int(np.argmax(proba))
+    confidence = round(float(proba[i]), 4)
+    probs = {str(c): round(float(p), 4) for c, p in zip(model.classes_, proba)}
+    threshold = float(card.get("abstain_threshold") or 0.30)
+    if confidence < threshold:
+        top = sorted(probs.items(), key=lambda kv: -kv[1])[:2] + [("none", 0.0)]
+        return _abstain(
+            f"Source unclear: best match {top[0][0].replace('_', ' ')} at {top[0][1]:.0%}, "
+            f"next {top[1][0].replace('_', ' ')} at {top[1][1]:.0%} (needs {threshold:.0%}).",
+            card, confidence=confidence, all_probabilities=probs)
+    label = str(model.classes_[i])
+    cap = (card.get("class_pm_max") or {}).get("clean", {}) if label == "clean" else {}
+    for key, val in (("pm2_5", pm2_5), ("pm10", pm10)):
+        if cap.get(key) and val is not None and val > CLASS_PM_FACTOR * cap[key]:
+            return _abstain(
+                f"Source unclear: the model leans to clean, but {_PRETTY[key]} {val:.0f} is far above "
+                f"the clean recordings (max {cap[key]:.0f}).",
+                card, confidence=confidence, all_probabilities=probs)
+    return {
+        "label": label,
+        "confidence": confidence,
+        "model_version": card.get("model_version"),
+        "validated": card.get("status") == "validated",
+        "pm_ratio_used": values["pm10_pm25_ratio"] != RATIO_UNDEFINED_SENTINEL,
+        "all_probabilities": probs,
+        "node_model": True,
+        "features_used": feats,
+        **({"input_notes": notes} if notes else {}),
+    }
+
+
 def _get_twin(dropped: tuple[str, ...]):
     """
     Same training rows and forest settings, without the `dropped` feature
@@ -259,16 +364,31 @@ def classify(
     mq6: Optional[float] = None,
     mq8: Optional[float] = None,
     mq131: Optional[float] = None,
+    pm1_0: Optional[float] = None,
+    node_id: Optional[int] = None,
 ) -> dict:
     """
     Classify a sensor reading using the 7-feature ESP32 schema (MQ2, MQ7, MQ135).
     Substitutes 0 for failed MQ channels. Legacy mq4/mq6/mq8/mq131 args are
     accepted for backward compatibility and ignored by the 7-feature model.
 
+    A node with its own trained model (see get_node_bundle) is classified
+    with that model instead.
+
     Returns
     -------
     dict: label, confidence, pm_ratio_used (bool), all_probabilities (dict)
     """
+    bundle = get_node_bundle(node_id)
+    if bundle is not None:
+        model, card = bundle
+        if pm2_5 is None:
+            return _abstain("No PM2.5 in this sample, so the source cannot be judged.", card,
+                            missing_inputs=["PM2.5"])
+        pm10_use = None if quality_flags.get("pm10") == "failed_read" else pm10
+        return _classify_node(model, card, pm1_0, pm2_5, pm10_use,
+                              {"mq2": mq2, "mq7": mq7, "mq135": mq135}, humidity, quality_flags)
+
     card = get_model_card()
 
     # No particulate data (sensor fault, stale frame): nothing to classify.
@@ -383,6 +503,7 @@ def reload_model() -> None:
     global _model, _model_card
     _model = None
     _model_card = None
+    _node_bundles.clear()
     _reset_envelope()
 
 

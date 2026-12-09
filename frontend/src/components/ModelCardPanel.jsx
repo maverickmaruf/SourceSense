@@ -41,14 +41,17 @@ function ConfusionMatrix({ labels, matrix }) {
   );
 }
 
-/** Shows what the deployed source classifier was trained on and how it was validated. */
-export default function ModelCardPanel() {
+/**
+ * Shows what the deployed source classifier was trained on and how it was validated.
+ * With nodeId: that node's own model when it has one (its readings use it).
+ */
+export default function ModelCardPanel({ nodeId }) {
   const [card, setCard] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    api.getModelCard().then(setCard).catch(e => setError(e.message));
-  }, []);
+    api.getModelCard(nodeId).then(setCard).catch(e => setError(e.message));
+  }, [nodeId]);
 
   if (error) return <div className="glass-card p-4 text-xs text-rose-700">Model card unavailable: {error}</div>;
   if (!card) return <div className="glass-card p-4 text-xs text-slate-500">Loading model card…</div>;
@@ -65,7 +68,9 @@ export default function ModelCardPanel() {
     <div className="glass-card p-4 space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
         {validated ? <BadgeCheck size={16} className="text-emerald-600" /> : <ShieldQuestion size={16} className="text-amber-600" />}
-        <h3 className="text-sm font-bold text-slate-800">Source classifier · model card</h3>
+        <h3 className="text-sm font-bold text-slate-800">
+          Source classifier · model card{card.node_ids?.length ? ` · node ${card.node_ids.join(', ')}` : ''}
+        </h3>
         <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${validated
           ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-800'}`}>
           {validated ? 'Validated on held-out sessions' : card.status === 'insufficient_data' ? 'Not enough real data yet' : unvalidatedText}
@@ -123,7 +128,9 @@ export default function ModelCardPanel() {
             ))}
           </div>
           <div className="text-[10.5px] text-slate-500">
-            Test set: {card.test.sessions} sessions ({card.test.readings} readings), recorded after the {card.train.sessions} training sessions.
+            Test set: {card.test.sessions} sessions ({card.test.readings} readings), held out from the {card.train.sessions} training sessions
+            {card.train.augmented_rows ? ` (plus ${card.train.augmented_rows} augmented training-only rows)` : ''}.
+            {card.served_model ? ` ${card.served_model}` : ''}
             Data {card.date_range?.[0]?.slice(0, 10)} to {card.date_range?.[1]?.slice(0, 10)}.
           </div>
           <ConfusionMatrix labels={ev.confusion_matrix.labels} matrix={ev.confusion_matrix.rows_true_cols_pred} />
@@ -135,7 +142,7 @@ export default function ModelCardPanel() {
           {Object.entries(card.class_status).map(([l, s]) => (
             <span key={l} title={s.reason || ''} className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${s.evaluated
               ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
-              {l}: {s.sessions} sessions{s.evaluated ? '' : ' · not evaluated'}
+              {l}: {s.sessions} session{s.sessions === 1 ? '' : 's'}{s.evaluated ? (s.method === 'time_block' ? ' · tested on last block' : '') : ' · not evaluated'}
             </span>
           ))}
         </div>
