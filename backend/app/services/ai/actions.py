@@ -123,7 +123,7 @@ def assess_situation(
     forecast_30m: Optional[float],
     humidity: Optional[float],
     timestamp: Optional[datetime],
-    tz_name: str = "Asia/Kolkata",
+    tz_name: str = "Asia/Dhaka",
 ) -> Situation:
     level, name = severity_for_aqi(aqi)
     hour = _local_hour(timestamp, tz_name)

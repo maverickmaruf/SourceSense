@@ -207,7 +207,7 @@ export default function Dashboard() {
           eyebrow={greeting()}
           title="Air quality overview"
           description={selectedNode
-            ? `Showing ${selectedNode.name} · Powai, Mumbai · ${liveCount} of ${nodes.length} nodes live`
+            ? `Showing ${selectedNode.name} · Dhaka · ${liveCount} of ${nodes.length} nodes live`
             : 'Waiting for nodes to report'}
           actions={nodes.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -333,7 +333,7 @@ export default function Dashboard() {
           {/* Right Column (5 cols): Action Command Center */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             {/* 3D Action Window */}
-            <div className="h-[370px] shrink-0">
+            <div className="h-[310px] shrink-0">
               <ActionWindow
                 classifierLabel={currentReading?.classifier_label}
                 isRelayOn={currentReading?.relay_state}
@@ -345,12 +345,9 @@ export default function Dashboard() {
               />
             </div>
 
-            {/* Cloud action plan: fixed height so the row never jumps */}
-            <div className="h-[380px] shrink-0">
-              <ActionPropertiesCard
-                reading={currentReading}
-                selectedNode={selectedNode}
-              />
+            {/* Action status (running / held + conditions): fixed height so the row never jumps */}
+            <div className="h-[440px] shrink-0">
+              <ActionPropertiesCard reading={currentReading} />
             </div>
           </div>
         </div>
@@ -358,7 +355,7 @@ export default function Dashboard() {
         {/* ── Secondary Row: 4-Card Intelligence & Vitals ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: CPCB AQI Matrix */}
-          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-amber-500" />
@@ -379,7 +376,7 @@ export default function Dashboard() {
           </div>
 
           {/* Card 2: TinyML Source Classification */}
-          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-violet-500" />
@@ -448,7 +445,7 @@ export default function Dashboard() {
           </div>
 
           {/* Card 3: 30-minute AQI outlook */}
-          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-indigo-500" />
@@ -462,7 +459,7 @@ export default function Dashboard() {
           </div>
 
           {/* Card 4: Sensor Trust & Quality Score */}
-          <div className="tech-card flex flex-col md:h-[320px] bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+          <div className="tech-card flex flex-col md:h-[320px]">
             <div className="tech-card-header">
               <span className="tech-card-title">
                 <span className="tech-card-title-dot bg-emerald-500" />

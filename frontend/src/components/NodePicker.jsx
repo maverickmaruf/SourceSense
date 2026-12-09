@@ -5,7 +5,7 @@ import { getAQIInfo } from '../utils/aqiColors';
 import { isPhysicalNode } from '../utils/nodeKind';
 
 // Short, scannable label for a node, plus an optional tag and place.
-// "Live ESP32 node (physical) · IIT Bombay" -> { short: "ESP32 node", place: "IIT Bombay" }
+// "Live ESP32 node (physical) · Dhaka" -> { short: "ESP32 node", place: "Dhaka" }
 // "Kanjurmarg station (sensor fault)"      -> { short: "Kanjurmarg station", tag: "Sensor fault" }
 const ABBREV = [
   [/\bindustrial estate\b/i, 'Ind. Estate'],

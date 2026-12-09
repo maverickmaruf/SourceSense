@@ -873,3 +873,8 @@ button:active:not(:disabled), a[role='button']:active, .tech-btn:active {
   background: rgba(254, 243, 199, 0.8);
   border: 1px solid rgba(252, 211, 77, 0.6);
 }
+
+/* Action status: the continuous-time bar breathes while it fills */
+.ss-fill-pulse { animation: ss-fill-pulse 1.6s ease-in-out infinite; }
+@keyframes ss-fill-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .ss-fill-pulse { animation: none; } }

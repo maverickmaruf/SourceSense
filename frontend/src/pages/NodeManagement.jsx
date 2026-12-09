@@ -12,8 +12,8 @@ function NodeForm({ initial, onSave, onCancel }) {
   const [form, setForm] = useState(
     initial || {
       name: '',
-      location_lat: 19.1197,
-      location_lon: 72.9081,
+      location_lat: 23.8103,
+      location_lon: 90.4125,
       description: '',
       site_manager_name: '',
       site_manager_email: '',
@@ -231,7 +231,7 @@ export default function NodeManagement() {
         <PageHeader
           eyebrow="Nodes"
           title="Sensor nodes, health and calibration"
-          description="Which nodes are live, how complete their data is, and each node's thresholds and humidity-correction coefficients. Simulated nodes come from the built-in Powai city simulator."
+          description="Which nodes are live, how complete their data is, and each node's thresholds and humidity-correction coefficients. Simulated nodes come from the built-in Dhaka city simulator."
           badges={(
             <>
               <span className="tech-badge tech-badge-clean">{physicalCount} physical</span>
