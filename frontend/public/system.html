@@ -280,15 +280,15 @@
       <div class="chips" style="margin-top:10px">
         <span class="chip ok"><span class="dot"></span>Real hardware node (ESP32, id 30)</span>
         <span class="chip sim"><span class="dot"></span>27 simulated Dhaka nodes</span>
-        <span class="chip warn"><span class="dot"></span>Classifier trained on synthetic data</span>
-        <span class="chip"><span class="dot"></span>191 backend tests passing</span>
+        <span class="chip warn"><span class="dot"></span>Classifier: real Dhaka PM + public data, not yet field‑validated</span>
+        <span class="chip"><span class="dot"></span>194 backend tests passing</span>
       </div>
     </div>
     <div class="facts">
       <div class="fact"><b>5 sensors</b><span>PMS7003, DHT22, MQ‑2, MQ‑7, MQ‑135</span></div>
       <div class="fact"><b>5 s</b><span>sample interval on the node (both firmware variants)</span></div>
       <div class="fact"><b>7 features</b><span>PM ratio, PM2.5, PM10, MQ‑2, MQ‑7, MQ‑135, RH</span></div>
-      <div class="fact"><b>6 classes</b><span>+ “unknown” when the model abstains</span></div>
+      <div class="fact"><b>7 classes</b><span>+ “unknown” when the model abstains</span></div>
       <div class="fact"><b>6 conditions</b><span>checked before any cloud action runs</span></div>
       <div class="fact"><b>5 agencies</b><span>dust, traffic, fire, regulator, public health</span></div>
     </div>
@@ -423,7 +423,7 @@
         <li><b>Store and forward:</b> every sample goes into a RAM queue of 360 samples (30 min at 5 s) and leaves only on a 2xx answer. Up to 6 queued packets are resent per loop, oldest first.</li>
         <li><b>Real time stamps:</b> samples taken before the clock is set are back‑dated from <code>millis()</code>. If NTP is blocked (common on campus Wi‑Fi), the node reads the server’s HTTP <code>Date</code> header from <code>/health</code>.</li>
         <li><b>Safe retries:</b> the server stores one copy of an exact repeat and answers <code>"duplicate"</code>. A 4xx other than 401/408/429 is dropped and logged instead of blocking the queue.</li>
-        <li><b>Local inference:</b> the node also runs the random forest exported to C (<code>model.h</code>, via micromlgen) and a local AQI. Both are only printed to the serial log; the cloud recomputes everything.</li>
+        <li><b>Local inference:</b> the node also runs a compact 30‑tree copy of the forest exported to C (<code>model.h</code>, via micromlgen; 84.8 % on the same held‑out rows) and a local AQI. Both are only printed to the serial log; the cloud recomputes everything.</li>
         <li><b>Secrets:</b> Wi‑Fi, server URL, node id and device key live in a git‑ignored <code>secrets.h</code>. HTTPS or plain HTTP is picked from the URL prefix.</li>
       </ul>
       <div class="where">From <a class="p" data-p="edge_device/EdgeNode/EdgeNode.ino"></a><a class="p" data-p="edge_device/EdgeNode_BandwidthSaver/EdgeNode_BandwidthSaver.ino"></a><a class="p" data-p="edge_device/EdgeNode/secrets.example.h"></a><a class="p" data-p="backend/export_tinyml.py"></a></div>
@@ -531,16 +531,22 @@ RH is capped at 90 %. κ = 0.33 by default.</code></pre>
 <section class="s" id="classifier" data-title="Source classifier">
   <div class="eyebrow">Cloud · step 8 · the one machine‑learning model</div>
   <h2>Source classifier</h2>
-  <p class="lead">A scikit‑learn random forest (120 trees, max depth 10, balanced class weights) picks one of six sources from seven features. It was trained only on <b>synthetic</b> data: 600 rows per class drawn from the value ranges below, seed 42. No accuracy on real air is claimed; <code>GET /api/v1/classifier/model-card</code> reports it as <code>unvalidated</code>.</p>
+  <p class="lead">A scikit‑learn random forest (120 trees, max depth 10, min 5 rows per leaf, balanced class weights) picks one of seven sources from seven features. There are no labelled field recordings from the node yet, so the training rows (600 per class) are generated, but each part of a row comes from public open data: <b>every PM2.5 value is a real hour measured in Dhaka</b>. On held‑out rows built from later Dhaka years it scores <b>85.4 % accuracy, macro F1 0.854</b>. That is not a field accuracy: <code>GET /api/v1/classifier/model-card</code> still reports <code>unvalidated</code> until labelled node sessions are evaluated.</p>
 
-  <div class="glass card tw">
-    <h3>The synthetic “signatures” it learned</h3>
+  <div class="grid3">
+    <div class="glass card"><div class="eyebrow">Real data</div><h3>US Embassy Dhaka PM2.5</h3><p class="small">48,759 hourly values from the beta‑attenuation monitor, 2019 to March 2025, via the OpenAQ archive. Each row’s PM2.5 (or background PM2.5) is one of these hours. Public domain; OpenAQ CC BY 4.0.</p></div>
+    <div class="glass card"><div class="eyebrow">Real data</div><h3>Bangladesh DoE CAMS ratios</h3><p class="small">Seasonal PM2.5/PM10 at Agargaon, Farmgate and Darus‑Salam (<i>Ambient Air Quality in Bangladesh 2018–2023</i>, Table 4‑3), so PM10/PM2.5 is 1.32 to 2.0 by season. Then a PMS7003 coarse under‑count (Kuula et al. 2020).</p></div>
+    <div class="glass card"><div class="eyebrow">Real data</div><h3>UCI Air Quality</h3><p class="small">A road‑side tin‑oxide CO sensor next to a reference analyzer responds as CO<sup>0.22</sup> (r = 0.85). This sets how far MQ‑7 rises in traffic. Only statistics are stored; CC BY 4.0.</p></div>
+  </div>
+
+  <div class="glass card mt tw">
+    <h3>How each class is built</h3>
     <table class="t">
-      <thead><tr><th>Class</th><th class="num">PM2.5</th><th class="num">PM10</th><th class="num">MQ‑2</th><th class="num">MQ‑7</th><th class="num">MQ‑135</th><th class="num">RH %</th><th>Idea</th></tr></thead>
+      <thead><tr><th>Class</th><th>PM (real Dhaka hours)</th><th>Local source added</th><th>Gas sensors</th><th class="num">RH %</th><th class="num">Held‑out recall</th></tr></thead>
       <tbody id="sigBody"></tbody>
     </table>
-    <p class="tiny muted">Uniform ranges from <code>_generate_synthetic_data</code>. MQ values are on the 10‑bit ADC scale. PM10 for most classes is PM2.5 times a ratio range (shown as the resulting span). Feature order: <code>[pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ7, MQ135, humidity]</code>; the ratio is −1 when PM2.5 is 0.</p>
-    <div class="where">From <a class="p" data-p="backend/app/ml/train_classifier.py"></a><a class="p" data-p="backend/app/ml/features.py"></a><a class="p" data-p="backend/app/services/classifier.py"></a></div>
+    <p class="tiny muted">Training rows draw PM from 2019–2022 hours (seed 42), test rows from 2023–2025 hours (seed 7, 2,100 rows). MQ background (10‑bit ADC): MQ‑2 40–200, MQ‑7 40–220, MQ‑135 25–200, which covers node 30’s own baseline on 2026‑12‑09. The smoke, VOC and industrial gas multipliers are engineering assumptions, and the model card lists them as such. Feature order: <code>[pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ7, MQ135, humidity]</code>.</p>
+    <div class="where">From <a class="p" data-p="backend/app/ml/train_classifier.py"></a><a class="p" data-p="backend/app/ml/reference_data/SOURCES.md"></a><a class="p" data-p="backend/app/ml/model_card.json"></a><a class="p" data-p="backend/app/services/classifier.py"></a></div>
   </div>
 
   <div class="grid2 mt">
@@ -549,9 +555,9 @@ RH is capped at 90 %. κ = 0.33 by default.</code></pre>
       <p class="small">A forest cannot extrapolate, so <code>classify()</code> checks the inputs before trusting a vote. It returns <code>unknown</code> with a plain reason, which becomes the action reason on the dashboard:</p>
       <ol class="small">
         <li><b>No PM2.5</b> in the sample: nothing to judge.</li>
-        <li><b>No humidity</b>: uses a twin forest trained on the same data without humidity (only while the model is the synthetic one).</li>
+        <li><b>No humidity</b>: uses a twin forest trained on the same rows without humidity (only while the model is the reference‑data one).</li>
         <li><b>MQ channel failed</b> (0), <b>saturated</b> (≥ 1015 of 1023: above the ADC range, check the divider), or <b>dead</b> (≤ 15: unplugged or no heater power).</li>
-        <li><b>Outside the training range</b>: any input more than 10 % of the span beyond the synthetic data.</li>
+        <li><b>Outside the training range</b>: any input more than 10 % of the span beyond the training rows (for example PM2.5 above 550).</li>
         <li><b>No clear winner</b>: top vote below 30 %.</li>
         <li><b>“Clean” at high PM</b>: a clean vote while PM is more than 2× the clean class’s training maximum.</li>
       </ol>
@@ -579,22 +585,21 @@ RH is capped at 90 %. κ = 0.33 by default.</code></pre>
     <div class="glass card">
       <h3>The path to a real, validated model</h3>
       <ol class="small">
-        <li>On the dashboard, start a <b>labelled session</b> on the physical node with one of the six model labels or the proposed new class <code>cooking_smoke</code>. Every reading during it is tagged.</li>
+        <li>On the dashboard, start a <b>labelled session</b> on the physical node with one of the seven model labels or the proposed new class <code>cooking_smoke</code>. Every reading during it is tagged.</li>
         <li><code>GET /api/v1/classifier/dataset.csv</code> exports finished sessions.</li>
         <li><code>python -m app.ml.train_real</code> holds out whole <b>sessions</b> (not random rows, which leak), trims session edges, tunes the abstain threshold with grouped cross‑validation, compares against a majority baseline, and reports per‑class F1 with a bootstrap interval.</li>
-        <li>With <code>--promote</code> (or <code>POST /classifier/retrain?promote=true</code>, admin only) a validated model and its model card replace the synthetic one.</li>
+        <li>With <code>--promote</code> (or <code>POST /classifier/retrain?promote=true</code>, admin only) a validated model and its model card replace the current one.</li>
       </ol>
       <div class="where">From <a class="p" data-p="backend/app/ml/train_real.py"></a><a class="p" data-p="backend/app/routers/label_sessions.py"></a><a class="p" data-p="backend/app/ml/labels.py"></a><a class="p" data-p="docs/classifier-validation.md"></a></div>
     </div>
     <div class="glass card">
-      <h3>Weak spot: Dhaka winter haze</h3>
-      <p class="small">Typical winter haze (PM2.5 100 to 300 with quiet gas sensors) is not inside any synthetic class: “humid haze” was generated with PM2.5 10 to 40 and RH 80 to 100. What the deployed model does with it, checked on this branch with <code>model.pkl</code>:</p>
-      <table class="t"><thead><tr><th class="num">PM2.5</th><th class="num">PM10</th><th>Result (MQ 140/110/160, RH 72 %)</th></tr></thead><tbody>
-        <tr><td class="num">120</td><td class="num">170</td><td>construction_dust, 34 %</td></tr>
-        <tr><td class="num">180</td><td class="num">260</td><td>construction_dust, 34 %</td></tr>
-        <tr><td class="num">250</td><td class="num">330</td><td>unknown: PM2.5 above the training range (max 231)</td></tr>
+      <h3>Dhaka winter haze now has its own class</h3>
+      <p class="small">City‑wide winter haze (high fine PM, gas sensors at background) used to fall outside every class: it came back as <code>unknown</code>, or below PM2.5 231 as a weak “construction dust” vote. It is now <code>regional_haze</code>, answered with a public health advisory, not a local crew. Checked with <code>model.pkl</code> on this branch:</p>
+      <table class="t"><thead><tr><th class="num">PM2.5</th><th class="num">PM10</th><th>MQ‑2 / 7 / 135, RH</th><th>Result</th></tr></thead><tbody>
+        <tr><td class="num">159</td><td class="num">183</td><td>60 / 159 / 36, 52 % (node 30, 2026‑12‑09)</td><td>regional_haze, 61 %</td></tr>
+        <tr><td class="num">120</td><td class="num">170</td><td>140 / 110 / 160, 72 %</td><td>regional_haze, 66 % (was construction dust)</td></tr>
+        <tr><td class="num">250</td><td class="num">330</td><td>140 / 110 / 160, 72 %</td><td>regional_haze, 56 % (was unknown)</td></tr>
       </tbody></table>
-      <p class="small">Above the range it abstains honestly. Below it, the forest passes the 30 % bar with a weak and probably wrong “construction dust” vote. On an instant node with high trust, 34 % × trust can clear the 25 % combined‑confidence gate, so a dust order could be dispatched for haze. The real fix is labelled sessions from the node; a stricter abstain threshold is a stop‑gap.</p>
     </div>
   </div>
 </section>
@@ -643,6 +648,7 @@ outlook = max(0, now + change)</code></pre>
           <option value="waste_burning" selected>waste_burning</option>
           <option value="industrial_emissions">industrial_emissions</option>
           <option value="humid_haze">humid_haze</option>
+          <option value="regional_haze">regional_haze</option>
           <option value="clean">clean</option>
           <option value="unknown">unknown (abstained)</option>
         </select></div>
@@ -691,6 +697,7 @@ outlook = max(0, now + change)</code></pre>
         <tr><td>waste_burning</td><td><code>FIRE_DISPATCH</code></td><td>Open‑burning response</td><td>fire_control</td><td>Sanitation; fire service if Poor+ or night (22–6); ward office if rising</td></tr>
         <tr><td>industrial_emissions</td><td><code>INDUSTRY_INSPECTION</code></td><td>Industrial emission inspection</td><td>industry_control</td><td>Environmental regulator; stack inspection if Poor+ or rising</td></tr>
         <tr><td>humid_haze</td><td><code>HEALTH_ADVISORY</code></td><td>Public health advisory</td><td>public_health</td><td>Public health office (priority capped at MEDIUM)</td></tr>
+        <tr><td>regional_haze</td><td><code>HEALTH_ADVISORY</code></td><td>Public health advisory</td><td>public_health</td><td>Public health office (city‑wide advisory) and city environment desk (compare with neighbouring nodes and DoE CAMS); priority capped at MEDIUM</td></tr>
         <tr><td>clean / unknown</td><td><code>NONE</code></td><td>No action</td><td>–</td><td>Unknown also needs operator review</td></tr>
       </tbody>
     </table>
@@ -844,7 +851,7 @@ outlook = max(0, now + change)</code></pre>
 <section class="s" id="testing" data-title="Testing &amp; CI">
   <div class="eyebrow">Quality</div>
   <h2>Testing and CI</h2>
-  <p class="lead"><b>191 backend tests pass</b> (pytest, run on this branch before publishing this page). GitHub Actions runs them on every push and pull request on Python 3.11, and lints and builds the frontend on Node 22.</p>
+  <p class="lead"><b>194 backend tests pass</b> (pytest, run on this branch before publishing this page). GitHub Actions runs them on every push and pull request on Python 3.11, and lints and builds the frontend on Node 22.</p>
   <div class="glass card tw">
     <table class="t">
       <thead><tr><th>Test file</th><th>What it guards</th></tr></thead>
@@ -873,12 +880,13 @@ outlook = max(0, now + change)</code></pre>
   <div class="board">
     <div class="glass col"><h3><span class="chip ok"><span class="dot"></span>Working</span></h3>
       <div class="item"><b>End‑to‑end pipeline</b><span>Node or simulator → checks → correction → AQI → class → outlook → gate → event → dashboard, covered by integration tests.</span></div>
+      <div class="item"><b>Classifier on real Dhaka PM</b><span>Real hourly PM2.5, DoE ratios, UCI CO law; held‑out by year; regional haze recognised.</span></div>
       <div class="item"><b>Honest missing data</b><span>Nulls from firmware, flags in the cloud, abstain reasons on screen.</span></div>
       <div class="item"><b>Firmware resilience</b><span>Store and forward, duplicate guard, clock fallback, two upload policies.</span></div>
       <div class="item"><b>Operator controls</b><span>Device and admin keys, control modes, per‑class webhooks, CSV export.</span></div>
     </div>
     <div class="glass col"><h3><span class="chip warn"><span class="dot"></span>Not validated yet</span></h3>
-      <div class="item"><b>Source accuracy</b><span>Synthetic training only; no real labelled sessions recorded yet.</span></div>
+      <div class="item"><b>Source accuracy in the field</b><span>85 % is on generated rows from later Dhaka years; no labelled node sessions recorded yet.</span></div>
       <div class="item"><b>PM accuracy</b><span>No co‑location with a reference monitor yet; κ is a literature value.</span></div>
       <div class="item"><b>Gas sensors</b><span>Raw ADC, no ppm or R<sub>s</sub>/R<sub>0</sub> calibration.</span></div>
       <div class="item"><b>Outlook error</b><span>Trend projection; error never measured.</span></div>
@@ -888,7 +896,6 @@ outlook = max(0, now + change)</code></pre>
       <div class="item"><b>Hardware power</b><span>Node restarts on the full circuit; needs a separate sensor supply.</span></div>
       <div class="item"><b>No agency connected</b><span>Dispatches are <code>logged_only</code> unless a webhook is set.</span></div>
       <div class="item"><b>In‑memory state</b><span>Trust, timers and the dispatch log reset on restart; one process only.</span></div>
-      <div class="item"><b>Haze mislabelled</b><span>Haze below PM2.5 231 gets a weak “construction dust” vote that can pass the gate.</span></div>
       <div class="item"><b>Edge AQI scale</b><span>Firmware uses US EPA breakpoints, the cloud CPCB.</span></div>
       <div class="item"><b>Cost model</b><span>The economics router exists but is not mounted; parts cost per node still to be filled in.</span></div>
       <div class="item"><b>Hidden pages</b><span>Validation and Impact work by URL but are not in the navbar.</span></div>
@@ -975,7 +982,7 @@ outlook = max(0, now + change)</code></pre>
     meteo: ['Open‑Meteo', 'Free air‑quality model API. When reachable, simulated nodes take PM2.5/PM10 from it for their coordinates (cached 15 min). These are modelled values, not measurements, and are never used for the physical node.', ['backend/city_sensors.py']],
     auth: ['Device key check + duplicate guard', 'Checks X‑Device‑Key for the node when protection is on (401 missing, 403 wrong). Unknown node ids are auto‑created. A resent packet with the same node, time and values returns "duplicate" and is stored once.', ['backend/app/security.py', 'backend/app/routers/readings.py']],
     clean: ['Validate + correct', 'Quality flags (failed reads, warm‑up, glitches, gaps, nulls), substitute humidity for a glitch, then the κ‑Köhler humidity correction of PM2.5 and PM10.', ['backend/app/services/validator.py', 'backend/app/services/humidity_correction.py']],
-    ml: ['AQI + classifier', 'CPCB AQI from corrected PM. Random forest over 7 features picks one of 6 sources, or returns unknown with a reason (missing data, dead or saturated MQ, outside training range, vote < 30 %, clean at high PM).', ['backend/app/services/aqi_calculator.py', 'backend/app/services/classifier.py']],
+    ml: ['AQI + classifier', 'CPCB AQI from corrected PM. Random forest over 7 features picks one of 7 sources, or returns unknown with a reason (missing data, dead or saturated MQ, outside training range, vote < 30 %, clean at high PM).', ['backend/app/services/aqi_calculator.py', 'backend/app/services/classifier.py']],
     act: ['Forecast + action gate', 'Trust score, damped‑trend outlook for 10/20/30 min, the class‑and‑situation playbook, the persistence timer and the safety gate. Six conditions decide Running, Held or Standby.', ['backend/app/services/ai/forecast.py', 'backend/app/services/ai/actions.py', 'backend/app/services/ai/safety.py', 'backend/app/services/event_manager.py']],
     db: ['Database', 'nodes, readings, events, alerts, label_sessions, impact_runs, app_settings. SQLite locally, PostgreSQL on Render.', ['backend/app/database.py', 'backend/app/models']],
     api: ['REST API + WebSocket', 'About 40 endpoints under /api/v1, plus /ws/live/{node_id} which pushes new readings every 2 s, and /health. FastAPI serves the built dashboard and these static pages from the same origin.', ['backend/app/main.py', 'backend/app/routers/ws.py']],
@@ -1134,16 +1141,17 @@ outlook = max(0, now + change)</code></pre>
 
   // ── Classifier signatures and guards ──────────────────────────────────
   const SIG = [
-    ['construction_dust', '5–30', '50–250', '150–300', '80–150', '120–220', '40–75', 'Coarse dust: high PM10, PM10/PM2.5 ratio 4–10'],
-    ['vehicle_combustion', '20–80', '40–320 (×2–4)', '250–500', '450–850', '180–350', '30–70', 'Very high CO (MQ‑7)'],
-    ['waste_burning', '30–115', '45–345 (×1.5–3)', '480–800', '200–420', '350–580', '30–65', 'Dense smoke (MQ‑2) and VOCs (MQ‑135)'],
-    ['industrial_emissions', '70–210', '84–462 (×1.2–2.2)', '180–380', '180–400', '600–950', '30–65', 'Very high MQ‑135, high fine PM'],
-    ['humid_haze', '10–40', '10–72 (×1–1.8)', '80–150', '60–120', '80–160', '80–100', 'Humid, moderate fine PM, quiet gases'],
-    ['clean', '0–10', '0–20 (×1–2)', '50–120', '40–100', '50–110', '30–80', 'Low everything'],
+    ['clean', 'PM2.5 ≤ 15', 'none', 'background', '30–85', '100 %'],
+    ['regional_haze', 'PM2.5 ≥ 35', 'none (city‑wide)', 'background', '30–85', '97 %'],
+    ['humid_haze', 'PM2.5 10–120', 'none', 'background ×1–1.15', '85–100', '100 %'],
+    ['construction_dust', 'any hour', '+5–40 µg/m³ coarse, PM10/PM2.5 4–10', 'background ×1–1.3', '30–80', '77 %'],
+    ['vehicle_combustion', 'any hour', '+10–80 fine, ratio 1.1–1.6', 'MQ‑7 by UCI CO law (CO ×5–300); MQ‑2 ×1.3–2.2, MQ‑135 ×1.2–2', '30–80', '75 %'],
+    ['waste_burning', 'any hour', '+30–250 smoke, ratio 1.05–1.4', 'MQ‑2 ×2.5–5, MQ‑135 ×2–4, MQ‑7 ×1.3–2.5', '30–75', '72 %'],
+    ['industrial_emissions', 'any hour', '+40–200, ratio 1.2–2.0', 'MQ‑135 ×3–6, MQ‑2 and MQ‑7 ×1.2–2', '30–75', '77 %'],
   ];
-  $('#sigBody').innerHTML = SIG.map(r => `<tr><td><b>${r[0]}</b></td>${r.slice(1, 7).map(v => `<td class="num">${v}</td>`).join('')}<td class="small">${r[7]}</td></tr>`).join('');
-  // Training envelope as computed by get_training_envelope() (synthetic, 600/class, ±10 % of span)
-  const ENV = { pm2_5: [-20.98, 230.83], pm10: [-45.09, 496.1], mq2: [-24.7, 872.26], mq7: [-40.81, 930.49], mq135: [-39.94, 1039.88], humidity: [23.0, 106.99] };
+  $('#sigBody').innerHTML = SIG.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="small">${r[2]}</td><td class="small">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td></tr>`).join('');
+  // Training envelope from model_card.json feature_ranges (training rows, ±10 % of span)
+  const ENV = { pm2_5: [-48.9, 549.9], pm10: [-84.59, 947.87], mq2: [-50.07, 1031.74], mq7: [-28.61, 795.44], mq135: [-72.42, 1097.49], humidity: [23.04, 106.96] };
   const PRETTY = { pm2_5: 'PM2.5', pm10: 'PM10', mq2: 'MQ2', mq7: 'MQ7', mq135: 'MQ135', humidity: 'humidity' };
   function runC() {
     const v = k => { const x = $('#c' + k).value; return x === '' ? null : +x; };
@@ -1168,13 +1176,13 @@ outlook = max(0, now + change)</code></pre>
       }
       out = probs.length
         ? ['bad', 'unknown', 'Source not judged: ' + probs.join('; ') + '.']
-        : ['ok', 'passes the input guards', 'The forest would now vote on the server. It still abstains if the top class is below 30 %, or if it votes “clean” while PM2.5 > 19.9 or PM10 > 37.2 (2× the clean class maximum).' + (rh == null ? ' No humidity: the no‑humidity twin model would be used.' : '')];
+        : ['ok', 'passes the input guards', 'The forest would now vote on the server. It still abstains if the top class is below 30 %, or if it votes “clean” while PM2.5 > 30 or PM10 > 56.9 (2× the clean class maximum).' + (rh == null ? ' No humidity: the no‑humidity twin model would be used.' : '')];
     }
     $('#cSrv').textContent = '';
     $('#cOut').innerHTML = `<span class="chip ${out[0]}"><span class="dot"></span>${out[1]}</span><p class="small" style="margin:8px 0 0">${esc(out[2])}</p>`;
   }
-  const CXS = { haze: 'construction_dust at 34 % (next humid_haze 28 %, clean 21 %): a weak vote, see the weak spot below.', sat: 'unknown, MQ135 at full scale.', fire: 'waste_burning at 100 %.' };
-  const CX = { haze: [180, 260, 72, 140, 110, 160], sat: [60, 120, 55, 300, 250, 1020], fire: [80, 190, 45, 650, 320, 480] };
+  const CXS = { haze: 'regional_haze at 58 % (next construction_dust 15 %, vehicle_combustion 14 %).', sat: 'unknown, MQ135 at full scale.', fire: 'waste_burning at 91 %.' };
+  const CX = { haze: [180, 260, 72, 140, 110, 160], sat: [60, 120, 55, 300, 250, 1020], fire: [120, 150, 45, 650, 320, 480] };
   $$('[data-cx]').forEach(b => b.addEventListener('click', () => {
     ['Pm25', 'Pm10', 'Rh', 'Mq2', 'Mq7', 'Mq135'].forEach((k, i) => $('#c' + k).value = CX[b.dataset.cx][i]); runC();
     $('#cSrv').textContent = 'Server result for these exact values (model.pkl on this branch): ' + CXS[b.dataset.cx];
@@ -1236,6 +1244,7 @@ outlook = max(0, now + change)</code></pre>
       return [st, 'Industrial emissions detected. Sensitive groups should limit outdoor activity.'];
     }],
     humid_haze: ['HEALTH_ADVISORY', s => [[step('Public health office', 'Publish a local air-quality advisory; no single source to act on (weather-driven haze).')], `Air quality is ${s.sev} because of humid haze. Limit prolonged outdoor exertion.`]],
+    regional_haze: ['HEALTH_ADVISORY', s => [[step('Public health office', 'Publish a city-wide air-quality advisory: fine particles are high but this node sees no local source (gas sensors at background).'), step('City environment desk', 'Compare with neighbouring nodes and the DoE CAMS stations; a regional episode is handled by city-level measures, not a local crew.')], `Air quality is ${s.sev} from regional haze. Sensitive groups should stay indoors; wear a well-fitted N95 mask outside and keep windows closed.`]],
   };
   function buildPlan(label, s, conf) {
     if (s.aqi < 101) return { action: 'NONE', title: TITLES.NONE, reason: `AQI ${s.aqi} (${s.sev}), below action threshold 101.` + (s.trend === 'rising' ? ' Forecast rising; watching.' : ''), steps: [] };
