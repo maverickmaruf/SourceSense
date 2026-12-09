@@ -162,6 +162,54 @@
   table.t th { color: var(--ink-3); font-weight: 600; font-size: 12px; }
   .empty { display: none; padding: 20px; text-align: center; }
 
+
+  /* AI section */
+  .ai-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .ai-card { padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 6px; transition: transform .35s var(--ease); }
+  .ai-card:hover { transform: translateY(-3px); }
+  .ai-card .kind { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; }
+  .kind.ml { background: var(--violet-soft); color: #4c3ab0; }
+  .kind.stat { background: #e0f2fe; color: #075985; }
+  .kind.rule { background: #f1f5f9; color: #334155; }
+  .ai-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .ai-card .meta { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+  .ai-card.hide { display: none; }
+  .forest { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; padding: 20px 22px; margin-top: 14px; align-items: center; }
+  .trees { display: flex; gap: 8px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+  .tree { width: 60px; text-align: center; font-size: 11px; color: var(--ink-3); }
+  .tree .t { font-size: 30px; line-height: 1; transition: transform .4s var(--ease); }
+  .tree .v { margin-top: 4px; font-weight: 700; padding: 3px 6px; border-radius: 8px; background: #fff; border: 1px solid #ece8ff; color: var(--ink); transition: background .3s; }
+  .tree.voted .t { transform: translateY(-4px) scale(1.08); }
+  .tally { margin-top: 12px; }
+  .bar { display: grid; grid-template-columns: 130px 1fr 48px; gap: 8px; align-items: center; font-size: 12.5px; margin: 5px 0; }
+  .bar i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg,#a78bfa,#6a4ce2); transition: width .6s var(--ease); }
+  .bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) { .ai-grid, .forest { grid-template-columns: 1fr; } }
+
+
+  /* Plain words, training data, file map */
+  .plain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .plain .glass { padding: 18px; }
+  .plain .big { font-size: 30px; }
+  .plain h3 { margin: 6px 0 4px; }
+  .plain p { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
+  .flow .node { padding: 8px 12px; border-radius: 14px; background: #fff; border: 1px solid #ece8ff; font-size: 13px; }
+  .flow .node b { display: block; font-size: 13px; }
+  .flow .node code { font-size: 11px; }
+  .flow .arr { color: var(--violet); font-weight: 800; }
+  .scroll { overflow-x: auto; }
+  table.sample { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  table.sample th, table.sample td { padding: 6px 8px; border-bottom: 1px solid #eee9fb; text-align: right; white-space: nowrap; }
+  table.sample th:first-child, table.sample td:first-child { text-align: left; }
+  table.sample th { color: var(--ink-3); font-weight: 600; font-size: 11.5px; }
+  .files { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .files .glass { padding: 16px 18px; }
+  .frow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid #eee9fb; font-size: 13px; }
+  .frow:last-child { border-bottom: 0; }
+  .frow code { word-break: break-all; align-self: start; justify-self: start; }
+  @media (max-width: 900px) { .plain, .files { grid-template-columns: 1fr; } .frow { grid-template-columns: 1fr; gap: 2px; } }
+
   footer { padding: 30px 0 50px; text-align: center; font-size: 12.5px; color: var(--ink-3); }
 
   @media (max-width: 900px) {
@@ -191,9 +239,12 @@
       </a>
       <nav class="pills" aria-label="Sections">
         <a href="#how">How it works</a>
-        <a href="#try">Try the engine</a>
-        <a href="#status">What is proven</a>
-        <a href="#qa">Judge Q&amp;A</a>
+        <a href="#ai">AI</a>
+        <a href="#data">Training data</a>
+        <a href="#try">Try it</a>
+        <a href="#status">Proven</a>
+        <a href="#files">Files</a>
+        <a href="#qa">Q&amp;A</a>
       </nav>
       <a class="btn primary" href="/">Open live dashboard</a>
     </div>
@@ -211,7 +262,7 @@
         <p class="lead">SourceSense nodes measure particles, gases and humidity every 5 seconds. The cloud checks the data, computes the AQI, guesses the likely source, looks 30 minutes ahead and turns that into a plan for the right responder: sanitation, traffic police, fire service or the regulator.</p>
         <div class="chips">
           <span class="chip ok"><span class="dot"></span>Working end to end</span>
-          <span class="chip ok"><span class="dot"></span>169 automated tests pass</span>
+          <span class="chip ok"><span class="dot"></span>191 automated tests pass</span>
           <span class="chip warn"><span class="dot"></span>Classifier not yet validated on real data</span>
           <span class="chip warn"><span class="dot"></span>Reference co-location pending</span>
         </div>
@@ -222,6 +273,17 @@
         <div class="fact"><b>1</b><span>physical node live; every other node on the Dhaka map is simulated and labelled so</span></div>
         <div class="fact"><b>0</b><span>actuators on the device: it only senses, the cloud decides</span></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ── In plain words ───────────────────────────────────────────────── -->
+  <section id="plain" style="padding-top:8px">
+    <div class="eyebrow">In plain words</div>
+    <h2>Three ideas, no jargon</h2>
+    <div class="plain">
+      <div class="glass"><div class="big">👃</div><h3>A small box smells the air</h3><p>A low-cost board with a dust sensor, a humidity sensor and three gas sensors takes a reading every 5 seconds and sends it to our server over Wi-Fi.</p></div>
+      <div class="glass"><div class="big">🔎</div><h3>The server works out how bad, and why</h3><p>It checks the reading is believable, turns dust levels into the Indian AQI number, and makes an educated guess at the cause: dust, traffic, burning, factory or humid haze. If it is not sure, it says "unknown".</p></div>
+      <div class="glass"><div class="big">📋</div><h3>It tells the right people what to do</h3><p>When the air is bad, it writes a short to-do list for the team that owns that cause (for example sanitation for burning waste) plus a public warning, and logs it.</p></div>
     </div>
   </section>
 
@@ -243,6 +305,129 @@
     </div>
   </section>
 
+  <!-- ── AI we use ────────────────────────────────────────────────────── -->
+  <section id="ai">
+    <div class="eyebrow">The AI we use</div>
+    <h2>One machine-learning model, kept honest by rules</h2>
+    <p class="muted" style="margin:6px 0 0">SourceSense uses one kind of AI: a <b>random forest</b> classifier that guesses the pollution source. Everything around it is statistics or plain rules, and we label each part for what it is. There is no neural network, no deep learning and no large language model in the system.</p>
+    <div class="forest glass">
+      <div>
+        <h3>How a random forest decides, in basic terms</h3>
+        <ol style="margin:8px 0 0;padding-left:20px;color:var(--ink-2);font-size:14px">
+          <li>A <b>decision tree</b> is a chain of yes/no questions about one reading, for example "Is PM10 more than 4× PM2.5?" then "Is MQ-7 high?", ending in a source name.</li>
+          <li>Training builds <b>120 different trees</b>, each from a random slice of the examples and features, so they make different mistakes.</li>
+          <li>For a new reading every tree votes (6 are drawn here). The <b>share of votes</b> is the confidence.</li>
+          <li>If the winner has less than 30 % of the votes, or the reading looks unlike anything in training, SourceSense says <b>"unknown"</b> instead of guessing.</li>
+        </ol>
+        <p class="tiny muted" style="margin:10px 0 0">Library: scikit-learn <code>RandomForestClassifier</code> (120 trees, depth up to 10, balanced classes). Code: <code>backend/app/ml/train_classifier.py</code>, <code>services/classifier.py</code>.</p>
+      </div>
+      <div>
+        <div class="trees" id="trees"></div>
+        <div class="tally" id="tally"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <span class="tiny muted">Illustration of voting with made-up votes, not a live prediction.</span>
+          <button class="btn" id="voteBtn" type="button">Vote again</button>
+        </div>
+      </div>
+    </div>
+    <div class="filters" id="aiFilters" style="margin:16px 0 10px"></div>
+    <div class="ai-grid" id="aiGrid">
+      <div class="ai-card glass" data-kind="ml"><span class="kind ml">MACHINE LEARNING</span><h3>Source classifier</h3>
+        <p>Random forest that reads 7 features (PM10/PM2.5 ratio, PM2.5, PM10, MQ-2, MQ-7, MQ-135, humidity) and names one of 6 sources with a confidence.</p>
+        <p class="meta">Trained on synthetic source signatures, 600 examples per class. Reported as <b>unvalidated</b> until real labelled sessions are evaluated.</p></div>
+      <div class="ai-card glass" data-kind="ml"><span class="kind ml">MACHINE LEARNING</span><h3>No-humidity twin</h3>
+        <p>The same forest trained without the humidity column. It runs only when a node has never sent a valid humidity (for example a failed DHT22), instead of inventing a humidity value.</p>
+        <p class="meta">Same synthetic data and settings as the main model.</p></div>
+      <div class="ai-card glass" data-kind="ml"><span class="kind ml">MACHINE LEARNING · ON DEVICE</span><h3>TinyML copy on the ESP32</h3>
+        <p>The trained forest is converted to plain C if/else code (<code>export_tinyml.py</code> writes <code>model.h</code>) and runs on the node every 5 s with no internet.</p>
+        <p class="meta">Today its guess is only printed to the node's serial log for debugging. The cloud model makes every decision.</p></div>
+      <div class="ai-card glass" data-kind="rule"><span class="kind rule">RULES AROUND THE MODEL</span><h3>"Unknown" guards</h3>
+        <p>Before trusting a vote, the cloud checks for a saturated (1023) or dead (about 0) MQ channel, values outside the training range, a vote under 30 %, and a "clean" vote while PM is high. Any of these gives "unknown" with the reason.</p>
+        <p class="meta">A random forest cannot extrapolate, so we do not let it try.</p></div>
+      <div class="ai-card glass" data-kind="stat"><span class="kind stat">STATISTICS</span><h3>30-minute outlook</h3>
+        <p>A damped trend (Holt's damped-trend form): the PM slope over the last 10 minutes, faded by 10 % each minute and capped at ±50 % of the current value.</p>
+        <p class="meta">Not machine learning. Error on real data not measured yet.</p></div>
+      <div class="ai-card glass" data-kind="stat"><span class="kind stat">STATISTICS</span><h3>Humidity correction</h3>
+        <p>κ-Köhler growth factor from aerosol physics: removes the water that swells particles in humid air before the AQI is computed.</p>
+        <p class="meta">Physics formula with κ = 0.33 per node, to be fitted against a reference monitor.</p></div>
+      <div class="ai-card glass" data-kind="rule"><span class="kind rule">RULES</span><h3>Sensor trust score</h3>
+        <p>Starts at 100 %, loses 5 points per data-quality flag and 20 for an impossible PM jump, and recovers 2 points per clean reading.</p>
+        <p class="meta">A fixed heuristic, not learned.</p></div>
+      <div class="ai-card glass" data-kind="rule"><span class="kind rule">RULES</span><h3>Action playbook</h3>
+        <p>Turns source, AQI band, trend, time of day and humidity into a plan for a named responder. Written by us, so every decision can be explained line by line.</p>
+        <p class="meta">Deliberately not learned: dispatch rules must be auditable.</p></div>
+      <div class="ai-card glass" data-kind="ml"><span class="kind ml">TRAINING PIPELINE</span><h3>Learning from real air</h3>
+        <p>Labelled sessions recorded on the dashboard become a dataset; <code>train_real.py</code> holds out whole sessions, compares with a baseline and only promotes a model with a held-out score.</p>
+        <p class="meta">Built and tested; waiting for real recordings.</p></div>
+    </div>
+    <div class="glass" style="padding:16px 20px;margin-top:14px">
+      <h3>Why a random forest, and not deep learning or an LLM?</h3>
+      <ul style="margin:8px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px">
+        <li><b>Small data</b>: we will have dozens of labelled sessions, not millions of examples. Forests work well on small tables of numbers; neural networks need far more.</li>
+        <li><b>Fits a microcontroller</b>: trees become if/else code that runs on a 240 MHz ESP32 with no GPU.</li>
+        <li><b>Gives a confidence</b>, which drives the "unknown" answer and the action fast path.</li>
+        <li><b>Explainable</b>: you can follow the questions a tree asked, which matters when an agency is sent to a site.</li>
+        <li><b>An LLM is the wrong tool</b>: classifying 7 sensor numbers is not a language task, and it would add cost, delay and made-up answers.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Training data ────────────────────────────────────────────────── -->
+  <section id="data">
+    <div class="eyebrow">Training data</div>
+    <h2>Where the classifier's examples come from</h2>
+    <p class="muted" style="margin:6px 0 0">Short answer: today they are <b>generated by our own code</b>, not recorded. That is why the model is marked "unvalidated". The path to real data is built and shown below.</p>
+
+    <div class="glass" style="padding:18px 20px;margin-top:14px">
+      <h3>Today: synthetic examples</h3>
+      <div class="flow">
+        <div class="node"><b>1. Written signatures</b>What each source should look like, from the physics of each sensor</div><span class="arr">→</span>
+        <div class="node"><b>2. Generator</b><code>backend/app/ml/train_classifier.py</code><br/><code>_generate_synthetic_data()</code></div><span class="arr">→</span>
+        <div class="node"><b>3. 3,600 rows in memory</b>600 per class × 6 classes, fixed random seed 42</div><span class="arr">→</span>
+        <div class="node"><b>4. Trained model</b><code>backend/app/ml/model.pkl</code></div><span class="arr">→</span>
+        <div class="node"><b>5. ESP32 copy</b><code>backend/export_tinyml.py</code> → <code>model.h</code></div>
+      </div>
+      <ul style="margin:10px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px">
+        <li><b>Where it is stored:</b> nowhere as a file. The rows are created in memory each time the model is trained, so the generator code itself is the dataset. Anyone can re-create the exact same rows from the code.</li>
+        <li><b>How a row is made:</b> for each class, every value is drawn at random from a range we wrote down. Example: construction dust gets PM2.5 5–30 and PM10 50–250 µg/m³ (coarse dust, so a high PM10/PM2.5 ratio), MQ-7 (CO) only 80–150; vehicles get MQ-7 450–850.</li>
+        <li><b>Units:</b> PM and humidity are in real units. MQ values are on the same 0–1023 scale the node sends; they are not gas concentrations.</li>
+      </ul>
+      <h3 style="margin-top:14px">Sample: the first two rows of each class</h3>
+      <p class="tiny muted" style="margin:4px 0 8px">Exact rows produced by <code>_generate_synthetic_data(n_per_class=600)</code> with seed 42, rounded to 1 decimal. Columns are the 7 model features in order.</p>
+      <div class="scroll">
+        <table class="sample">
+          <thead><tr><th>label</th><th>PM10/PM2.5</th><th>PM2.5</th><th>PM10</th><th>MQ-2</th><th>MQ-7</th><th>MQ-135</th><th>RH %</th></tr></thead>
+          <tbody>
+            <tr><td>construction_dust</td><td>6.0</td><td>24.3</td><td>145.5</td><td>235.0</td><td>122.7</td><td>179.6</td><td>69.0</td></tr>
+            <tr><td>construction_dust</td><td>12.7</td><td>16.0</td><td>202.3</td><td>232.6</td><td>123.6</td><td>199.2</td><td>60.8</td></tr>
+            <tr><td>vehicle_combustion</td><td>2.4</td><td>37.2</td><td>89.7</td><td>359.2</td><td>722.7</td><td>257.4</td><td>30.7</td></tr>
+            <tr><td>vehicle_combustion</td><td>3.6</td><td>27.8</td><td>100.4</td><td>302.2</td><td>530.5</td><td>200.2</td><td>34.6</td></tr>
+            <tr><td>waste_burning</td><td>1.8</td><td>61.8</td><td>110.8</td><td>641.2</td><td>392.2</td><td>471.7</td><td>52.8</td></tr>
+            <tr><td>waste_burning</td><td>2.7</td><td>59.2</td><td>160.3</td><td>534.2</td><td>254.1</td><td>394.9</td><td>56.9</td></tr>
+            <tr><td>industrial_emissions</td><td>2.0</td><td>84.3</td><td>167.4</td><td>283.6</td><td>342.3</td><td>889.8</td><td>41.1</td></tr>
+            <tr><td>industrial_emissions</td><td>1.8</td><td>104.9</td><td>186.0</td><td>250.7</td><td>380.6</td><td>600.1</td><td>57.0</td></tr>
+            <tr><td>humid_haze</td><td>1.3</td><td>13.8</td><td>17.6</td><td>99.5</td><td>74.8</td><td>116.2</td><td>96.9</td></tr>
+            <tr><td>humid_haze</td><td>1.1</td><td>18.4</td><td>19.9</td><td>95.1</td><td>93.5</td><td>115.1</td><td>95.3</td></tr>
+            <tr><td>clean</td><td>1.9</td><td>1.4</td><td>2.6</td><td>102.4</td><td>72.5</td><td>64.8</td><td>48.1</td></tr>
+            <tr><td>clean</td><td>1.3</td><td>8.0</td><td>10.1</td><td>87.2</td><td>76.0</td><td>86.4</td><td>66.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:18px 20px;margin-top:14px">
+      <h3>Next: real recordings (built, waiting for data)</h3>
+      <div class="flow">
+        <div class="node"><b>1. Record</b>Dashboard → Overview → "Record labelled session" on the physical node, 10–15 min next to a known source</div><span class="arr">→</span>
+        <div class="node"><b>2. Stored in the database</b>tables <code>label_sessions</code> and <code>readings</code> (<code>label_session_id</code>)</div><span class="arr">→</span>
+        <div class="node"><b>3. Export</b><code>GET /api/v1/classifier/dataset.csv</code></div><span class="arr">→</span>
+        <div class="node"><b>4. Train and test</b><code>backend/app/ml/train_real.py</code>, held-out sessions</div><span class="arr">→</span>
+        <div class="node"><b>5. Promote</b><code>model.pkl</code> + <code>model_card.json</code> with the score</div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">The exported CSV has one row per reading: <code>session_id, label, node_id, session_started_at, session_ended_at, location, distance_m, seq_in_session, reading_id, timestamp, received_at, pm1_0, pm2_5, pm10, mq2, mq7, mq135, temperature_c, humidity, quality_flags</code>. Step-by-step guide: <code>docs/classifier-validation.md</code>.</p>
+    </div>
+  </section>
+
   <!-- ── Engine ───────────────────────────────────────────────────────── -->
   <section id="try">
     <div class="eyebrow">Try the engine</div>
@@ -251,8 +436,8 @@
     <div class="engine" style="margin-top:14px">
       <div class="panel glass">
         <h3>Inputs</h3>
-        <div class="field"><label for="pm25">PM2.5 (µg/m³) <output id="pm25o"></output></label><input id="pm25" type="range" min="0" max="400" step="1" value="72" /></div>
-        <div class="field"><label for="pm10">PM10 (µg/m³) <output id="pm10o"></output></label><input id="pm10" type="range" min="0" max="700" step="1" value="260" /></div>
+        <div class="field"><label for="pm25">Raw PM2.5 (µg/m³) <output id="pm25o"></output></label><input id="pm25" type="range" min="0" max="400" step="1" value="72" /></div>
+        <div class="field"><label for="pm10">Raw PM10 (µg/m³) <output id="pm10o"></output></label><input id="pm10" type="range" min="0" max="700" step="1" value="260" /></div>
         <div class="field"><label for="rh">Relative humidity (%) <output id="rho"></output></label><input id="rh" type="range" min="10" max="100" step="1" value="62" /></div>
         <div class="field"><label for="cls">Classifier output</label>
           <select id="cls">
@@ -278,7 +463,7 @@
             </select>
           </div>
         </div>
-        <p class="tiny muted" style="margin:6px 0 0">Treat PM here as values after the cloud's data checks and humidity step. Source files: <code>services/aqi_calculator.py</code>, <code>services/ai/actions.py</code>.</p>
+        <p class="tiny muted" style="margin:6px 0 0">PM here is the raw sensor value; the page applies the same humidity correction (κ = 0.33) before the AQI. Source files: <code>services/humidity_correction.py</code>, <code>services/aqi_calculator.py</code>, <code>services/ai/actions.py</code>.</p>
       </div>
       <div class="panel glass" aria-live="polite">
         <h3>Result</h3>
@@ -327,6 +512,48 @@
     </div>
   </section>
 
+  <!-- ── File map ─────────────────────────────────────────────────────── -->
+  <section id="files">
+    <div class="eyebrow">Where things live</div>
+    <h2>File map of the repository</h2>
+    <p class="muted" style="margin:6px 0 0">Every part described on this page, with the file that implements it. Paths are from the repository root.</p>
+    <div class="files" style="margin-top:14px">
+      <div class="glass">
+        <h3>Device and data checks</h3>
+        <div class="frow"><code>edge_device/EdgeNode/EdgeNode.ino</code><span>ESP32 firmware, continuous mode</span></div>
+        <div class="frow"><code>edge_device/EdgeNode_BandwidthSaver/</code><span>Firmware, bandwidth-saver mode</span></div>
+        <div class="frow"><code>backend/app/routers/readings.py</code><span>Receives every reading and runs the pipeline</span></div>
+        <div class="frow"><code>backend/app/services/validator.py</code><span>Data-quality flags</span></div>
+        <div class="frow"><code>backend/app/services/ai/sensor_trust.py</code><span>Sensor trust score</span></div>
+        <div class="frow"><code>backend/app/services/humidity_correction.py</code><span>Humidity correction</span></div>
+        <div class="frow"><code>backend/app/services/aqi_calculator.py</code><span>CPCB AQI</span></div>
+      </div>
+      <div class="glass">
+        <h3>AI, outlook and actions</h3>
+        <div class="frow"><code>backend/app/ml/train_classifier.py</code><span>Synthetic training data and training</span></div>
+        <div class="frow"><code>backend/app/ml/model.pkl</code><span>The trained model in use</span></div>
+        <div class="frow"><code>backend/app/services/classifier.py</code><span>Runs the model, "unknown" guards</span></div>
+        <div class="frow"><code>backend/app/ml/train_real.py</code><span>Training on real labelled sessions</span></div>
+        <div class="frow"><code>backend/export_tinyml.py</code><span>Converts the model to C for the ESP32</span></div>
+        <div class="frow"><code>backend/app/services/ai/forecast.py</code><span>30-minute outlook</span></div>
+        <div class="frow"><code>backend/app/services/ai/actions.py</code><span>Action playbook</span></div>
+      </div>
+      <div class="glass">
+        <h3>Dashboard</h3>
+        <div class="frow"><code>frontend/src/pages/Dashboard.jsx</code><span>Overview page</span></div>
+        <div class="frow"><code>frontend/src/components/LabelSessionPanel.jsx</code><span>Record labelled session</span></div>
+        <div class="frow"><code>frontend/public/projects.html</code><span>This page</span></div>
+      </div>
+      <div class="glass">
+        <h3>Tests and docs</h3>
+        <div class="frow"><code>backend/tests/unit/</code><span>Unit tests (AQI, checks, playbook, maths)</span></div>
+        <div class="frow"><code>backend/tests/integration/</code><span>End-to-end API tests</span></div>
+        <div class="frow"><code>.github/workflows/ci.yml</code><span>Runs the tests on every push</span></div>
+        <div class="frow"><code>docs/classifier-validation.md</code><span>How to record and validate real data</span></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── Q&A ──────────────────────────────────────────────────────────── -->
   <section id="qa">
     <div class="eyebrow">Judge Q&amp;A</div>
@@ -366,7 +593,7 @@ const STAGES = [
     points: [
       "Flags: PM10 failed read, 5-minute warm-up after a node first appears, humidity outside 10–100 % as a glitch, gaps longer than 10 minutes, failed MQ reads.",
       "Trust score per node: each flag costs 5 points, a PM10 jump over 600 µg/m³ between readings costs 20, clean readings recover 2 points each.",
-      "Humidity step: PM is adjusted for particle growth in humid air with per-node constants, before the AQI is computed.",
+      "Humidity step: particles swell with water, so PM is divided by a κ-Köhler growth factor GF = 1 + (κ/1.65)/(100/RH − 1), with RH capped at 90 % and κ = 0.33 per node by default. The correction only ever lowers PM.",
       "A sensor fault on the physical node can never trigger an action."
     ],
     kv: [["Warm-up","5 min"],["Gap flag","> 10 min"],["Jump limit","600 µg/m³"],["Trust","0–100 %"]],
@@ -376,7 +603,7 @@ const STAGES = [
     points: [
       "Features: PM10/PM2.5 ratio, PM2.5, PM10, MQ-2, MQ-7, MQ-135, humidity. Coarse dust has a high PM10/PM2.5 ratio; combustion is fine-particle heavy with gas activity.",
       "Classes: construction dust, vehicle combustion, waste burning, industrial emissions, humid haze, clean.",
-      "Missing PM2.5 or humidity means it abstains outright rather than guessing from made-up inputs.",
+      "It refuses to guess, and says why, when an MQ channel is saturated (1023) or dead (about 0), a value is outside the range the model was trained on, the vote is under 30 %, or it votes \"clean\" while PM is high. Without humidity a no-humidity version of the model runs; without PM2.5 it abstains.",
       "Honest status: trained on synthetic source signatures. The model card says \"unvalidated\" until real labelled sessions are evaluated."
     ],
     kv: [["Model","Random forest, 120 trees"],["Features","7"],["Abstain","< 30 % confidence"],["Status","Unvalidated"]],
@@ -436,7 +663,7 @@ show(0);
 
 /* ───────────────────────── Engine (port of the backend) ───────────────────────── */
 // CPCB breakpoints, same as backend/app/services/aqi_calculator.py.
-// Here a value between two rows (e.g. 30.05) is interpolated in the next row.
+// A value between two rows (e.g. 30.05) scores at the floor of the next band, as in the backend.
 const PM25 = [[0,30,0,50],[30.1,60,51,100],[60.1,90,101,200],[90.1,120,201,300],[120.1,250,301,400],[250.1,500,401,500]];
 const PM10 = [[0,50,0,50],[50.1,100,51,100],[100.1,250,101,200],[250.1,350,201,300],[350.1,430,301,400],[430.1,600,401,500]];
 const BANDS = [[50,"Good","#00B050"],[100,"Satisfactory","#92D050"],[200,"Moderate","#E6C800"],[300,"Poor","#FF7C00"],[400,"Very poor","#FF0000"],[1e9,"Severe","#7030A0"]];
@@ -494,14 +721,17 @@ const $ = id => document.getElementById(id);
 const scaleEl = $("scale");
 BANDS.forEach(b => { const d = document.createElement("div"); d.style.background = b[2]; scaleEl.appendChild(d); });
 function esc(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+// Same as backend/app/services/humidity_correction.py (kappa-Kohler, RH capped at 90 %).
+function growth(rh, kappa = 0.33) { const r = Math.min(Math.max(rh, 0), 90); return r <= 0 ? 1 : 1 + (kappa / 1.65) / (100 / r - 1); }
 function run() {
-  const pm25 = +$("pm25").value, pm10 = +$("pm10").value, rh = +$("rh").value;
-  $("pm25o").textContent = pm25; $("pm10o").textContent = pm10; $("rho").textContent = rh;
+  const raw25 = +$("pm25").value, raw10 = +$("pm10").value, rh = +$("rh").value;
+  $("pm25o").textContent = raw25; $("pm10o").textContent = raw10; $("rho").textContent = rh;
+  const gf = growth(rh), pm25 = Math.round(raw25 / gf * 100) / 100, pm10 = Math.round(raw10 / gf * 100) / 100;
   const s25 = subIndex(pm25, PM25), s10 = subIndex(pm10, PM10), aqi = Math.max(s25, s10);
   const lvl = band(aqi), [_, name, color] = BANDS[lvl];
   $("aqiNum").textContent = aqi; $("aqiCat").textContent = name;
   $("ring").style.background = `conic-gradient(${color} ${Math.min(aqi, 500) / 5}%, #eef0f4 0)`;
-  $("aqiCalc").textContent = `PM2.5 sub-index ${s25} · PM10 sub-index ${s10} · AQI = max = ${aqi} (driven by ${s25 >= s10 ? "PM2.5" : "PM10"})`;
+  $("aqiCalc").textContent = `Humidity growth factor ${gf.toFixed(2)} → PM2.5 ${pm25.toFixed(1)}, PM10 ${pm10.toFixed(1)} µg/m³ · PM2.5 sub-index ${s25} · PM10 sub-index ${s10} · AQI = max = ${aqi} (driven by ${s25 >= s10 ? "PM2.5" : "PM10"})`;
   [...scaleEl.children].forEach((d, i) => d.classList.toggle("on", i === lvl));
 
   const cls = $("cls").value, hour = +$("hour").value, trend = $("trend").value;
@@ -552,7 +782,7 @@ const QA = [
 
   { cat: "AQI", q: "How is the AQI calculated?",
     a: `<p>We use the Indian CPCB National AQI method for particulates:</p>
-<ol><li>Take PM2.5 and PM10 after the data checks and the humidity step.</li>
+<ol><li>Take PM2.5 and PM10 after the data checks and the humidity correction.</li>
 <li>Find the breakpoint row each concentration falls in, and interpolate linearly: <code>I = (I_hi − I_lo) / (C_hi − C_lo) × (C − C_lo) + I_lo</code>.</li>
 <li>AQI = the larger of the two sub-indices; that pollutant is the primary pollutant.</li>
 <li>Map the AQI to Good (0–50), Satisfactory (51–100), Moderate (101–200), Poor (201–300), Very Poor (301–400) or Severe (401–500).</li></ol>
@@ -563,9 +793,10 @@ const QA = [
 <p>Gas sensors are not in the AQI: MQ sensors are not calibrated to ppm, so putting them in would make the AQI less honest, not more complete. You can try the calculation above in <a href="#try">Try the engine</a>.</p>`,
     gap: `Two things to own: (1) The official CPCB AQI uses 24-hour PM averages; ours is computed on each 5-second reading, so it is a "now" indicator, not the official daily AQI. (2) Our nodes are in Dhaka, where the Department of Environment uses its own scale. Switching scales is a table change that we have not built yet.` },
   { cat: "AQI", q: "How do you correct the readings, and how do you check them against official AQI?",
-    a: `<p><b>Correction</b>, in order: every reading is checked (failed reads, 5-minute warm-up, humidity outside 10–100 %, gaps over 10 minutes); the node's trust score drops for flags and implausible jumps; then PM is adjusted for humidity, because water makes particles swell and laser counters read high in humid air. The humidity constants are stored per node so each node can be calibrated separately.</p>
+    a: `<p><b>Correction</b>, in order: every reading is checked (failed reads, 5-minute warm-up, humidity outside 10–100 %, gaps over 10 minutes); the node's trust score drops for flags and implausible jumps; then PM is corrected for humidity, because water makes particles swell and laser counters read high in humid air.</p>
+<p>The humidity correction is the κ-Köhler mass growth factor used for low-cost optical counters (Crilley et al., 2018, Atmos. Meas. Tech. 11, 709–720): <code>GF = 1 + (κ/1.65) / (100/RH − 1)</code>, <code>PM_corrected = PM_raw / GF</code>. RH is capped at 90 % because GF grows without bound near saturation, so the correction can only lower PM. κ is stored per node (default 0.33), so each node can be fitted separately.</p>
 <p><b>Checking against official data</b>: the Validation page takes a CSV of hourly PM2.5/PM10 from the nearest reference station, averages our node into the same hours (skipping hours with poor coverage), and reports bias, MAE, RMSE, R² and the regression slope, for both raw and corrected PM, against the EPA performance targets for low-cost PM2.5 sensors.</p>`,
-    gap: `We have not done the co-location yet, so the humidity constants are defaults, not fitted to our sensor. The fix is a few days next to a DoE CAMS station in Dhaka, then fitting the per-node constants from that data.` },
+    gap: `We have not done the co-location yet, so κ = 0.33 is a literature default, not fitted to our sensor. The fix is a few days next to a DoE CAMS station in Dhaka, then fitting the per-node constants from that data.` },
 
   { cat: "Data & AI", q: "What is the data source?",
     a: `<ul><li><b>Physical node</b> (node 30): real readings from our own ESP32 with PMS7003, DHT22 and MQ-2/7/135.</li>
@@ -574,14 +805,18 @@ const QA = [
 <li><b>Classifier training data</b>: currently synthetic (next question).</li></ul>
 <p>We do not pull a third-party air-quality API to fill our map.</p>`,
     gap: `Only one physical node exists. Any city-level claim on the map comes from simulation, and the pitch must say so.` },
+  { cat: "Data & AI", q: "Which AI do you use, exactly?",
+    a: `<p>One machine-learning model type: a <b>random forest</b> (scikit-learn, 120 decision trees) that classifies the pollution source from 7 sensor features. A twin trained without humidity covers nodes with a failed humidity sensor, and a C copy of the forest runs on the ESP32 (today only logged, not used for decisions).</p>
+<p>The 30-minute outlook is statistics (a damped trend), the humidity correction is aerosol physics, and the trust score and action playbook are rules we wrote. No neural network or LLM is used. See <a href="#ai">The AI we use</a>.</p>`,
+    gap: `Calling the whole system "AI-powered" would overclaim. Say "a machine-learning source classifier inside a rule-based response system".` },
   { cat: "Data & AI", q: "How did you get the classifier's training data?",
-    a: `<p><b>Today:</b> synthetic. For each class we wrote down the expected signature (for example, construction dust: high PM10 and a PM10/PM2.5 ratio of 4–10 with low gas activity; vehicles: fine PM with high MQ-7) and sampled 600 points per class from those ranges. That is why the model card says <code>unvalidated</code> and we claim no accuracy.</p>
+    a: `<p><b>Today:</b> synthetic. When live readings fall outside the synthetic ranges, the classifier says "unknown" and gives the reason instead of forcing a label. For each class we wrote down the expected signature (for example, construction dust: high PM10 and a PM10/PM2.5 ratio of 4–10 with low gas activity; vehicles: fine PM with high MQ-7) and sampled 600 points per class from those ranges. That is why the model card says <code>unvalidated</code> and we claim no accuracy.</p>
 <p><b>The real pipeline, already built:</b></p>
 <ol><li>On the dashboard, "Record labelled session" on the physical node: pick the source, place and distance, record 10–15 minutes. Readings are tagged at the moment they arrive and are never edited.</li>
 <li>Export with <code>/api/v1/classifier/dataset.csv</code>.</li>
 <li><code>train_real.py</code> trims the first and last minute, holds out the last 2 sessions of each class as a locked test set, picks the abstain threshold with session-grouped cross-validation, compares against a majority-class baseline, and reports macro-F1 with a bootstrap 95 % interval over sessions.</li>
 <li><code>--promote</code> refuses to ship a model without that held-out evaluation.</li></ol>
-<p>Target: at least 8 sessions per class, over 3 days and 2 places.</p>`,
+<p>Target: at least 8 sessions per class, over 3 days and 2 places. File paths and a sample of the training rows are in <a href="#data">Training data</a>.</p>`,
     gap: `No real labelled sessions are recorded yet. Until they are, "AI classification" is a demonstration of the pipeline, not a validated capability. Splitting by session, not by row, is what keeps the score honest.` },
   { cat: "Data & AI", q: "Why use AI for the classifier? It could be static rules after analysing training data.",
     a: `<p>Fair challenge, and with today's synthetic data you are right: the forest has learned our hand-written ranges, so a rule table would do the same job.</p>
@@ -604,7 +839,7 @@ const QA = [
 
   { cat: "Testing", q: "Have you tested it?",
     a: `<p>Yes, at two levels, and we are clear about a third that is not done yet.</p>
-<ul><li><b>Software</b>: 169 automated backend tests pass, run on every push by CI.</li>
+<ul><li><b>Software</b>: 191 automated backend tests pass, run on every push by CI.</li>
 <li><b>Hardware</b>: our ESP32 node has posted real readings to the cloud end to end. Bench testing found a power problem on Wi-Fi start-up; we added reset-reason logging, a power-settle delay, lower Wi-Fi transmit power and a server-clock fallback, and traced the remaining resets to the circuit's power supply.</li>
 <li><b>Field validation</b> (not done yet): co-location with a reference station, labelled source sessions, and a mitigation box test.</li></ul>`,
     gap: `Software testing is strong; field evidence is missing. Every "how accurate is it?" question lands here.` },
@@ -656,7 +891,7 @@ const QA = [
     a: `<p>Because SourceSense goes one step further than an air-quality map, and it does so honestly.</p>
 <ul><li>It works end to end today: real hardware, a cloud pipeline, a live dashboard, and concrete plans for named agencies.</li>
 <li>It is built for the problem the challenge names, rising urban AQI, at the street level where the sources are.</li>
-<li>Every claim on screen is backed by code a judge can read and 169 tests that run on every push, and every unmeasured result is labelled as unmeasured.</li>
+<li>Every claim on screen is backed by code a judge can read and 191 tests that run on every push, and every unmeasured result is labelled as unmeasured.</li>
 <li>The path from prototype to evidence is already built: labelled sessions, held-out evaluation, reference comparison and box tests. What remains is collecting data, not building features.</li></ul>`,
     gap: `The strongest version of this answer shows one real result: a held-out classifier score, a co-location plot, or a measured box test. Even one of the three changes "promising" into "proven".` }
 ];
@@ -693,12 +928,43 @@ $("expandAll").addEventListener("click", () => [...listEl.children].forEach(d =>
 $("collapseAll").addEventListener("click", () => [...listEl.children].forEach(d => d.open = false));
 if (location.hash === "#strict") { $("strict").checked = true; document.body.classList.add("strict"); }
 
+
+/* ───────────────────────── AI section ───────────────────────── */
+const KINDS = [["all", "All"], ["ml", "Machine learning"], ["stat", "Statistics"], ["rule", "Rules"]];
+const aiF = $("aiFilters");
+KINDS.forEach(([k, label]) => {
+  const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = label;
+  b.setAttribute("aria-pressed", k === "all" ? "true" : "false");
+  b.addEventListener("click", () => {
+    [...aiF.children].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    document.querySelectorAll("#aiGrid .ai-card").forEach(c => c.classList.toggle("hide", k !== "all" && c.dataset.kind !== k));
+  });
+  aiF.appendChild(b);
+});
+// Illustration only: random votes from 8 example trees.
+const VOTE_CLASSES = ["Construction dust", "Vehicle combustion", "Waste burning", "Humid haze"], SHORT = ["Dust", "Traffic", "Burning", "Haze"];
+const treesEl = $("trees"), tallyEl = $("tally");
+for (let i = 0; i < 6; i++) { const t = document.createElement("div"); t.className = "tree"; t.innerHTML = `<div class="t" aria-hidden="true">🌳</div><div class="v">–</div>Tree ${i + 1}`; treesEl.appendChild(t); }
+function vote() {
+  const lead = Math.floor(Math.random() * VOTE_CLASSES.length), counts = VOTE_CLASSES.map(() => 0);
+  [...treesEl.children].forEach((t, i) => {
+    const c = Math.random() < 0.5 ? lead : Math.floor(Math.random() * VOTE_CLASSES.length);
+    counts[c]++; t.classList.remove("voted");
+    setTimeout(() => { t.querySelector(".v").textContent = SHORT[c]; t.classList.add("voted"); }, 90 * i);
+  });
+  const n = counts.reduce((a, b) => a + b, 0), best = counts.indexOf(Math.max(...counts));
+  tallyEl.innerHTML = VOTE_CLASSES.map((c, i) => `<div class="bar"><span>${c}</span><span><i style="width:${counts[i] / n * 100}%"></i></span><span>${Math.round(counts[i] / n * 100)} %</span></div>`).join("") +
+    `<p class="small" style="margin:6px 0 0"><b>Result:</b> ${counts[best] / n < 0.3 ? "unknown (no class reached 30 %)" : `${VOTE_CLASSES[best]}, confidence ${Math.round(counts[best] / n * 100)} %`}</p>`;
+}
+$("voteBtn").addEventListener("click", vote);
+vote();
+
 /* Highlight the section in view */
 const links = [...document.querySelectorAll("nav.pills a")];
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
 }), { rootMargin: "-45% 0px -50% 0px" });
-["how", "try", "status", "qa"].forEach(id => io.observe($(id)));
+["how", "ai", "data", "try", "status", "files", "qa"].forEach(id => io.observe($(id)));
 </script>
 </body>
 </html>
