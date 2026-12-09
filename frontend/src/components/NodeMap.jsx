@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import Map, { Marker, Popup } from 'react-map-gl/maplibre';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -9,14 +9,35 @@ import { humanize } from '../utils/format';
 
 export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeId, onSelectNode, height = 490, statusById = {} }) {
   const [viewState, setViewState] = useState({
-    longitude: 72.9081,
-    latitude: 19.1197,
-    zoom: 13,
+    longitude: 90.4125,
+    latitude: 23.8103,
+    zoom: 9,
     pitch: 0,
     bearing: 0
   });
 
   const [popupInfo, setPopupInfo] = useState(null);
+
+  // Frame every node once, when the map and the node list are both ready, so
+  // nodes outside the default view (towns around Dhaka) are never off-screen.
+  const mapRef = useRef(null);
+  const [mapReady, setMapReady] = useState(false);
+  const fittedRef = useRef(false);
+  const fitToNodes = useCallback(() => {
+    const map = mapRef.current;
+    const pts = nodes.filter((n) => Number.isFinite(n.location_lat) && Number.isFinite(n.location_lon));
+    if (!map || pts.length === 0) return false;
+    const lons = pts.map((n) => n.location_lon);
+    const lats = pts.map((n) => n.location_lat);
+    map.fitBounds(
+      [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+      { padding: 48, maxZoom: 13, duration: 0 }
+    );
+    return true;
+  }, [nodes]);
+  useEffect(() => {
+    if (mapReady && !fittedRef.current && fitToNodes()) fittedRef.current = true;
+  }, [mapReady, fitToNodes]);
   const [mapType, setMapType] = useState('street');
 
   // Raster style without API keys. OpenStreetMap for streets, Esri World
@@ -70,9 +91,18 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
         >
           Satellite
         </button>
+        <button
+          onClick={() => fitToNodes()}
+          title="Zoom out to show every node"
+          className="px-3 py-1 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+        >
+          All nodes
+        </button>
       </div>
 
       <Map
+        ref={mapRef}
+        onLoad={() => setMapReady(true)}
         {...viewState}
         onMove={evt => setViewState(evt.viewState)}
         mapLib={maplibregl}

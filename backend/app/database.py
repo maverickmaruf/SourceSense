@@ -81,7 +81,7 @@ async def seed_essential_nodes():
             result = await session.execute(select(Node).where(Node.name.in_(judge_names)).order_by(Node.id))
             judge_node = result.scalars().first()
             if judge_node and judge_node.name != cat.JUDGE_NODE_NAME:
-                # Rename in place (keeps its id and history), now placed in Powai
+                # Rename in place (keeps its id and history), now placed in Dhaka
                 judge_node.name = cat.JUDGE_NODE_NAME
                 judge_node.location_lat = cat.JUDGE_NODE_LAT
                 judge_node.location_lon = cat.JUDGE_NODE_LON
