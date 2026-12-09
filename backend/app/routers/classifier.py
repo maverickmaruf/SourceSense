@@ -2,8 +2,9 @@
 SourceSense – source classifier: model card, labelled dataset export, retrain.
 
 The model card says what the deployed model was trained on and how it was
-validated. Until a real held-out evaluation exists it reports the model as
-unvalidated instead of quoting a synthetic accuracy.
+validated. Until labelled recordings from the node give a real held-out
+evaluation it reports the model as unvalidated; the accuracy it carries is on
+held-out generated rows (later Dhaka years) and is labelled as such.
 """
 import asyncio
 import csv

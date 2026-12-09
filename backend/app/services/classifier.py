@@ -1,8 +1,10 @@
 """
 SourceSense – Source Classifier Service.
 
-Uses a RandomForestClassifier (scikit-learn) trained on synthetic data
-seeded with known pollution source signatures for the 3-MQ ESP32 array.
+Uses a RandomForestClassifier (scikit-learn) trained on rows built from public
+open data: real hourly Dhaka PM2.5 (US Embassy monitor), Dhaka PM10/PM2.5
+ratios (DoE CAMS) and a gas-sensor response law from the UCI Air Quality set.
+See app/ml/train_classifier.py and app/ml/reference_data/SOURCES.md.
 
 Labels:
   construction_dust    – coarse mineral particles, high PM10/PM2.5 ratio
@@ -10,6 +12,7 @@ Labels:
   waste_burning        – MQ2 (smoke) + MQ135 (VOCs) elevated, mixed PM
   industrial_emissions – extreme MQ135 (NH3/VOCs), high fine PM
   humid_haze           – high humidity, moderate fine PM, low gas activity
+  regional_haze        – high fine PM with quiet gas sensors (city-wide haze)
   clean                – low PM, low gas activity
 
 Feature vector (7 features):
@@ -33,6 +36,7 @@ LABELS = [
     "waste_burning",
     "industrial_emissions",
     "humid_haze",
+    "regional_haze",
     "clean",
 ]
 
@@ -49,7 +53,7 @@ MODEL_CARD_PATH = MODEL_PATH.parent / "model_card.json"
 
 
 def load_or_train_model():
-    """Load persisted model or train a new one from synthetic data."""
+    """Load persisted model or train a new one from the reference data."""
     if MODEL_PATH.exists():
         try:
             model = joblib.load(MODEL_PATH)
@@ -58,7 +62,7 @@ def load_or_train_model():
         except Exception as e:
             logger.warning("Could not load model (%s), retraining…", e)
 
-    logger.info("Training classifier from synthetic data…")
+    logger.info("Training classifier from the reference data…")
     from app.ml.train_classifier import train_and_save
     model = train_and_save(MODEL_PATH)
     return model
@@ -86,8 +90,9 @@ def get_model_card() -> dict:
     """
     Describe the model in production and how (or whether) it was validated.
 
-    A card written by `python -m app.ml.train_real --promote` is served as is.
-    Without one, the model is the synthetic-signature model and is reported as
+    The card written next to model.pkl (by `python -m app.ml.train_classifier`
+    or `python -m app.ml.train_real --promote`) is served as is when its hash
+    matches the model file. Without one, the model is of unknown provenance and is reported as
     unvalidated: no accuracy number is claimed for it.
     """
     global _model_card
@@ -104,13 +109,13 @@ def get_model_card() -> dict:
         model = get_model()
         card = {
             "status": "unvalidated",
-            "training_data": "synthetic",
+            "training_data": "unknown",
             "model_version": _file_hash(MODEL_PATH) or "untrained",
             "model_sha256_12": _file_hash(MODEL_PATH),
             "classes": [str(c) for c in model.classes_],
             "message": (
-                "Trained only on synthetic source signatures. No evaluation on real, "
-                "labelled sensor data exists yet, so no accuracy is claimed."
+                "No model card matches this model file, so its training data cannot be "
+                "stated. Retrain with `python -m app.ml.train_classifier`."
             ),
             "evaluation": None,
         }
@@ -128,7 +133,7 @@ def get_training_envelope() -> dict:
 
     A random forest cannot extrapolate: outside these ranges its vote is not
     evidence about the source. A promoted real-data model card may carry its
-    own `feature_ranges`; otherwise the synthetic training set is regenerated
+    own `feature_ranges`; otherwise the training rows are regenerated
     (deterministic, a few thousand rows) and measured.
     """
     global _envelope
@@ -138,8 +143,8 @@ def get_training_envelope() -> dict:
     if card.get("feature_ranges"):
         _envelope = {"features": card["feature_ranges"], "classes": card.get("class_pm_max", {})}
         return _envelope
-    from app.ml.train_classifier import _generate_synthetic_data
-    X, y = _generate_synthetic_data(n_per_class=600)
+    from app.ml.train_classifier import generate_training_data
+    X, y = generate_training_data()
     feats = {}
     for i, name in enumerate(FEATURE_NAMES):
         if name == "pm10_pm25_ratio":
@@ -157,20 +162,17 @@ def get_training_envelope() -> dict:
 
 def _get_no_humidity_model():
     """
-    Same synthetic training set and forest settings, without the humidity
-    column. Used only while the deployed model is the synthetic one and the
+    Same training rows and forest settings, without the humidity column.
+    Used only while the deployed model is the reference-data one and the
     node has never sent a valid humidity (DHT22 fault): a smaller honest model
     instead of refusing every sample or inventing a humidity value.
     """
     global _no_rh_model
     if _no_rh_model is None:
         from sklearn.ensemble import RandomForestClassifier
-        from app.ml.train_classifier import _generate_synthetic_data
-        X, y = _generate_synthetic_data(n_per_class=600)
-        _no_rh_model = RandomForestClassifier(
-            n_estimators=120, max_depth=10, min_samples_split=4,
-            random_state=42, n_jobs=1, class_weight="balanced",
-        ).fit(X[:, :6], y)
+        from app.ml.train_classifier import RF_PARAMS, generate_training_data
+        X, y = generate_training_data()
+        _no_rh_model = RandomForestClassifier(**{**RF_PARAMS, "n_jobs": 1}).fit(X[:, :6], y)
     return _no_rh_model
 
 
@@ -246,7 +248,7 @@ def classify(
 
     mq_vals = {"mq2": mq2, "mq7": mq7, "mq135": mq135}
 
-    # No humidity at all. With the synthetic model, fall back to the same
+    # No humidity at all. With the reference-data model, fall back to the same
     # model trained without humidity; a real-data model has no such twin.
     no_rh = humidity is None
     if no_rh and card.get("status") == "validated":

@@ -32,6 +32,7 @@ WEBHOOK_CLASSES = {
     "waste_burning": "FIRE_DISPATCH",
     "industrial_emissions": "INDUSTRY_INSPECTION",
     "humid_haze": "HEALTH_ADVISORY",
+    "regional_haze": "HEALTH_ADVISORY",
 }
 
 # Last delivery per class, for the Settings page: {class: {...}}

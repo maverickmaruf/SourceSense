@@ -6,6 +6,7 @@ MODEL_LABELS = (
     "construction_dust",
     "humid_haze",
     "industrial_emissions",
+    "regional_haze",
     "vehicle_combustion",
     "waste_burning",
 )

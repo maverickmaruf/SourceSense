@@ -1,9 +1,11 @@
 # Validating the source classifier
 
-The deployed classifier was trained on synthetic source signatures only. Until
-it has been evaluated on real labelled sessions, `GET /api/v1/classifier/model-card`
-reports it as `unvalidated` and the Judge view says so. No accuracy is claimed
-for it.
+The deployed classifier is trained on rows built from public open data and real
+Dhaka air-quality data (see `backend/app/ml/reference_data/SOURCES.md`). Its
+model card reports accuracy on held-out generated rows from later Dhaka years.
+Until it has been evaluated on real labelled sessions from the node,
+`GET /api/v1/classifier/model-card` reports it as `unvalidated` and the Judge
+view says so. No field accuracy is claimed for it.
 
 ## 1. Record labelled sessions
 

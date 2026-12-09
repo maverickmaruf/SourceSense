@@ -57,6 +57,9 @@ export default function ModelCardPanel() {
   const validated = card.status === 'validated' && ev;
   const m = ev?.model;
   const b = ev?.baseline_majority_class;
+  // Reference-data model: evaluated on held-out generated rows, not on node recordings.
+  const refData = card.training_data === 'public_open_data_and_real_dhaka_pm';
+  const unvalidatedText = refData ? 'Unvalidated in the field · public + real Dhaka data' : 'Unvalidated · training data unknown';
 
   return (
     <div className="glass-card p-4 space-y-3">
@@ -65,12 +68,32 @@ export default function ModelCardPanel() {
         <h3 className="text-sm font-bold text-slate-800">Source classifier · model card</h3>
         <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${validated
           ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-800'}`}>
-          {validated ? 'Validated on held-out sessions' : card.status === 'insufficient_data' ? 'Not enough real data yet' : 'Unvalidated · synthetic training'}
+          {validated ? 'Validated on held-out sessions' : card.status === 'insufficient_data' ? 'Not enough real data yet' : unvalidatedText}
         </span>
         <span className="text-[10px] font-mono text-slate-500">version {card.model_version}</span>
       </div>
 
+      {card.training_data_summary && <p className="text-xs text-slate-700">{card.training_data_summary}</p>}
       <p className="text-xs text-slate-600">{card.message}</p>
+
+      {!validated && refData && ev && (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              ['Held-out accuracy', pct(ev.accuracy)],
+              ['Macro F1', ev.macro_f1?.toFixed(3)],
+              ['Coverage', pct(ev.coverage_at_threshold)],
+            ].map(([label, val]) => (
+              <div key={label} className="rounded-xl border border-slate-200 bg-white/70 p-2.5">
+                <div className="text-[10px] uppercase tracking-wide text-slate-500">{label}</div>
+                <div className="text-lg font-bold font-mono text-slate-800">{val}</div>
+              </div>
+            ))}
+          </div>
+          <div className="text-[10.5px] text-slate-500">Test set: {ev.test_set}. Not a field accuracy.</div>
+          <ConfusionMatrix labels={ev.confusion_matrix.labels} matrix={ev.confusion_matrix.rows_true_cols_pred} />
+        </>
+      )}
 
       {!validated && (
         <div className="flex items-start gap-2 text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
