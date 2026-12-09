@@ -14,6 +14,7 @@ Both sketches are the same code. The only difference is one line:
 |---|---|---|
 | `EdgeNode/EdgeNode.ino` | **Continuous**: uploads every sample (5 s) | Live demos and data analysis. This is the node shown on the dashboard. |
 | `EdgeNode_BandwidthSaver/EdgeNode_BandwidthSaver.ino` | **Bandwidth saver**: samples every 5 s, uploads every sample while the local AQI is above `AQI_ALERT_THRESHOLD` (100), otherwise one heartbeat every 2 min | Field deployments on metered links |
+| `EdgeNode_DataCollect2s/EdgeNode_DataCollect2s.ino` | **Data collection (temporary)**: uploads every 2 s as its own node (id 90), see its README | Recording labelled training data. Delete the node afterwards. |
 
 Bandwidth saver details:
 - Entering alert mode is immediate (the first bad sample is uploaded right away).
