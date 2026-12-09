@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SourceSense · Complete system description</title>
+<meta name="description" content="Complete, interactive description of the SourceSense system: ESP32 hardware, firmware, ingestion pipeline, humidity correction, CPCB AQI, source classifier, forecast, cloud actions, dashboard, simulator, security, deployment, tests and limits." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --ink: #0f172a; --ink-2: #334155; --ink-3: #64748b; --line: rgba(255,255,255,.85);
+    --card: rgba(255,255,255,.62); --card-strong: rgba(255,255,255,.84);
+    --violet: #7c5cff; --violet-2: #6a4ce2; --violet-soft: #ede9fe; --edge: #ece8ff;
+    --ok: #059669; --ok-soft: #d1fae5; --warn: #b45309; --warn-soft: #fef3c7; --bad: #be123c; --bad-soft: #ffe4e6;
+    --sky-soft: #e0f2fe; --radius: 24px; --shadow: 0 10px 40px -14px rgba(76,59,140,.28);
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.55; font-size: 15px;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1100px 600px at 8% -10%, #e9e3ff 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #dff4ff 0%, transparent 55%),
+      radial-gradient(900px 700px at 50% 110%, #fde8f3 0%, transparent 60%),
+      #f6f5fb;
+    background-attachment: fixed;
+  }
+  a { color: var(--violet-2); }
+  .glass { background: var(--card); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .muted { color: var(--ink-3); } .small { font-size: 13px; } .tiny { font-size: 12px; }
+  h1, h2, h3, h4 { letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+  h2 { font-size: 27px; } h3 { font-size: 17px; } h4 { font-size: 14.5px; }
+  p { margin: 8px 0; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; }
+  code { background: rgba(124,92,255,.09); padding: 1px 6px; border-radius: 6px; color: #4c3ab0; word-break: break-word; }
+  a.p { text-decoration: none; } a.p code { border: 1px dashed rgba(124,92,255,.35); } a.p:hover code { background: rgba(124,92,255,.18); }
+  pre { margin: 8px 0; padding: 12px 14px; border-radius: 16px; background: #1e1b3a; color: #e9e5ff; font-size: 12.5px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* Top bar */
+  header.top { position: sticky; top: 0; z-index: 50; padding: 12px 0; }
+  .wrapw { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+  header.top .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; color: var(--ink); }
+  .brand .logo { width: 36px; height: 36px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg,#a78bfa,#7c5cff 55%,#6a4ce2); box-shadow: 0 8px 20px -6px rgba(124,92,255,.6); }
+  .brand small { font-weight: 600; color: var(--ink-3); font-size: 12.5px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: transform .25s var(--ease), box-shadow .25s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px -10px rgba(76,59,140,.45); }
+  .btn.primary { background: linear-gradient(135deg,#8b6dff,#6a4ce2); color: #fff; border-color: transparent; }
+  .btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
+  aside.toc { position: sticky; top: 86px; max-height: calc(100vh - 100px); overflow-y: auto; padding: 14px 10px 14px 14px; }
+  .toc input { width: 100%; padding: 9px 12px; border-radius: 999px; border: 1px solid #e5e1f7; font: inherit; font-size: 13.5px; background: #fff; margin-bottom: 8px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .toc li a { display: flex; gap: 8px; padding: 6px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--ink-3); text-decoration: none; transition: background .25s, color .25s; }
+  .toc li a::before { counter-increment: s; content: counter(s, decimal-leading-zero); font-size: 11px; color: #a5a0c8; font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .toc li a:hover { background: rgba(255,255,255,.7); color: var(--ink); }
+  .toc li a.active { background: #fff; color: var(--ink); box-shadow: 0 6px 18px -10px rgba(76,59,140,.45); }
+  .toc li.hidden { display: none; }
+  .toc .hint { font-size: 11.5px; color: var(--ink-3); padding: 6px 10px 0; }
+  .progress { height: 4px; border-radius: 4px; background: #ece8ff; overflow: hidden; margin: 0 4px 10px; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#a78bfa,#6a4ce2); transition: width .2s; }
+
+  section.s { padding: 28px 0 10px; scroll-margin-top: 86px; }
+  section.s.hidden { display: none; }
+  .eyebrow { font-size: 12px; font-weight: 700; color: var(--violet-2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .lead { font-size: 15.5px; color: var(--ink-2); max-width: 860px; }
+  .card { padding: 18px 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .mt { margin-top: 14px; }
+  .grid2 > *, .grid3 > *, .grid4 > *, .tool > *, .stepper > *, .hero > *, .board > *, .row2 > *, .row3 > * { min-width: 0; }
+  .where { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-3); }
+  .where code { font-size: 11.5px; }
+  .fade { animation: fade .45s var(--ease); }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Chips, tags */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #a5a0c8; }
+  .chip.ok { background: var(--ok-soft); color: #065f46; } .chip.ok .dot { background: var(--ok); }
+  .chip.warn { background: var(--warn-soft); color: #92400e; } .chip.warn .dot { background: #f59e0b; }
+  .chip.bad { background: var(--bad-soft); color: #9f1239; } .chip.bad .dot { background: var(--bad); }
+  .chip.sim { background: var(--sky-soft); color: #075985; } .chip.sim .dot { background: #0284c7; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--edge); color: var(--ink-3); white-space: nowrap; }
+  .tag.admin { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+  .tag.device { background: var(--violet-soft); color: #4c3ab0; border-color: #ddd6fe; }
+  .tag.open { background: #f1f5f9; color: #334155; }
+  .tag.ws { background: var(--sky-soft); color: #075985; border-color: #bae6fd; }
+
+  /* Hero */
+  .hero { padding: 30px 32px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 26px; align-items: center; }
+  .hero h1 { font-size: 38px; }
+  .hero h1 span { background: linear-gradient(90deg,#6a4ce2,#c026d3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fact { padding: 13px 15px; border-radius: 18px; background: var(--card-strong); border: 1px solid var(--line); }
+  .fact b { display: block; font-size: 22px; letter-spacing: -.02em; }
+  .fact span { font-size: 12.5px; color: var(--ink-3); }
+
+  /* Architecture diagram */
+  .arch { padding: 16px; }
+  .arch svg { width: 100%; height: auto; display: block; }
+  .arch .blk { cursor: pointer; }
+  .arch .blk rect { fill: #fff; stroke: #ddd6fe; stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+  .arch .blk:hover rect, .arch .blk.on rect { fill: #f5f3ff; stroke: var(--violet); }
+  .arch .blk.on rect { stroke-width: 2.5; }
+  .arch .blk text { font-size: 13px; font-weight: 700; fill: var(--ink); }
+  .arch .blk text.sub { font-size: 10.5px; font-weight: 500; fill: var(--ink-3); }
+  .arch .grp { fill: rgba(255,255,255,.35); stroke: #e7e3fb; stroke-dasharray: 5 5; }
+  .arch .gl { font-size: 11px; font-weight: 800; fill: #8b84b8; letter-spacing: .08em; }
+  .arch path.w { fill: none; stroke: #c4b5fd; stroke-width: 2; }
+  .arch path.w.out { stroke: #f0abfc; }
+  .arch .dotp { fill: var(--violet); }
+  .arch .lbl { font-size: 10px; fill: var(--ink-3); font-weight: 600; }
+  .panel { margin-top: 12px; padding: 16px 18px; border-radius: 20px; background: var(--card-strong); border: 1px solid var(--line); min-height: 120px; }
+  .panel ul { margin: 6px 0 0; padding-left: 18px; } .panel li { margin: 3px 0; color: var(--ink-2); }
+
+  /* Tables */
+  .tw { overflow-x: auto; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.t th, table.t td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #eee9fb; vertical-align: top; }
+  table.t th { color: var(--ink-3); font-weight: 600; font-size: 12px; white-space: nowrap; }
+  table.t tr.hl td { background: rgba(124,92,255,.07); }
+  table.t td.num, table.t th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .filterbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .filterbar input[type=search] { flex: 1 1 200px; max-width: 320px; padding: 8px 13px; border-radius: 999px; border: 1px solid #e5e1f7; font: inherit; font-size: 13.5px; background: #fff; }
+
+  /* Pipeline stepper */
+  .stepper { display: grid; grid-template-columns: 290px minmax(0,1fr); gap: 14px; }
+  .slist { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+  .slist button { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 14px; border: 1px solid transparent; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background .25s, border-color .25s; }
+  .slist button i { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; background: var(--violet-soft); color: var(--violet-2); }
+  .slist button:hover { background: rgba(255,255,255,.7); }
+  .slist button.on { background: #fff; border-color: #ddd6fe; color: var(--ink); box-shadow: 0 8px 22px -14px rgba(76,59,140,.5); }
+  .slist button.on i { background: linear-gradient(135deg,#a78bfa,#6a4ce2); color: #fff; }
+  .slist button.done i { background: var(--ok-soft); color: var(--ok); }
+  .sdetail { padding: 18px 20px; }
+  .sdetail ul { margin: 6px 0; padding-left: 18px; } .sdetail li { margin: 4px 0; color: var(--ink-2); }
+
+  /* Forms / calculators */
+  .tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; }
+  .field { margin: 10px 0; }
+  .field label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+  .field label output { font-variant-numeric: tabular-nums; color: var(--ink); }
+  input[type=range] { width: 100%; accent-color: var(--violet); }
+  select, input[type=number] { width: 100%; padding: 8px 11px; border-radius: 13px; border: 1px solid #e5e1f7; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 8px 0; cursor: pointer; }
+  .check input { accent-color: var(--violet); width: 16px; height: 16px; }
+  .out { padding: 14px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+  .big { font-size: 34px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .calc { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 13px; }
+  .kv dt { color: var(--ink-3); } .kv dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .aqi-ring { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 24px; position: relative; flex: 0 0 auto; transition: background .4s; }
+  .aqi-ring::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+  .aqi-ring span { position: relative; z-index: 1; }
+  .scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 10px; }
+  .scale div { height: 8px; border-radius: 4px; opacity: .3; transition: opacity .3s, transform .3s; }
+  .scale div.on { opacity: 1; transform: scaleY(1.6); }
+  .scale-l { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; font-size: 10.5px; color: var(--ink-3); margin-top: 4px; text-align: center; }
+
+  /* Gate bars */
+  .gate { display: grid; gap: 7px; margin-top: 8px; }
+  .gc { display: grid; grid-template-columns: 22px minmax(0,1fr) 120px; gap: 8px; align-items: center; font-size: 13px; }
+  .gc .ic { width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .gc.met .ic { background: var(--ok-soft); color: var(--ok); } .gc.no .ic { background: var(--bad-soft); color: var(--bad); }
+  .gc .bt { height: 7px; border-radius: 5px; background: #eee9fb; overflow: hidden; }
+  .gc .bt i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg,#a78bfa,#6a4ce2); transition: width .5s var(--ease); }
+  .gc.met .bt i { background: linear-gradient(90deg,#6ee7b7,#059669); }
+  .gc small { display: block; color: var(--ink-3); font-size: 11.5px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; letter-spacing: .03em; }
+  .status.running { background: var(--ok-soft); color: #065f46; } .status.held { background: var(--warn-soft); color: #92400e; } .status.standby { background: #f1f5f9; color: #334155; }
+  .prio { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; letter-spacing: .04em; }
+  .prio.LOW { background: #e0f2fe; color: #075985; } .prio.MEDIUM { background: var(--warn-soft); color: #92400e; }
+  .prio.HIGH { background: #ffedd5; color: #9a3412; } .prio.CRITICAL { background: var(--bad-soft); color: #9f1239; }
+  .plan ol { margin: 8px 0 0; padding-left: 20px; } .plan li { margin: 4px 0; font-size: 13.5px; } .plan li b { color: var(--violet-2); }
+  .advisory { margin-top: 10px; font-size: 13px; padding: 9px 12px; border-radius: 14px; background: var(--violet-soft); color: #3b2a8f; }
+  .reason { margin-top: 10px; font-size: 13px; padding: 9px 12px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0; color: var(--ink-2); }
+
+  /* Upload timeline */
+  .tl { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding: 8px 0 0; border-bottom: 1px solid #e7e3fb; position: relative; }
+  .tl .b { flex: 1 1 0; border-radius: 3px 3px 0 0; background: #e2e0f0; position: relative; transition: height .4s var(--ease); }
+  .tl .b.up { background: linear-gradient(180deg,#a78bfa,#6a4ce2); }
+  .tl .thr { position: absolute; left: 0; right: 0; border-top: 1.5px dashed #f43f5e; pointer-events: none; }
+  .tl .thr span { position: absolute; right: 0; top: -16px; font-size: 10.5px; color: #be123c; font-weight: 700; background: rgba(255,255,255,.8); padding: 0 4px; border-radius: 4px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* Board / pin diagram */
+  .pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .pin { padding: 12px 14px; border-radius: 18px; background: var(--card-strong); border: 1px solid var(--line); cursor: pointer; transition: transform .3s var(--ease), box-shadow .3s; }
+  .pin:hover, .pin.on { transform: translateY(-2px); box-shadow: 0 12px 26px -16px rgba(76,59,140,.6); }
+  .pin.on { border-color: #c4b5fd; background: #fff; }
+  .pin b { display: block; font-size: 14px; }
+  .pin .gp { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--violet-2); font-weight: 700; }
+  .pin p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+  /* Board of limits */
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .col { padding: 16px 16px 6px; }
+  .col h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 16px; }
+  .item { padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.78); border: 1px solid var(--line); margin-bottom: 8px; font-size: 13px; }
+  .item b { display: block; font-size: 13.5px; }
+  .item span { color: var(--ink-3); font-size: 12.5px; }
+
+  details.x { border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin-top: 8px; overflow: hidden; }
+  details.x summary { cursor: pointer; padding: 12px 16px; font-weight: 700; font-size: 14px; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  details.x summary::-webkit-details-marker { display: none; }
+  details.x summary::after { content: "+"; color: var(--violet-2); font-weight: 800; }
+  details.x[open] summary::after { content: "–"; }
+  details.x > div { padding: 0 16px 14px; color: var(--ink-2); font-size: 14px; }
+
+  mark { background: #fde68a; border-radius: 3px; padding: 0 1px; }
+  footer { padding: 30px 0 50px; text-align: center; font-size: 12.5px; color: var(--ink-3); }
+
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.toc { position: static; max-height: none; min-width: 0; }
+    .layout > * { min-width: 0; }
+    .toc ol { display: flex; flex-wrap: wrap; gap: 4px; }
+    .toc li a { white-space: nowrap; }
+  }
+  @media (max-width: 860px) {
+    .hero, .grid2, .grid3, .tool, .stepper, .board { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 30px; } .hero { padding: 24px 20px; }
+    .gc { grid-template-columns: 22px minmax(0,1fr) 70px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+  @media print { header.top, aside.toc { display: none; } .layout { grid-template-columns: 1fr; } section.s.hidden { display: block; } body { background: #fff; } .glass { backdrop-filter: none; box-shadow: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrapw">
+    <div class="bar glass">
+      <a class="brand" href="/">
+        <span class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+        </span>
+        <span>SourceSense <small>· complete system description</small></span>
+      </a>
+      <div class="btns">
+        <a class="btn" href="/projects.html">Short overview &amp; judge Q&amp;A</a>
+        <a class="btn primary" href="/">Open live dashboard</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrapw layout">
+
+<aside class="toc glass" aria-label="Contents">
+  <div class="progress" aria-hidden="true"><i id="readProgress"></i></div>
+  <input id="tocSearch" type="search" placeholder="Search the whole system…" aria-label="Search sections" />
+  <ol id="tocList"></ol>
+  <div class="hint" id="tocHint">Every file path is a link to the code on GitHub (main).</div>
+</aside>
+
+<main>
+
+<!-- 1 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="overview" data-title="Overview">
+  <div class="hero glass">
+    <div>
+      <div class="eyebrow">Techfest IIT Bombay · InnovateX: Future Habitats</div>
+      <h1>Every part of <span>SourceSense</span>, explained from the code</h1>
+      <p class="lead">SourceSense is a low-cost street-level air-quality network. An ESP32 node measures particles, gases, humidity and temperature. The cloud cleans each reading, corrects it for humidity, computes the Indian CPCB AQI, guesses the pollution source with a random forest (or refuses to guess), projects the next 30 minutes, and decides a concrete action for the right city agency. The dashboard shows all of it live.</p>
+      <p class="small muted">This page describes what is in the repository on <code>main</code> today. Each section names the files it comes from. The calculators below are line-by-line ports of the server code, so you can check a number yourself. Things that are simulated, unvalidated or missing are labelled as such.</p>
+      <div class="chips" style="margin-top:10px">
+        <span class="chip ok"><span class="dot"></span>Real hardware node (ESP32, id 30)</span>
+        <span class="chip sim"><span class="dot"></span>27 simulated Dhaka nodes</span>
+        <span class="chip warn"><span class="dot"></span>Classifier: real Dhaka PM + public data, not yet field‑validated</span>
+        <span class="chip"><span class="dot"></span>194 backend tests passing</span>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>5 sensors</b><span>PMS7003, DHT22, MQ‑2, MQ‑7, MQ‑135</span></div>
+      <div class="fact"><b>5 s</b><span>sample interval on the node (both firmware variants)</span></div>
+      <div class="fact"><b>7 features</b><span>PM ratio, PM2.5, PM10, MQ‑2, MQ‑7, MQ‑135, RH</span></div>
+      <div class="fact"><b>7 classes</b><span>+ “unknown” when the model abstains</span></div>
+      <div class="fact"><b>6 conditions</b><span>checked before any cloud action runs</span></div>
+      <div class="fact"><b>5 agencies</b><span>dust, traffic, fire, regulator, public health</span></div>
+    </div>
+  </div>
+
+  <div class="grid3 mt">
+    <div class="glass card"><div class="eyebrow">Problem</div><h3>A city AQI number does not say what to do</h3><p class="small">Reference stations are few and expensive, and they report a number, not a cause. Dust needs water and covers, traffic needs signal and parking changes, burning needs the fire service. Acting on the wrong cause wastes the response.</p></div>
+    <div class="glass card"><div class="eyebrow">Approach</div><h3>Sense, check, classify, forecast, act</h3><p class="small">Cheap nodes report every 5 s. The cloud keeps a full trail: raw value, quality flags, corrected value, AQI, class with confidence, trend, decision and the reason for it. Nothing runs unless six conditions hold.</p></div>
+    <div class="glass card"><div class="eyebrow">Honesty rule</div><h3>No invented numbers</h3><p class="small">Missing sensors are sent as <code>null</code>, never filled with a constant. The classifier says “unknown” with a reason instead of guessing outside its training data. No PM reduction is claimed by formula: the Impact page measures it.</p></div>
+  </div>
+</section>
+
+<!-- 2 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="architecture" data-title="Architecture">
+  <div class="eyebrow">System map</div>
+  <h2>Architecture</h2>
+  <p class="lead">Click any block to see what it does and where it lives. Violet wires carry sensor data in; pink wires carry decisions out.</p>
+  <div class="glass arch">
+    <svg viewBox="0 0 1000 430" role="img" aria-label="SourceSense architecture diagram">
+      <rect class="grp" x="10" y="10" width="220" height="410" rx="20"/><text class="gl" x="26" y="34">EDGE</text>
+      <rect class="grp" x="250" y="10" width="500" height="410" rx="20"/><text class="gl" x="266" y="34">CLOUD · FASTAPI (one process)</text>
+      <rect class="grp" x="770" y="10" width="220" height="410" rx="20"/><text class="gl" x="786" y="34">PEOPLE &amp; AGENCIES</text>
+
+      <path class="w" d="M210 95 C 240 95, 250 95, 280 95"/>
+      <path class="w" d="M210 270 C 240 270, 250 140, 280 120"/>
+      <path class="w" d="M490 95 L 530 95"/>
+      <path class="w" d="M640 120 C 640 160, 390 150, 390 185"/>
+      <path class="w" d="M490 210 L 530 210"/>
+      <path class="w" d="M640 235 C 640 270, 390 270, 390 290"/>
+      <path class="w" d="M500 325 L 530 325"/>
+      <path class="w" d="M740 310 C 768 290, 762 110, 790 100"/>
+      <path class="w out" d="M740 210 C 760 210, 770 210, 790 210"/>
+      <path class="w out" d="M740 225 C 770 250, 770 320, 790 325"/>
+      <circle class="dotp" r="5"><animateMotion dur="3s" repeatCount="indefinite" path="M210 95 C 240 95, 250 95, 280 95 L 490 95 L 530 95"/></circle>
+      <circle class="dotp" r="5" style="fill:#db2777"><animateMotion dur="3.4s" repeatCount="indefinite" path="M740 210 C 760 210, 770 210, 790 210"/></circle>
+      <text class="lbl" x="214" y="86">HTTPS POST</text>
+      <text class="lbl" x="214" y="262">localhost</text>
+      
+
+      <g class="blk" data-k="node"><rect x="30" y="60" width="180" height="70" rx="16"/><text x="46" y="90">ESP32 edge node</text><text class="sub" x="46" y="110">id 30 · 5 sensors · no actuator</text></g>
+      <g class="blk" data-k="fw"><rect x="30" y="150" width="180" height="70" rx="16"/><text x="46" y="180">Firmware ×2</text><text class="sub" x="46" y="200">continuous / bandwidth saver</text></g>
+      <g class="blk" data-k="sim"><rect x="30" y="240" width="180" height="70" rx="16"/><text x="46" y="270">City simulator</text><text class="sub" x="46" y="290">27 Dhaka nodes · child process</text></g>
+      <g class="blk" data-k="meteo"><rect x="30" y="330" width="180" height="70" rx="16"/><text x="46" y="360">Open‑Meteo</text><text class="sub" x="46" y="380">modelled PM for sim nodes</text></g>
+
+      <g class="blk" data-k="auth"><rect x="280" y="60" width="210" height="70" rx="16"/><text x="296" y="90">Device key check</text><text class="sub" x="296" y="110">X‑Device‑Key · duplicate guard</text></g>
+      <g class="blk" data-k="clean"><rect x="530" y="60" width="210" height="70" rx="16"/><text x="546" y="90">Validate + correct</text><text class="sub" x="546" y="110">quality flags · κ‑Köhler RH fix</text></g>
+      <g class="blk" data-k="ml"><rect x="280" y="175" width="210" height="70" rx="16"/><text x="296" y="205">AQI + classifier</text><text class="sub" x="296" y="225">CPCB AQI · random forest · abstain</text></g>
+      <g class="blk" data-k="act"><rect x="530" y="175" width="210" height="70" rx="16"/><text x="546" y="205">Forecast + action gate</text><text class="sub" x="546" y="225">trend · playbook · 6 conditions</text></g>
+      <g class="blk" data-k="db"><rect x="280" y="290" width="220" height="70" rx="16"/><text x="296" y="320">Database</text><text class="sub" x="296" y="340">SQLite (local) / PostgreSQL (cloud)</text></g>
+      <g class="blk" data-k="api"><rect x="530" y="290" width="210" height="70" rx="16"/><text x="546" y="320">REST API + WebSocket</text><text class="sub" x="546" y="340">/api/v1/* · /ws/live/{node}</text></g>
+
+      <g class="blk" data-k="dash"><rect x="790" y="60" width="180" height="70" rx="16"/><text x="806" y="90">React dashboard</text><text class="sub" x="806" y="110">7 pages · map · 3D · charts</text></g>
+      <g class="blk" data-k="out"><rect x="790" y="175" width="180" height="70" rx="16"/><text x="806" y="205">Dispatch log + webhooks</text><text class="sub" x="806" y="225">per class HTTPS POST</text></g>
+      <g class="blk" data-k="alerts"><rect x="790" y="290" width="180" height="70" rx="16"/><text x="806" y="320">SMS / WhatsApp / email</text><text class="sub" x="806" y="340">Twilio + SMTP, if configured</text></g>
+    </svg>
+    <div class="panel" id="archPanel"></div>
+  </div>
+</section>
+
+<!-- 3 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="hardware" data-title="Hardware node">
+  <div class="eyebrow">Edge</div>
+  <h2>The hardware node</h2>
+  <p class="lead">One physical node exists today: an ESP32 (ESP32‑D0WD‑V3, no PSRAM) with five sensors. It only senses. Nothing is wired to an actuator; GPIO 26, which once drove a relay, is unused. Click a part for its pin and its role.</p>
+  <div class="pins" id="pins"></div>
+  <div class="panel" id="pinPanel"></div>
+  <div class="grid2 mt">
+    <div class="glass card">
+      <h3>How a sample is read</h3>
+      <ul class="small">
+        <li>Each MQ channel: 20 ADC reads 5 ms apart, averaged, then scaled from the ESP32’s 12‑bit range to the 10‑bit scale the model uses (÷4), then smoothed with an EMA (α = 0.25).</li>
+        <li>PMS7003: 32‑byte frames parsed on UART2. A frame older than 10 s counts as stale, and PM is sent as <code>null</code>.</li>
+        <li>DHT22: a failed read gives <code>NAN</code> and is sent as <code>null</code>. Older firmware sent 25 °C / 60 % instead; that was removed.</li>
+        <li>MQ values are raw ADC counts, not ppm. There is no R<sub>s</sub>/R<sub>0</sub> calibration yet.</li>
+      </ul>
+      <div class="where">From <a class="p" data-p="edge_device/EdgeNode/EdgeNode.ino"></a></div>
+    </div>
+    <div class="glass card">
+      <h3>Power (open hardware issue)</h3>
+      <p class="small">Three MQ heaters (about 150 mA each at 5 V), the PMS7003 (about 100 mA) and Wi‑Fi start‑up peaks (300 to 500 mA) are more than one USB port gives. On the breadboard the board restarts at “Connecting to WiFi”. A Wi‑Fi‑only test sketch also restarted, which points to power and wiring, not code.</p>
+      <ul class="small">
+        <li>Firmware side, already in: the restart reason is printed, heaters get 4 s to settle (8 s after a brownout) before Wi‑Fi starts, and Wi‑Fi transmits at 11 dBm to lower current peaks.</li>
+        <li>Hardware fix documented: separate 5 V 2 A supply for the sensors with a shared ground, 470 to 1000 µF bulk capacitor, and a 10 kΩ / 20 kΩ divider on each MQ output (they can reach 5 V; the ESP32 ADC takes 3.3 V).</li>
+      </ul>
+      <div class="where">From <a class="p" data-p="edge_device/README.md"></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="firmware" data-title="Firmware">
+  <div class="eyebrow">Edge</div>
+  <h2>Firmware: two variants, one line apart</h2>
+  <p class="lead">Both sketches are the same code. The only difference is <code>#define BANDWIDTH_SAVER 0</code> or <code>1</code>. Both sample every 5 s. The continuous variant uploads every sample and is the one used for demos. The bandwidth saver uploads every sample only while the air is bad, otherwise one heartbeat every 2 minutes.</p>
+
+  <div class="glass card">
+    <div class="filterbar" style="justify-content:space-between">
+      <h3>Try the upload policy</h3>
+      <div class="btns" id="fwMode">
+        <button class="btn" aria-pressed="true" data-m="saver">Bandwidth saver</button>
+        <button class="btn" aria-pressed="false" data-m="cont">Continuous</button>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field"><label>Background PM2.5 <output id="fwBaseO"></output></label><input id="fwBase" type="range" min="5" max="60" value="18"></div>
+      <div class="field"><label>Spike peak PM2.5 <output id="fwPeakO"></output></label><input id="fwPeak" type="range" min="10" max="160" value="80"></div>
+      <div class="field"><label>Spike length <output id="fwLenO"></output></label><input id="fwLen" type="range" min="1" max="30" value="10"></div>
+    </div>
+    <div class="tl" id="fwTl"></div>
+    <div class="legend"><span><i style="background:linear-gradient(180deg,#a78bfa,#6a4ce2)"></i>uploaded</span><span><i style="background:#e2e0f0"></i>sampled, kept on the device</span><span>Each bar is one 5 s sample (10 minutes shown). Bar height is the node’s own local AQI.</span></div>
+    <p class="small" id="fwSummary"></p>
+    <p class="tiny muted">Rules ported from the sketch: the first sample is always sent; local AQI above 100 enters alert mode and every sample is sent; alert mode ends after 3 consecutive OK samples, and that recovery sample is also sent; otherwise one heartbeat every 120 s. PM10 is taken as 1.6 × PM2.5 for this demo only.</p>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="glass card">
+      <h3>The JSON each sample sends</h3>
+<pre><code>{
+  "node_id": 30,
+  "Timestamp": "2026-12-09T12:00:05Z",
+  "Temperature_C": 28.40,      // null if the DHT22 failed
+  "Humidity_Percent": 71.20,   // null if the DHT22 failed
+  "PM1.0": 41.0, "PM2.5": 63.0, "PM10": 88.0,   // null if stale
+  "MQ2": 212.25, "MQ7": 140.50, "MQ135": 188.75, // 10-bit ADC
+  "upload_mode": "continuous"  // or "bandwidth_saver"
+}</code></pre>
+      <p class="small">Header <code>X-Device-Key</code> carries the node’s key. No battery or solar fields: the board has no battery monitor, so it reports nothing rather than a fixed number.</p>
+    </div>
+    <div class="glass card">
+      <h3>Never lose a packet</h3>
+      <ul class="small">
+        <li><b>Store and forward:</b> every sample goes into a RAM queue of 360 samples (30 min at 5 s) and leaves only on a 2xx answer. Up to 6 queued packets are resent per loop, oldest first.</li>
+        <li><b>Real time stamps:</b> samples taken before the clock is set are back‑dated from <code>millis()</code>. If NTP is blocked (common on campus Wi‑Fi), the node reads the server’s HTTP <code>Date</code> header from <code>/health</code>.</li>
+        <li><b>Safe retries:</b> the server stores one copy of an exact repeat and answers <code>"duplicate"</code>. A 4xx other than 401/408/429 is dropped and logged instead of blocking the queue.</li>
+        <li><b>Local inference:</b> the node also runs a compact 30‑tree copy of the forest exported to C (<code>model.h</code>, via micromlgen; 84.8 % on the same held‑out rows) and a local AQI. Both are only printed to the serial log; the cloud recomputes everything.</li>
+        <li><b>Secrets:</b> Wi‑Fi, server URL, node id and device key live in a git‑ignored <code>secrets.h</code>. HTTPS or plain HTTP is picked from the URL prefix.</li>
+      </ul>
+      <div class="where">From <a class="p" data-p="edge_device/EdgeNode/EdgeNode.ino"></a><a class="p" data-p="edge_device/EdgeNode_BandwidthSaver/EdgeNode_BandwidthSaver.ino"></a><a class="p" data-p="edge_device/EdgeNode/secrets.example.h"></a><a class="p" data-p="backend/export_tinyml.py"></a></div>
+    </div>
+  </div>
+  <details class="x"><summary>Known mismatch: the node’s local AQI uses the US EPA scale</summary><div>The sketch’s <code>calculateAQI</code> uses the older US EPA PM2.5 breakpoints (12 / 35.4 / 55.4 µg/m³) and caps at 201, while the cloud uses CPCB. So the bandwidth saver’s “AQI above 100” fires at PM2.5 above about 35 µg/m³, earlier than the cloud’s CPCB 101 (PM2.5 above 60). That errs on the side of sending more data, and every decision is made on the cloud’s CPCB value, but it should be aligned.</div></details>
+</section>
+
+<!-- 5 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="pipeline" data-title="Ingestion pipeline">
+  <div class="eyebrow">Cloud</div>
+  <h2>What happens to one reading</h2>
+  <p class="lead">All of this runs inside one request, <code>POST /api/v1/readings</code>, in <a class="p" data-p="backend/app/routers/readings.py"></a>. Step through it, or press play.</p>
+  <div class="stepper">
+    <div class="glass slist" id="pipeList"></div>
+    <div class="glass sdetail" id="pipeDetail"></div>
+  </div>
+  <div class="btns mt"><button class="btn" id="pipePrev">← Previous</button><button class="btn primary" id="pipePlay">▶ Play all steps</button><button class="btn" id="pipeNext">Next →</button></div>
+</section>
+
+<!-- 6 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="quality" data-title="Data quality checks">
+  <div class="eyebrow">Cloud · step 4</div>
+  <h2>Data quality checks</h2>
+  <p class="lead">Every reading from a real node gets quality flags. A flag never deletes the reading; it changes what the reading may be used for. The judge demo node (simulated) skips these checks so its showcase cycle is not interrupted. Physical hardware never skips them.</p>
+  <div class="glass card tw">
+    <table class="t">
+      <thead><tr><th>Flag</th><th>When it is raised</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>pm10: failed_read</code></td><td>PM10 is exactly 0 (an isolated zero, a run of zeros, or the very first reading)</td><td>PM10 is not stored as raw, not corrected, not used for AQI or the classifier</td></tr>
+        <tr><td><code>pm_dual: possible_warmup</code></td><td>PM1.0 and PM2.5 both 0 within the first 5 min (<code>WARMUP_MINUTES</code>) of a node</td><td>Marked; sensor may still be warming up</td></tr>
+        <tr><td><code>pm_dual: below_detection</code></td><td>PM1.0 and PM2.5 both 0 after warm‑up</td><td>Marked as below what the sensor can detect</td></tr>
+        <tr><td><code>humidity: sensor_glitch</code></td><td>RH below 10 % or above 100 %</td><td>The last valid humidity of that node is used instead</td></tr>
+        <tr><td><code>mq2 / mq7 / mq135: failed_read</code></td><td>A gas channel reads exactly 0</td><td>The classifier abstains (“MQ‑7 failed to read”)</td></tr>
+        <tr><td><code>timestamp: logging_gap</code></td><td>More than 10 min (<code>GAP_THRESHOLD_MINUTES</code>) since the previous reading</td><td>Marked with <code>gap_minutes</code></td></tr>
+        <tr><td><code>pm / humidity / temperature: no_data</code></td><td>The firmware sent <code>null</code></td><td>No AQI without PM; no humidity correction without RH; shown as a gap on the dashboard</td></tr>
+      </tbody>
+    </table>
+    <div class="where">From <a class="p" data-p="backend/app/services/validator.py"></a><a class="p" data-p="backend/app/config.py"></a></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="glass card">
+      <h3>Sensor trust score</h3>
+      <p class="small">Each node keeps a trust score from 0 to 100 %. It loses 5 points per quality flag on a reading and 20 points when PM10 jumps more than 600 µg/m³ between two readings (a PMS7003 tops out near 1000, so a bigger step is almost always a glitch). It recovers 2 points per clean reading. The judge demo node is pinned at 100 %.</p>
+      <div class="where">From <a class="p" data-p="backend/app/services/ai/sensor_trust.py"></a><a class="p" data-p="backend/app/services/trust.py"></a></div>
+    </div>
+    <div class="glass card">
+      <h3>Live, delayed, offline</h3>
+      <p class="small">Status uses the server’s receive time, not the device clock. A continuous node is <b>live</b> if a packet arrived in the last 30 s; a bandwidth‑saver node within 180 s (one heartbeat plus margin). Between those it is <b>delayed</b>, after 180 s <b>offline</b>, and <b>never</b> with no packets. The mode comes from the packet’s <code>upload_mode</code>, or from the median gap for older firmware.</p>
+      <div class="where">From <a class="p" data-p="backend/app/routers/nodes.py"></a> · <code>GET /api/v1/nodes/status</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="humidity" data-title="Humidity correction">
+  <div class="eyebrow">Cloud · step 6</div>
+  <h2>Humidity correction</h2>
+  <p class="lead">An optical sensor such as the PMS7003 counts particles that have swollen with water, so in humid air it reads too high. SourceSense divides the raw value by the κ‑Köhler mass growth factor from Crilley et al. (2018, <i>Atmos. Meas. Tech.</i> 11, 709–720). The growth factor is never below 1, so a correction can only lower a reading.</p>
+  <div class="glass card tool">
+    <div>
+      <div class="field"><label>Raw PM2.5 (µg/m³) <output id="hPmO"></output></label><input id="hPm" type="range" min="1" max="400" value="120"></div>
+      <div class="field"><label>Relative humidity (%) <output id="hRhO"></output></label><input id="hRh" type="range" min="0" max="100" value="80"></div>
+      <div class="field"><label>κ (node <code>calib_a</code>) <output id="hKO"></output></label><input id="hK" type="range" min="0.05" max="0.8" step="0.01" value="0.33"></div>
+<pre><code>GF(RH)       = 1 + (κ / 1.65) / (100 / RH − 1)
+PM_corrected = PM_raw / GF(RH)
+RH is capped at 90 %. κ = 0.33 by default.</code></pre>
+    </div>
+    <div class="out">
+      <div class="small muted">Corrected PM2.5</div>
+      <div class="big" id="hOut">–</div>
+      <dl class="kv" id="hKv"></dl>
+      <p class="tiny muted">κ = 0.33 is a literature value for urban aerosol (published range about 0.2 to 0.6). It has not yet been fitted for this node against a reference monitor. An earlier formula inflated every reading by 40 to 48 %; it was replaced in PR 16, and <code>calib_b</code> is no longer used.</p>
+      <div class="where">From <a class="p" data-p="backend/app/services/humidity_correction.py"></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="aqi" data-title="AQI (CPCB)">
+  <div class="eyebrow">Cloud · step 7</div>
+  <h2>AQI on the Indian CPCB scale</h2>
+  <p class="lead">The AQI is the worse of the PM2.5 and PM10 sub‑indices, each a straight line inside its CPCB band. It is computed from the humidity‑corrected values of each reading. A value that falls between two published bands (such as 30.05) gets the lowest index of the next band; before PR 16 it returned 500.</p>
+  <div class="glass card tool">
+    <div>
+      <div class="field"><label>Corrected PM2.5 (µg/m³) <output id="aPm25O"></output></label><input id="aPm25" type="range" min="0" max="520" step="0.5" value="72"></div>
+      <div class="field"><label>Corrected PM10 (µg/m³) <output id="aPm10O"></output></label><input id="aPm10" type="range" min="0" max="650" step="0.5" value="140"></div>
+      <div class="tw"><table class="t" id="aTable"><thead><tr><th>Band</th><th class="num">AQI</th><th class="num">PM2.5</th><th class="num">PM10</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="out">
+      <div style="display:flex;gap:16px;align-items:center">
+        <div class="aqi-ring" id="aRing"><span id="aVal">–</span></div>
+        <div><div class="small muted">AQI</div><div style="font-size:20px;font-weight:800" id="aCat">–</div><div class="small" id="aPrim"></div></div>
+      </div>
+      <div class="scale" id="aScale"></div>
+      <div class="scale-l"><span>Good</span><span>Satisf.</span><span>Moderate</span><span>Poor</span><span>V. Poor</span><span>Severe</span></div>
+      <p class="calc" id="aCalc"></p>
+      <p class="tiny muted">CPCB defines the official AQI on 24‑hour averages. SourceSense applies the same breakpoints to each 5 s reading, so its number is an instantaneous indicator, not the official daily AQI.</p>
+      <div class="where">From <a class="p" data-p="backend/app/services/aqi_calculator.py"></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ─────────────────────────────────────────────────────────────── -->
+<section class="s" id="classifier" data-title="Source classifier">
+  <div class="eyebrow">Cloud · step 8 · the one machine‑learning model</div>
+  <h2>Source classifier</h2>
+  <p class="lead">A scikit‑learn random forest (120 trees, max depth 10, min 5 rows per leaf, balanced class weights) picks one of seven sources from seven features. There are no labelled field recordings from the node yet, so the training rows (600 per class) are generated, but each part of a row comes from public open data: <b>every PM2.5 value is a real hour measured in Dhaka</b>. On held‑out rows built from later Dhaka years it scores <b>85.4 % accuracy, macro F1 0.854</b>. That is not a field accuracy: <code>GET /api/v1/classifier/model-card</code> still reports <code>unvalidated</code> until labelled node sessions are evaluated.</p>
+
+  <div class="grid3">
+    <div class="glass card"><div class="eyebrow">Real data</div><h3>US Embassy Dhaka PM2.5</h3><p class="small">48,759 hourly values from the beta‑attenuation monitor, 2019 to March 2025, via the OpenAQ archive. Each row’s PM2.5 (or background PM2.5) is one of these hours. Public domain; OpenAQ CC BY 4.0.</p></div>
+    <div class="glass card"><div class="eyebrow">Real data</div><h3>Bangladesh DoE CAMS ratios</h3><p class="small">Seasonal PM2.5/PM10 at Agargaon, Farmgate and Darus‑Salam (<i>Ambient Air Quality in Bangladesh 2018–2023</i>, Table 4‑3), so PM10/PM2.5 is 1.32 to 2.0 by season. Then a PMS7003 coarse under‑count (Kuula et al. 2020).</p></div>
+    <div class="glass card"><div class="eyebrow">Real data</div><h3>UCI Air Quality</h3><p class="small">A road‑side tin‑oxide CO sensor next to a reference analyzer responds as CO<sup>0.22</sup> (r = 0.85). This sets how far MQ‑7 rises in traffic. Only statistics are stored; CC BY 4.0.</p></div>
+  </div>
+
+  <div class="glass card mt tw">
+    <h3>How each class is built</h3>
+    <table class="t">
+      <thead><tr><th>Class</th><th>PM (real Dhaka hours)</th><th>Local source added</th><th>Gas sensors</th><th class="num">RH %</th><th class="num">Held‑out recall</th></tr></thead>
+      <tbody id="sigBody"></tbody>
+    </table>
+    <p class="tiny muted">Training rows draw PM from 2019–2022 hours (seed 42), test rows from 2023–2025 hours (seed 7, 2,100 rows). MQ background (10‑bit ADC): MQ‑2 40–200, MQ‑7 40–220, MQ‑135 25–200, which covers node 30’s own baseline on 2026‑12‑09. The smoke, VOC and industrial gas multipliers are engineering assumptions, and the model card lists them as such. Feature order: <code>[pm10_pm25_ratio, pm2_5, pm10, MQ2, MQ7, MQ135, humidity]</code>.</p>
+    <div class="where">From <a class="p" data-p="backend/app/ml/train_classifier.py"></a><a class="p" data-p="backend/app/ml/reference_data/SOURCES.md"></a><a class="p" data-p="backend/app/ml/model_card.json"></a><a class="p" data-p="backend/app/services/classifier.py"></a></div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="glass card">
+      <h3>When it refuses to guess</h3>
+      <p class="small">A forest cannot extrapolate, so <code>classify()</code> checks the inputs before trusting a vote. It returns <code>unknown</code> with a plain reason, which becomes the action reason on the dashboard:</p>
+      <ol class="small">
+        <li><b>No PM2.5</b> in the sample: nothing to judge.</li>
+        <li><b>No humidity</b>: uses a twin forest trained on the same rows without humidity (only while the model is the reference‑data one).</li>
+        <li><b>MQ channel failed</b> (0), <b>saturated</b> (≥ 1015 of 1023: above the ADC range, check the divider), or <b>dead</b> (≤ 15: unplugged or no heater power).</li>
+        <li><b>Outside the training range</b>: any input more than 10 % of the span beyond the training rows (for example PM2.5 above 550).</li>
+        <li><b>No clear winner</b>: top vote below 30 %.</li>
+        <li><b>“Clean” at high PM</b>: a clean vote while PM is more than 2× the clean class’s training maximum.</li>
+      </ol>
+    </div>
+    <div class="glass card">
+      <h3>Check a reading against the guards</h3>
+      <p class="tiny muted">This runs guards 1, 3 and 4 in your browser with the real training envelope. The forest vote itself (guards 5 and 6) runs on the server.</p>
+      <div class="row3">
+        <div class="field"><label>PM2.5</label><input type="number" id="cPm25" value="180"></div>
+        <div class="field"><label>PM10</label><input type="number" id="cPm10" value="260"></div>
+        <div class="field"><label>RH %</label><input type="number" id="cRh" value="72"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>MQ‑2</label><input type="number" id="cMq2" value="140"></div>
+        <div class="field"><label>MQ‑7</label><input type="number" id="cMq7" value="110"></div>
+        <div class="field"><label>MQ‑135</label><input type="number" id="cMq135" value="160"></div>
+      </div>
+      <div class="btns"><button class="btn" data-cx="haze">Dhaka winter haze</button><button class="btn" data-cx="sat">Saturated MQ‑135</button><button class="btn" data-cx="fire">Burning‑like</button></div>
+      <div class="reason" id="cOut"></div>
+      <p class="tiny muted" id="cSrv"></p>
+    </div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="glass card">
+      <h3>The path to a real, validated model</h3>
+      <ol class="small">
+        <li>On the dashboard, start a <b>labelled session</b> on the physical node with one of the seven model labels or the proposed new class <code>cooking_smoke</code>. Every reading during it is tagged.</li>
+        <li><code>GET /api/v1/classifier/dataset.csv</code> exports finished sessions.</li>
+        <li><code>python -m app.ml.train_real</code> holds out whole <b>sessions</b> (not random rows, which leak), trims session edges, tunes the abstain threshold with grouped cross‑validation, compares against a majority baseline, and reports per‑class F1 with a bootstrap interval.</li>
+        <li>With <code>--promote</code> (or <code>POST /classifier/retrain?promote=true</code>, admin only) a validated model and its model card replace the current one.</li>
+      </ol>
+      <div class="where">From <a class="p" data-p="backend/app/ml/train_real.py"></a><a class="p" data-p="backend/app/routers/label_sessions.py"></a><a class="p" data-p="backend/app/ml/labels.py"></a><a class="p" data-p="docs/classifier-validation.md"></a></div>
+    </div>
+    <div class="glass card">
+      <h3>Dhaka winter haze now has its own class</h3>
+      <p class="small">City‑wide winter haze (high fine PM, gas sensors at background) used to fall outside every class: it came back as <code>unknown</code>, or below PM2.5 231 as a weak “construction dust” vote. It is now <code>regional_haze</code>, answered with a public health advisory, not a local crew. Checked with <code>model.pkl</code> on this branch:</p>
+      <table class="t"><thead><tr><th class="num">PM2.5</th><th class="num">PM10</th><th>MQ‑2 / 7 / 135, RH</th><th>Result</th></tr></thead><tbody>
+        <tr><td class="num">159</td><td class="num">183</td><td>60 / 159 / 36, 52 % (node 30, 2026‑12‑09)</td><td>regional_haze, 61 %</td></tr>
+        <tr><td class="num">120</td><td class="num">170</td><td>140 / 110 / 160, 72 %</td><td>regional_haze, 66 % (was construction dust)</td></tr>
+        <tr><td class="num">250</td><td class="num">330</td><td>140 / 110 / 160, 72 %</td><td>regional_haze, 56 % (was unknown)</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="forecast" data-title="30‑minute outlook">
+  <div class="eyebrow">Cloud · step 10</div>
+  <h2>30‑minute outlook</h2>
+  <p class="lead">A trend projection, not a trained forecast model. The slope is a least‑squares fit over the last 10 minutes (at least 3 points spanning a minute), then damped per minute (φ = 0.9, Holt’s damped trend) and bounded, so a 5 s burst cannot turn 40 into 467 µg/m³. Its error has not been measured on real data.</p>
+  <div class="glass card tool">
+    <div>
+      <div class="row2">
+        <div class="field"><label>PM2.5 now <output id="fP25O"></output></label><input id="fP25" type="range" min="0" max="300" value="70"></div>
+        <div class="field"><label>PM2.5 slope /min <output id="fS25O"></output></label><input id="fS25" type="range" min="-30" max="30" step="0.5" value="3"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>PM10 now <output id="fP10O"></output></label><input id="fP10" type="range" min="0" max="500" value="120"></div>
+        <div class="field"><label>PM10 slope /min <output id="fS10O"></output></label><input id="fS10" type="range" min="-30" max="30" step="0.5" value="4"></div>
+      </div>
+<pre><code>slope   = clamp(slope, −20, +20) µg/m³ per min
+change  = slope × Σ φ^i  (i = 1…minutes), φ = 0.9
+change  = clamp(change, ±max(20, 0.5 × now))
+outlook = max(0, now + change)</code></pre>
+    </div>
+    <div class="out">
+      <div class="tw"><table class="t" id="fTable"><thead><tr><th></th><th class="num">now</th><th class="num">+10 min</th><th class="num">+20 min</th><th class="num">+30 min</th></tr></thead><tbody></tbody></table></div>
+      <p class="small" id="fTrend"></p>
+      <p class="tiny muted">The outlook AQI on the Overview card is computed from the PM2.5 and PM10 outlooks, so a source that mostly raises fine particles still shows up. The PM10 trend (+30 min vs now: ≥ +15 % rising, ≤ −15 % falling) feeds the action priority.</p>
+      <p class="tiny muted">Separately, <code>GET /api/v1/forecast/{node_id}</code> fits an ARIMA(2,1,2) to a node’s corrected PM10 history (50 clean readings minimum, statsmodels). The dashboard does not use it today.</p>
+      <div class="where">From <a class="p" data-p="backend/app/services/ai/forecast.py"></a><a class="p" data-p="backend/app/routers/forecast.py"></a> · <code>_update_pm10_slope</code>, <code>_forecast_aqi</code> in <a class="p" data-p="backend/app/routers/readings.py"></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="actions" data-title="Cloud actions &amp; gate">
+  <div class="eyebrow">Cloud · steps 11 to 13</div>
+  <h2>Cloud actions and the Action status gate</h2>
+  <p class="lead">The node switches nothing. The cloud turns the source class and the situation (CPCB band, trend, local hour in <code>Asia/Dhaka</code>, humidity) into a plan for the responsible agency, then runs it only when all six conditions hold. Change the inputs: this is a port of <code>build_action_plan</code>, <code>safety_gate</code> and <code>_action_gate</code>.</p>
+  <div class="glass card tool">
+    <div>
+      <div class="row2">
+        <div class="field"><label>Source class</label><select id="gClass">
+          <option value="construction_dust">construction_dust</option>
+          <option value="vehicle_combustion">vehicle_combustion</option>
+          <option value="waste_burning" selected>waste_burning</option>
+          <option value="industrial_emissions">industrial_emissions</option>
+          <option value="humid_haze">humid_haze</option>
+          <option value="regional_haze">regional_haze</option>
+          <option value="clean">clean</option>
+          <option value="unknown">unknown (abstained)</option>
+        </select></div>
+        <div class="field"><label>Node</label><select id="gNode">
+          <option value="physical">Physical node 30 (instant)</option>
+          <option value="judge">Judge demo node (instant)</option>
+          <option value="city" selected>Other simulated node</option>
+        </select></div>
+      </div>
+      <div class="field"><label>AQI <output id="gAqiO"></output></label><input id="gAqi" type="range" min="0" max="500" value="236"></div>
+      <div class="row2">
+        <div class="field"><label>PM10 trend in 30 min <output id="gTrO"></output></label><input id="gTr" type="range" min="-50" max="50" value="20"></div>
+        <div class="field"><label>Local hour <output id="gHrO"></output></label><input id="gHr" type="range" min="0" max="23" value="23"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Classifier confidence <output id="gCfO"></output></label><input id="gCf" type="range" min="0" max="100" value="64"></div>
+        <div class="field"><label>Sensor trust <output id="gTsO"></output></label><input id="gTs" type="range" min="0" max="100" value="90"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Humidity % <output id="gRhO"></output></label><input id="gRh" type="range" min="10" max="100" value="60"></div>
+        <div class="field"><label>Minutes above AQI 101 <output id="gMinO"></output></label><input id="gMin" type="range" min="0" max="10" step="0.5" value="2"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Control mode</label><select id="gMode"><option>AUTONOMOUS</option><option>SIMULATION</option><option>MANUAL</option></select></div>
+        <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="gMiss"> PM2.5 missing in this sample</label></div>
+      </div>
+    </div>
+    <div>
+      <div class="out">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3>Action status</h3><span class="status" id="gStatus"></span>
+        </div>
+        <div class="gate" id="gGate"></div>
+        <div class="reason" id="gReason"></div>
+      </div>
+      <div class="out plan mt" id="gPlan"></div>
+    </div>
+  </div>
+  <div class="glass card mt tw">
+    <h3>Class → action → channel</h3>
+    <table class="t">
+      <thead><tr><th>Class</th><th>Action code</th><th>Title</th><th>Dispatch channel</th><th>Who gets steps</th></tr></thead>
+      <tbody>
+        <tr><td>construction_dust</td><td><code>SPRAY</code></td><td>Dust suppression order</td><td>water_cannon</td><td>Site manager; sanitation sprinkler truck if Poor+ and RH &lt; 85 %; building authority if Very Poor+; enforcement at night</td></tr>
+        <tr><td>vehicle_combustion</td><td><code>TRAFFIC_ADVISORY</code></td><td>Traffic emission response</td><td>traffic_control</td><td>Traffic police; control centre at rush hour (7–10, 17–20); transport authority if Very Poor+</td></tr>
+        <tr><td>waste_burning</td><td><code>FIRE_DISPATCH</code></td><td>Open‑burning response</td><td>fire_control</td><td>Sanitation; fire service if Poor+ or night (22–6); ward office if rising</td></tr>
+        <tr><td>industrial_emissions</td><td><code>INDUSTRY_INSPECTION</code></td><td>Industrial emission inspection</td><td>industry_control</td><td>Environmental regulator; stack inspection if Poor+ or rising</td></tr>
+        <tr><td>humid_haze</td><td><code>HEALTH_ADVISORY</code></td><td>Public health advisory</td><td>public_health</td><td>Public health office (priority capped at MEDIUM)</td></tr>
+        <tr><td>regional_haze</td><td><code>HEALTH_ADVISORY</code></td><td>Public health advisory</td><td>public_health</td><td>Public health office (city‑wide advisory) and city environment desk (compare with neighbouring nodes and DoE CAMS); priority capped at MEDIUM</td></tr>
+        <tr><td>clean / unknown</td><td><code>NONE</code></td><td>No action</td><td>–</td><td>Unknown also needs operator review</td></tr>
+      </tbody>
+    </table>
+    <p class="tiny muted">Priority = CPCB band level, one step higher when the trend is rising (Poor → MEDIUM, Very Poor → HIGH, Severe → CRITICAL). Review window: CRITICAL 10 min, HIGH 15, MEDIUM 30, LOW 60. No PM reduction, water or energy figure is estimated: those fields stay empty on purpose.</p>
+    <div class="where">From <a class="p" data-p="backend/app/services/ai/actions.py"></a><a class="p" data-p="backend/app/services/ai/optimizer.py"></a><a class="p" data-p="backend/app/services/ai/safety.py"></a><a class="p" data-p="backend/app/services/event_manager.py"></a><a class="p" data-p="backend/app/services/action_dispatch.py"></a></div>
+  </div>
+</section>
+
+<!-- 12 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="outputs" data-title="Alerts &amp; integrations">
+  <div class="eyebrow">Cloud · step 14</div>
+  <h2>Where a decision goes</h2>
+  <p class="lead">Only a change creates an event: an action starting (“dispatched”), switching to a different action, or ending (“stood down”). Each event is stored with the PM before and, at stand‑down, the PM after, so before/after is measured rather than estimated.</p>
+  <div class="grid3">
+    <div class="glass card"><h3>Dispatch log</h3><p class="small">Every dispatch and stand‑down is recorded per channel (water_cannon, traffic_control, fire_control, industry_control, public_health), last 50 each, with steps, advisory and responders. Entries say <code>delivery: logged_only</code> because no city system is connected. Kept in memory.</p><div class="where"><code>GET /api/v1/external/logs</code> · <a class="p" data-p="backend/app/routers/external_apis.py"></a></div></div>
+    <div class="glass card"><h3>Per‑class webhooks</h3><p class="small">On the Settings page an operator can give each class an HTTPS endpoint (an agency API, Slack or Teams webhook, n8n). The warning, the reading behind it, the plan, confidence and AQI are POSTed in the background (6 s timeout) so a slow endpoint never delays ingestion. URLs are masked in the API.</p><div class="where"><a class="p" data-p="backend/app/services/webhooks.py"></a><a class="p" data-p="backend/app/routers/settings.py"></a></div></div>
+    <div class="glass card"><h3>SMS, WhatsApp, email</h3><p class="small">If Twilio or SMTP credentials are set, the node’s site manager gets the title, PM10, source, steps and advisory. Without credentials the channel is marked <code>skipped</code>, not faked. Each attempt is stored in the <code>alerts</code> table.</p><div class="where"><a class="p" data-p="backend/app/services/alert_dispatcher.py"></a></div></div>
+  </div>
+</section>
+
+<!-- 13 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="data" data-title="Data model">
+  <div class="eyebrow">Storage</div>
+  <h2>Data model</h2>
+  <p class="lead">Async SQLAlchemy. SQLite file <code>backend/sourcesense.db</code> for local runs, PostgreSQL in the cloud. Tables are created on start‑up.</p>
+  <div class="glass card tw">
+    <table class="t">
+      <thead><tr><th>Table</th><th>Holds</th><th>Model file</th></tr></thead>
+      <tbody>
+        <tr><td><code>nodes</code></td><td>Name, location, zone, control mode, PM10 threshold, κ (<code>calib_a</code>), upload mode, battery (simulated nodes only), site manager contacts</td><td><a class="p" data-p="backend/app/models/node.py"></a></td></tr>
+        <tr><td><code>readings</code></td><td>Raw and corrected PM, humidity used, MQ values, quality flags, AQI with both sub‑indices, class and confidence, trust, PM and AQI outlook at 10/20/30 min, action type, reason and the full plan with its gate, label session id</td><td><a class="p" data-p="backend/app/models/reading.py"></a></td></tr>
+        <tr><td><code>events</code></td><td>Dispatch / stand‑down with trigger reason, plan, PM before and after</td><td><a class="p" data-p="backend/app/models/event.py"></a></td></tr>
+        <tr><td><code>alerts</code></td><td>One row per SMS / WhatsApp / email attempt and its status</td><td><a class="p" data-p="backend/app/models/alert.py"></a></td></tr>
+        <tr><td><code>label_sessions</code></td><td>Ground‑truth recording windows (node, label, start, stop, notes)</td><td><a class="p" data-p="backend/app/models/label_session.py"></a></td></tr>
+        <tr><td><code>impact_runs</code></td><td>Box‑test runs (control vs action) for the Impact page</td><td><a class="p" data-p="backend/app/models/impact_run.py"></a></td></tr>
+        <tr><td><code>app_settings</code></td><td>Key/value settings from the Settings page: device‑key switch, stored keys, webhooks</td><td><a class="p" data-p="backend/app/models/app_setting.py"></a></td></tr>
+      </tbody>
+    </table>
+    <p class="tiny muted">Not in the database: per‑node validation context, trust scores, the persistence timer, the dispatch log and last webhook result live in process memory and reset when the server restarts.</p>
+  </div>
+</section>
+
+<!-- 14 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="api" data-title="API reference">
+  <div class="eyebrow">Interfaces</div>
+  <h2>API reference</h2>
+  <p class="lead">FastAPI also serves interactive docs at <code>/docs</code>. Write actions that change nodes, training data or settings need the admin key.</p>
+  <div class="glass card">
+    <div class="filterbar">
+      <input type="search" id="apiSearch" placeholder="Filter endpoints…" aria-label="Filter endpoints" />
+      <div class="btns" id="apiAuth">
+        <button class="btn" aria-pressed="true" data-a="all">All</button>
+        <button class="btn" aria-pressed="false" data-a="admin">Admin key</button>
+        <button class="btn" aria-pressed="false" data-a="device">Device key</button>
+        <button class="btn" aria-pressed="false" data-a="open">Open</button>
+      </div>
+    </div>
+    <div class="tw"><table class="t" id="apiTable"><thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>What it does</th></tr></thead><tbody></tbody></table></div>
+    <p class="tiny muted" id="apiCount"></p>
+    <div class="where">Routers in <a class="p" data-p="backend/app/routers"></a>, mounted in <a class="p" data-p="backend/app/main.py"></a></div>
+  </div>
+</section>
+
+<!-- 15 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="dashboard" data-title="Dashboard pages">
+  <div class="eyebrow">Interfaces</div>
+  <h2>Dashboard pages</h2>
+  <p class="lead">React 19, Vite, Tailwind, Recharts, Leaflet and Three.js. Data arrives over REST and a WebSocket that pushes new readings every 2 s.</p>
+  <div class="grid2" id="pages"></div>
+</section>
+
+<!-- 16 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="simulator" data-title="Simulated Dhaka network">
+  <div class="eyebrow">Demo data · clearly simulated</div>
+  <h2>The simulated Dhaka network</h2>
+  <p class="lead">So the dashboard is alive without a fleet, the server starts <a class="p" data-p="backend/city_sensors.py"></a> as a child process (turn off with <code>SIMULATOR_ENABLED=false</code>). It posts readings through the same API and the same pipeline as the real node, with a fresh random device key per server start. Every simulated node is labelled as simulated in the UI.</p>
+  <div class="grid3">
+    <div class="glass card"><h3>Where PM comes from</h3><p class="small">For most nodes PM2.5 and PM10 follow Open‑Meteo’s air‑quality API at the node’s coordinates (refreshed every 15 min, ±8 % jitter): modelled values, not measurements. Gas, humidity and temperature come from a per‑scenario generator. Without Open‑Meteo the generator supplies PM too.</p></div>
+    <div class="glass card"><h3>Upload behaviour</h3><p class="small">City nodes follow the bandwidth‑saver rules (send at once above AQI 100, else a 2‑minute heartbeat). The judge demo node streams continuously like the physical node.</p></div>
+    <div class="glass card"><h3>Judge demo node</h3><p class="small">Cycles every 10 s through three scripted mixes: construction dust → dust order, vehicle exhaust → traffic response, waste burning → open‑burning response. It skips quality checks and the persistence wait so the full chain shows within seconds.</p></div>
+  </div>
+  <div class="glass card mt">
+    <div class="filterbar">
+      <input type="search" id="simSearch" placeholder="Filter nodes…" aria-label="Filter simulated nodes" />
+      <div class="btns" id="simScen"></div>
+    </div>
+    <div class="tw"><table class="t" id="simTable"><thead><tr><th>Node</th><th>Zone</th><th>Scenario</th><th>Upload</th><th class="num">Lat, Lon</th></tr></thead><tbody></tbody></table></div>
+    <p class="tiny muted" id="simCount"></p>
+  </div>
+</section>
+
+<!-- 17 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="security" data-title="Security">
+  <div class="eyebrow">Operations</div>
+  <h2>Security</h2>
+  <div class="grid2">
+    <div class="glass card">
+      <h3>Device keys (uploads)</h3>
+      <ul class="small">
+        <li>Keys come from the <code>DEVICE_KEYS</code> variable (<code>"30:key,31:key,*:key"</code>) plus keys saved on the Settings page.</li>
+        <li>A switch on the Settings page turns protection on or off. Never set: on whenever a key exists.</li>
+        <li>When on, an upload needs a key for that node, a <code>*</code> key, or the simulator’s per‑process key. Missing key → 401, wrong key → 403. Comparisons use <code>hmac.compare_digest</code>.</li>
+        <li><code>GET /health</code> reports whether device protection is on.</li>
+      </ul>
+      <div class="where"><a class="p" data-p="backend/app/security.py"></a></div>
+    </div>
+    <div class="glass card">
+      <h3>Admin key (changes)</h3>
+      <ul class="small">
+        <li>Creating, editing or deleting nodes, label sessions, impact runs, retraining, device‑key and webhook settings need <code>X-Admin-Key</code> equal to <code>ADMIN_API_KEY</code>.</li>
+        <li>With no key set, only localhost may make changes, so a public deployment that forgot the key refuses remote callers instead of accepting everyone.</li>
+        <li>The dashboard asks for the key once and keeps it in the browser.</li>
+        <li>Firmware secrets are in a git‑ignored <code>secrets.h</code>; webhook URLs are masked when read back.</li>
+      </ul>
+      <div class="where"><a class="p" data-p="frontend/src/components/AdminKeyControl.jsx"></a></div>
+    </div>
+  </div>
+  <details class="x"><summary>Open security gaps</summary><div><ul class="small"><li><code>POST /api/v1/external/{system}</code> accepts writes without a key (it only adds to the in‑memory log).</li><li>Read endpoints (readings, export, model card) are public by design for the demo.</li><li>CORS defaults to <code>*</code> in <code>render.yaml</code>.</li></ul></div></details>
+</section>
+
+<!-- 18 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="deploy" data-title="Run &amp; deploy">
+  <div class="eyebrow">Operations</div>
+  <h2>Run locally and deploy</h2>
+  <div class="grid3">
+    <div class="glass card"><h3>One command, local</h3><pre><code>python run_local.py</code></pre><p class="small">Uses only the Python standard library to start. Creates <code>backend/.venv</code>, installs requirements and <code>npm ci</code> only when they changed, runs FastAPI on :8000 and Vite on :5173, SQLite, no Docker.</p><div class="where"><a class="p" data-p="run_local.py"></a><a class="p" data-p="docs/LOCAL_SETUP.md"></a></div></div>
+    <div class="glass card"><h3>Docker</h3><pre><code>docker compose up --build</code></pre><p class="small">Compose runs PostgreSQL 16, the backend (<code>backend/Dockerfile</code>) and the Vite dev server. Separately, the root <code>Dockerfile</code> builds the React app into the Python image, so one container serves the API, the dashboard and these static pages.</p><div class="where"><a class="p" data-p="docker-compose.yml"></a><a class="p" data-p="Dockerfile"></a></div></div>
+    <div class="glass card"><h3>Cloud (Render)</h3><p class="small">Free Render web service with free Render PostgreSQL. <code>/health</code> is the health check. Set <code>DEVICE_KEYS</code> and <code>ADMIN_API_KEY</code> in the Render dashboard, never in the repo. The free tier sleeps when idle and its database expires after 30 days.</p><div class="where"><a class="p" data-p="render.yaml"></a></div></div>
+  </div>
+  <div class="glass card mt tw">
+    <h3>Environment variables</h3>
+    <table class="t">
+      <thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>DATABASE_URL</code></td><td>SQLite file</td><td>Async database URL (PostgreSQL in the cloud)</td></tr>
+        <tr><td><code>DEVICE_KEYS</code></td><td>unset</td><td>Per‑node upload keys</td></tr>
+        <tr><td><code>ADMIN_API_KEY</code></td><td>unset (localhost only)</td><td>Key for write actions</td></tr>
+        <tr><td><code>LOCAL_TIMEZONE</code></td><td>Asia/Dhaka</td><td>Rush hour and night windows in the playbook</td></tr>
+        <tr><td><code>SIMULATOR_ENABLED</code> / <code>SIMULATOR_INTERVAL_S</code></td><td>true / 3</td><td>Built‑in city simulator</td></tr>
+        <tr><td><code>DEFAULT_CALIB_A</code></td><td>0.33</td><td>Default κ for new nodes</td></tr>
+        <tr><td><code>WARMUP_MINUTES</code> / <code>GAP_THRESHOLD_MINUTES</code></td><td>5 / 10</td><td>Quality‑flag windows</td></tr>
+        <tr><td><code>TWILIO_*</code>, <code>SMTP_*</code></td><td>unset</td><td>SMS, WhatsApp, email alerts (skipped when unset)</td></tr>
+        <tr><td><code>CORS_ORIGINS</code></td><td>local dev origins</td><td>Allowed browser origins</td></tr>
+      </tbody>
+    </table>
+    <div class="where"><a class="p" data-p="backend/app/config.py"></a><a class="p" data-p="backend/.env.example"></a></div>
+  </div>
+</section>
+
+<!-- 19 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="testing" data-title="Testing &amp; CI">
+  <div class="eyebrow">Quality</div>
+  <h2>Testing and CI</h2>
+  <p class="lead"><b>194 backend tests pass</b> (pytest, run on this branch before publishing this page). GitHub Actions runs them on every push and pull request on Python 3.11, and lints and builds the frontend on Node 22.</p>
+  <div class="glass card tw">
+    <table class="t">
+      <thead><tr><th>Test file</th><th>What it guards</th></tr></thead>
+      <tbody>
+        <tr><td>unit/test_aqi.py, test_aqi_breakpoint_gaps.py</td><td>CPCB sub‑indices, categories, the 30.05‑style band gaps</td></tr>
+        <tr><td>unit/test_humidity_correction.py</td><td>Growth factor ≥ 1, never inflates, RH cap</td></tr>
+        <tr><td>unit/test_classifier_guards.py</td><td>Saturated, dead, out‑of‑range and “clean at high PM” abstentions</td></tr>
+        <tr><td>unit/test_actions.py, test_relay.py, test_ai_services.py</td><td>Playbook per class and situation, safety gate, trust, forecast bounds</td></tr>
+        <tr><td>unit/test_validator.py, test_payload_timestamp.py</td><td>Quality flags, time stamp parsing</td></tr>
+        <tr><td>unit/test_train_real.py, test_evaluation.py</td><td>Session‑level split, no leakage, reference comparison, decay fit</td></tr>
+        <tr><td>integration/test_ingestion.py, test_ingest_actions.py, test_missing_sensor_values.py</td><td>The full POST path, actions end to end, null sensors</td></tr>
+        <tr><td>integration/test_device_and_admin_keys.py</td><td>401/403 rules for device and admin keys</td></tr>
+        <tr><td>integration/test_node_status_webhooks.py, test_settings_api.py</td><td>Live/offline status, webhooks, settings</td></tr>
+        <tr><td>integration/test_label_sessions_api.py, test_record_export.py, test_evidence_api.py</td><td>Labelled sessions, CSV export, validation and impact endpoints</td></tr>
+      </tbody>
+    </table>
+    <div class="where"><a class="p" data-p="backend/tests"></a><a class="p" data-p=".github/workflows/ci.yml"></a></div>
+  </div>
+  <p class="small muted">Not covered by automated tests: the firmware (not compiled in CI), the React pages beyond lint and build, and anything on real air.</p>
+</section>
+
+<!-- 20 ────────────────────────────────────────────────────────────── -->
+<section class="s" id="limits" data-title="Limits &amp; roadmap">
+  <div class="eyebrow">Honest status</div>
+  <h2>What is proven, what is not, what is next</h2>
+  <div class="board">
+    <div class="glass col"><h3><span class="chip ok"><span class="dot"></span>Working</span></h3>
+      <div class="item"><b>End‑to‑end pipeline</b><span>Node or simulator → checks → correction → AQI → class → outlook → gate → event → dashboard, covered by integration tests.</span></div>
+      <div class="item"><b>Classifier on real Dhaka PM</b><span>Real hourly PM2.5, DoE ratios, UCI CO law; held‑out by year; regional haze recognised.</span></div>
+      <div class="item"><b>Honest missing data</b><span>Nulls from firmware, flags in the cloud, abstain reasons on screen.</span></div>
+      <div class="item"><b>Firmware resilience</b><span>Store and forward, duplicate guard, clock fallback, two upload policies.</span></div>
+      <div class="item"><b>Operator controls</b><span>Device and admin keys, control modes, per‑class webhooks, CSV export.</span></div>
+    </div>
+    <div class="glass col"><h3><span class="chip warn"><span class="dot"></span>Not validated yet</span></h3>
+      <div class="item"><b>Source accuracy in the field</b><span>85 % is on generated rows from later Dhaka years; no labelled node sessions recorded yet.</span></div>
+      <div class="item"><b>PM accuracy</b><span>No co‑location with a reference monitor yet; κ is a literature value.</span></div>
+      <div class="item"><b>Gas sensors</b><span>Raw ADC, no ppm or R<sub>s</sub>/R<sub>0</sub> calibration.</span></div>
+      <div class="item"><b>Outlook error</b><span>Trend projection; error never measured.</span></div>
+      <div class="item"><b>Mitigation effect</b><span>Impact page is built; no box‑test runs recorded yet.</span></div>
+    </div>
+    <div class="glass col"><h3><span class="chip bad"><span class="dot"></span>Known gaps</span></h3>
+      <div class="item"><b>Hardware power</b><span>Node restarts on the full circuit; needs a separate sensor supply.</span></div>
+      <div class="item"><b>No agency connected</b><span>Dispatches are <code>logged_only</code> unless a webhook is set.</span></div>
+      <div class="item"><b>In‑memory state</b><span>Trust, timers and the dispatch log reset on restart; one process only.</span></div>
+      <div class="item"><b>Edge AQI scale</b><span>Firmware uses US EPA breakpoints, the cloud CPCB.</span></div>
+      <div class="item"><b>Cost model</b><span>The economics router exists but is not mounted; parts cost per node still to be filled in.</span></div>
+      <div class="item"><b>Hidden pages</b><span>Validation and Impact work by URL but are not in the navbar.</span></div>
+    </div>
+  </div>
+  <div class="glass card mt">
+    <h3>Next steps, in order of value</h3>
+    <ol class="small">
+      <li>Fix node power, then record labelled sessions (about 8 sessions of 10 to 15 min per class) and retrain with <code>train_real</code> on held‑out sessions.</li>
+      <li>Co‑locate the node with a reference station for an hour or more; upload on the Validation page; fit κ per node.</li>
+      <li>Run box tests (control vs action) on the Impact page to measure a decay rate instead of claiming one.</li>
+      <li>Add MQ R<sub>s</sub>/R<sub>0</sub> calibration in firmware; align the edge AQI with CPCB.</li>
+      <li>Persist trust, timers and the dispatch log in the database; connect one real agency webhook.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  SourceSense · complete system description · generated from the code on <code>main</code>.
+  <a href="/projects.html">Short overview &amp; judge Q&amp;A</a> · <a href="/">Live dashboard</a> · <a href="https://github.com/maverickmaruf/sourcesense">Source on GitHub</a>
+</footer>
+</main>
+</div>
+
+<script>
+(() => {
+  const REPO = 'https://github.com/maverickmaruf/sourcesense/';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pyRound = (x, d = 0) => { // Python's round(): half to even
+    const m = Math.pow(10, d), v = x * m, f = Math.floor(v), diff = v - f;
+    let r = diff > 0.5 + 1e-9 ? f + 1 : diff < 0.5 - 1e-9 ? f : (f % 2 === 0 ? f : f + 1);
+    return r / m;
+  };
+
+  // ── File path links ──────────────────────────────────────────────────
+  function linkPaths(root = document) {
+    $$('a.p', root).forEach(a => {
+      if (a.dataset.done) return;
+      const p = a.dataset.p, isDir = !/\.[a-z0-9]+$/i.test(p.split('/').pop());
+      a.href = REPO + (isDir ? 'tree/main/' : 'blob/main/') + p;
+      a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = '<code>' + esc(p) + '</code>';
+      a.dataset.done = '1';
+    });
+  }
+  const P = p => `<a class="p" data-p="${p}"></a>`;
+
+  // ── Table of contents, scroll spy, search ────────────────────────────
+  const sections = $$('section.s');
+  const toc = $('#tocList');
+  toc.innerHTML = sections.map(s => `<li data-for="${s.id}"><a href="#${s.id}">${s.dataset.title}</a></li>`).join('');
+  const tocLinks = $$('#tocList a');
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => spy.observe(s));
+  addEventListener('scroll', () => {
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    $('#readProgress').style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }, { passive: true });
+
+  const search = $('#tocSearch');
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    sections.forEach(s => {
+      const hit = !q || s.textContent.toLowerCase().includes(q);
+      s.classList.toggle('hidden', !hit);
+      $(`#tocList li[data-for="${s.id}"]`).classList.toggle('hidden', !hit);
+      if (hit) shown++;
+    });
+    $('#tocHint').textContent = q ? `${shown} of ${sections.length} sections mention “${search.value.trim()}”.` : 'Every file path is a link to the code on GitHub (main).';
+  });
+
+  // ── Architecture ──────────────────────────────────────────────────────
+  const ARCH = {
+    node: ['ESP32 edge node', 'One physical node, id 30. Samples every 5 s: PMS7003 (PM1.0/2.5/10), DHT22 (temperature, humidity), MQ‑2 (smoke, combustibles), MQ‑7 (CO), MQ‑135 (NH₃, VOCs). It has no actuator: all mitigation is decided in the cloud.', ['edge_device/EdgeNode/EdgeNode.ino', 'backend/app/node_catalog.py']],
+    fw: ['Firmware ×2', 'Continuous (upload every 5 s, used for demos) and bandwidth saver (upload while local AQI > 100, else a 2‑min heartbeat). Same code, one #define. Store‑and‑forward queue of 360 samples, server‑time fallback, nulls for failed sensors.', ['edge_device/EdgeNode/EdgeNode.ino', 'edge_device/EdgeNode_BandwidthSaver/EdgeNode_BandwidthSaver.ino', 'edge_device/README.md']],
+    sim: ['City simulator', '27 simulated nodes across Dhaka and nearby towns (25 city nodes, the judge demo node, one degraded unit). Started by the server as a child process; posts over localhost through the normal API with a per‑process key.', ['backend/city_sensors.py']],
+    meteo: ['Open‑Meteo', 'Free air‑quality model API. When reachable, simulated nodes take PM2.5/PM10 from it for their coordinates (cached 15 min). These are modelled values, not measurements, and are never used for the physical node.', ['backend/city_sensors.py']],
+    auth: ['Device key check + duplicate guard', 'Checks X‑Device‑Key for the node when protection is on (401 missing, 403 wrong). Unknown node ids are auto‑created. A resent packet with the same node, time and values returns "duplicate" and is stored once.', ['backend/app/security.py', 'backend/app/routers/readings.py']],
+    clean: ['Validate + correct', 'Quality flags (failed reads, warm‑up, glitches, gaps, nulls), substitute humidity for a glitch, then the κ‑Köhler humidity correction of PM2.5 and PM10.', ['backend/app/services/validator.py', 'backend/app/services/humidity_correction.py']],
+    ml: ['AQI + classifier', 'CPCB AQI from corrected PM. Random forest over 7 features picks one of 7 sources, or returns unknown with a reason (missing data, dead or saturated MQ, outside training range, vote < 30 %, clean at high PM).', ['backend/app/services/aqi_calculator.py', 'backend/app/services/classifier.py']],
+    act: ['Forecast + action gate', 'Trust score, damped‑trend outlook for 10/20/30 min, the class‑and‑situation playbook, the persistence timer and the safety gate. Six conditions decide Running, Held or Standby.', ['backend/app/services/ai/forecast.py', 'backend/app/services/ai/actions.py', 'backend/app/services/ai/safety.py', 'backend/app/services/event_manager.py']],
+    db: ['Database', 'nodes, readings, events, alerts, label_sessions, impact_runs, app_settings. SQLite locally, PostgreSQL on Render.', ['backend/app/database.py', 'backend/app/models']],
+    api: ['REST API + WebSocket', 'About 40 endpoints under /api/v1, plus /ws/live/{node_id} which pushes new readings every 2 s, and /health. FastAPI serves the built dashboard and these static pages from the same origin.', ['backend/app/main.py', 'backend/app/routers/ws.py']],
+    dash: ['React dashboard', 'Overview, Nodes, Actions log, Simulation, Settings, plus Validation and Impact by URL. Map, 3D ground‑response scenes, AQI outlook, Action status card, labelled‑session recorder.', ['frontend/src/App.jsx', 'frontend/src/pages']],
+    out: ['Dispatch log + webhooks', 'Every dispatch or stand‑down goes into the per‑channel log (logged_only) and, if configured, is POSTed to the class’s webhook on the Settings page.', ['backend/app/services/action_dispatch.py', 'backend/app/services/webhooks.py']],
+    alerts: ['SMS / WhatsApp / email', 'Twilio and SMTP messages to the node’s site manager, only when credentials are configured; otherwise marked skipped.', ['backend/app/services/alert_dispatcher.py']],
+  };
+  function showArch(k) {
+    const [t, d, files] = ARCH[k];
+    $$('.arch .blk').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    $('#archPanel').innerHTML = `<div class="fade"><h3>${t}</h3><p class="small">${d}</p><div class="where">${files.map(P).join('')}</div></div>`;
+    linkPaths($('#archPanel'));
+  }
+  $$('.arch .blk').forEach(b => b.addEventListener('click', () => showArch(b.dataset.k)));
+  showArch('ml');
+
+  // ── Hardware pins ─────────────────────────────────────────────────────
+  const PINS = [
+    ['PMS7003', 'UART2 · RX 16, TX 17', 'Laser particle counter: PM1.0, PM2.5, PM10 in µg/m³. Its readings are humidity‑corrected in the cloud and drive the AQI.', 'about 100 mA at 5 V; a frame older than 10 s is sent as null'],
+    ['DHT22', 'GPIO 4', 'Temperature and relative humidity. RH drives the humidity correction, the “humid haze” class and the no‑spray rule (RH ≥ 85 %).', '3.3 V; a failed read is sent as null'],
+    ['MQ‑2', 'GPIO 34 (ADC1)', 'Heated metal‑oxide sensor for smoke, LPG, methane and other combustibles. High in burning.', 'about 150 mA heater; raw ADC, divider needed on AO'],
+    ['MQ‑7', 'GPIO 35 (ADC1)', 'Carbon monoxide. High in vehicle exhaust.', 'about 150 mA heater; no MQ‑7 heater cycling yet'],
+    ['MQ‑135', 'GPIO 32 (ADC1)', 'NH₃, benzene, VOCs. High in industrial emissions and burning.', 'about 150 mA heater; raw ADC'],
+    ['ESP32', 'ESP32‑D0WD‑V3', 'Reads sensors, runs local AQI and the exported forest (logged only), queues and uploads over Wi‑Fi (HTTPS to the cloud or HTTP to a laptop).', 'Wi‑Fi at 11 dBm; GPIO 26 unused (no relay)'],
+  ];
+  $('#pins').innerHTML = PINS.map((p, i) => `<div class="pin" data-i="${i}" tabindex="0"><b>${p[0]}</b><span class="gp">${p[1]}</span></div>`).join('');
+  function showPin(i) {
+    $$('.pin').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+    const p = PINS[i];
+    $('#pinPanel').innerHTML = `<div class="fade"><h3>${p[0]} · <span class="mono" style="color:var(--violet-2)">${p[1]}</span></h3><p class="small">${p[2]}</p><p class="tiny muted">${p[3]}</p></div>`;
+  }
+  $$('.pin').forEach(el => { el.addEventListener('click', () => showPin(+el.dataset.i)); el.addEventListener('keydown', e => { if (e.key === 'Enter') showPin(+el.dataset.i); }); });
+  showPin(0);
+
+  // ── Firmware upload simulator ─────────────────────────────────────────
+  function edgeAqi(pm25, pm10) { // port of calculateAQI() in the sketch (US EPA breakpoints)
+    let a25, a10;
+    if (pm25 <= 12) a25 = Math.trunc((50 / 12) * pm25);
+    else if (pm25 <= 35.4) a25 = Math.trunc((49 / 23.3) * (pm25 - 12.1) + 51);
+    else if (pm25 <= 55.4) a25 = Math.trunc((49 / 19.9) * (pm25 - 35.5) + 101);
+    else if (pm25 <= 150.4) a25 = Math.trunc((49 / 94.9) * (pm25 - 55.5) + 151);
+    else a25 = 201;
+    if (pm10 <= 54) a10 = Math.trunc((50 / 54) * pm10);
+    else if (pm10 <= 154) a10 = Math.trunc((49 / 99) * (pm10 - 55) + 51);
+    else if (pm10 <= 254) a10 = Math.trunc((49 / 99) * (pm10 - 155) + 101);
+    else a10 = 151;
+    return Math.max(a25, a10);
+  }
+  let fwMode = 'saver';
+  function runFw() {
+    const base = +$('#fwBase').value, peak = +$('#fwPeak').value, len = +$('#fwLen').value;
+    $('#fwBaseO').textContent = base + ' µg/m³'; $('#fwPeakO').textContent = peak + ' µg/m³'; $('#fwLenO').textContent = len + ' samples (' + len * 5 + ' s)';
+    const N = 120, start = 40, samples = [];
+    let alert = false, clear = 0, lastUp = null, ups = 0;
+    for (let i = 0; i < N; i++) {
+      const t = i * 5, inSpike = i >= start && i < start + len;
+      const pm25 = inSpike ? peak : base + Math.sin(i / 7) * 1.5;
+      const aqi = edgeAqi(pm25, pm25 * 1.6);
+      let up = true;
+      if (fwMode === 'saver') {
+        let leaving = false;
+        if (aqi > 100) { alert = true; clear = 0; }
+        else if (alert && ++clear >= 3) { alert = false; leaving = true; }
+        up = alert || leaving || lastUp === null || t - lastUp >= 120;
+      }
+      if (up) { lastUp = t; ups++; }
+      samples.push({ aqi, up });
+    }
+    const max = 210;
+    $('#fwTl').innerHTML = samples.map(s => `<div class="b ${s.up ? 'up' : ''}" style="height:${Math.max(3, (s.aqi / max) * 100)}%" title="AQI ${s.aqi}${s.up ? ' · uploaded' : ''}"></div>`).join('') +
+      `<div class="thr" style="bottom:${(100 / max) * 100}%"><span>local AQI 100</span></div>`;
+    $('#fwSummary').innerHTML = fwMode === 'saver'
+      ? `<b>${ups} of ${N} samples uploaded</b> (${Math.round(100 - ups / N * 100)} % less traffic than continuous). Every sample during the spike reaches the cloud; quiet periods send a heartbeat every 2 min.`
+      : `<b>All ${N} samples uploaded</b>, one every 5 s. Used for the live demo and data analysis.`;
+  }
+  ['fwBase', 'fwPeak', 'fwLen'].forEach(id => $('#' + id).addEventListener('input', runFw));
+  $$('#fwMode button').forEach(b => b.addEventListener('click', () => {
+    fwMode = b.dataset.m; $$('#fwMode button').forEach(x => x.setAttribute('aria-pressed', x === b)); runFw();
+  }));
+  runFw();
+
+  // ── Pipeline stepper ──────────────────────────────────────────────────
+  const PIPE = [
+    ['Authenticate', 'Device key check against DEVICE_KEYS, keys saved in Settings and the simulator’s per‑process key. 401 if missing, 403 if wrong, skipped when protection is off.', ['backend/app/security.py']],
+    ['Find or create the node', 'An unknown node id is created on the fly. Id 30 gets the physical node’s name and Dhaka location; other ids are named “Physical ESP32 node N · Dhaka”. The declared upload_mode is stored for live/offline status.', ['backend/app/node_catalog.py']],
+    ['Drop exact repeats', 'Same node, time stamp and sensor values as a stored row → answer "duplicate" with the stored result. Firmware resends are therefore safe.', []],
+    ['Quality flags', 'validate_reading() compares with the node’s previous row: zero PM10, dual‑zero PM, humidity out of 10–100 %, zero MQ channels, logging gaps over 10 min. Null sensors become no_data flags. The judge demo node skips this step; hardware never does.', ['backend/app/services/validator.py']],
+    ['Choose humidity', 'A glitched or missing RH is replaced by the node’s last valid value, never by a constant.', ['backend/app/services/validator.py']],
+    ['Humidity correction', 'PM2.5 and PM10 divided by the κ‑Köhler growth factor (κ = node calib_a, RH capped at 90 %). Without humidity the raw values pass through.', ['backend/app/services/humidity_correction.py']],
+    ['CPCB AQI', 'Sub‑index for corrected PM2.5 and PM10; the AQI is the larger one, with its category and primary pollutant.', ['backend/app/services/aqi_calculator.py']],
+    ['Source classifier', 'Raw PM (PM10 only if not a failed read), the three MQ values and humidity go to classify(). Returns a label with confidence and all class probabilities, or unknown with an abstain reason.', ['backend/app/services/classifier.py']],
+    ['Sensor trust', 'Per‑node trust score (0–1) from quality flags and impossible PM10 jumps. Pinned to 1.0 on the judge demo node.', ['backend/app/services/ai/sensor_trust.py']],
+    ['Persistence timer', 'Physical and judge nodes act at once. Other nodes act at once only if trust ≥ 50 % and classifier confidence ≥ 50 %; otherwise AQI must stay ≥ 101 for 5 min (PERSISTENCE_SEC) before the event is CONFIRMED.', ['backend/app/services/event_manager.py']],
+    ['30‑minute outlook', 'Least‑squares slope over 10 min for PM10 and PM2.5, damped and bounded; PM outlook at 10/20/30 min and the AQI outlook from both.', ['backend/app/services/ai/forecast.py']],
+    ['Action plan', 'optimize_intervention() builds the situation (CPCB band, trend, local hour, humidity) and the class playbook: title, priority, steps per responder, public advisory, review window. Confidence = trust × classifier confidence.', ['backend/app/services/ai/optimizer.py', 'backend/app/services/ai/actions.py']],
+    ['Safety gate', 'In order: missing data → no action; unknown class → operator review; plan NONE → no action; timer not done → held; confidence < 25 % → held; MANUAL → awaiting approval; SIMULATION → dispatched as simulated; AUTONOMOUS → dispatched (flagged “verify on site” below 70 %). The six gate conditions are stored with the reading.', ['backend/app/services/ai/safety.py']],
+    ['Store and notify', 'The reading row is written with every intermediate value. If the action started, changed or stopped: an event row, a dispatch‑log entry, the class webhook in the background and Twilio/SMTP alerts. The dashboard sees it within 2 s over the WebSocket.', ['backend/app/services/action_dispatch.py', 'backend/app/services/webhooks.py', 'backend/app/routers/ws.py']],
+  ];
+  let pipeI = 0, pipeTimer = null;
+  $('#pipeList').innerHTML = PIPE.map((p, i) => `<button data-i="${i}"><i>${i + 1}</i>${p[0]}</button>`).join('');
+  function showPipe(i) {
+    pipeI = (i + PIPE.length) % PIPE.length;
+    $$('#pipeList button').forEach((b, j) => { b.classList.toggle('on', j === pipeI); b.classList.toggle('done', j < pipeI); });
+    const p = PIPE[pipeI];
+    $('#pipeDetail').innerHTML = `<div class="fade"><div class="eyebrow">Step ${pipeI + 1} of ${PIPE.length}</div><h3>${p[0]}</h3><p>${p[1]}</p><div class="where">${['backend/app/routers/readings.py', ...p[2]].map(P).join('')}</div></div>`;
+    linkPaths($('#pipeDetail'));
+  }
+  function stopPlay() { clearInterval(pipeTimer); pipeTimer = null; $('#pipePlay').textContent = '▶ Play all steps'; }
+  $$('#pipeList button').forEach(b => b.addEventListener('click', () => { stopPlay(); showPipe(+b.dataset.i); }));
+  $('#pipePrev').addEventListener('click', () => { stopPlay(); showPipe(pipeI - 1); });
+  $('#pipeNext').addEventListener('click', () => { stopPlay(); showPipe(pipeI + 1); });
+  $('#pipePlay').addEventListener('click', () => {
+    if (pipeTimer) return stopPlay();
+    showPipe(0); $('#pipePlay').textContent = '❚❚ Pause';
+    pipeTimer = setInterval(() => { if (pipeI >= PIPE.length - 1) return stopPlay(); showPipe(pipeI + 1); }, 2200);
+  });
+  showPipe(0);
+
+  // ── Humidity correction ───────────────────────────────────────────────
+  const gf = (rh, k) => { rh = Math.min(Math.max(rh, 0), 90); if (rh <= 0 || k <= 0) return 1; return 1 + (k / 1.65) / (100 / rh - 1); };
+  function runH() {
+    const pm = +$('#hPm').value, rh = +$('#hRh').value, k = +$('#hK').value;
+    $('#hPmO').textContent = pm; $('#hRhO').textContent = rh + ' %'; $('#hKO').textContent = k.toFixed(2);
+    const g = gf(rh, k), c = pyRound(pm / g, 2);
+    $('#hOut').textContent = c.toFixed(2) + ' µg/m³';
+    $('#hKv').innerHTML = `<dt>RH used</dt><dd>${Math.min(rh, 90)} %${rh > 90 ? ' (capped)' : ''}</dd><dt>Growth factor</dt><dd>${g.toFixed(3)}</dd><dt>Removed</dt><dd>${(pm - c).toFixed(2)} µg/m³ (${((1 - 1 / g) * 100).toFixed(1)} %)</dd>`;
+  }
+  ['hPm', 'hRh', 'hK'].forEach(id => $('#' + id).addEventListener('input', runH)); runH();
+
+  // ── CPCB AQI ──────────────────────────────────────────────────────────
+  const PM25_BP = [[0, 30, 0, 50], [30.1, 60, 51, 100], [60.1, 90, 101, 200], [90.1, 120, 201, 300], [120.1, 250, 301, 400], [250.1, 500, 401, 500]];
+  const PM10_BP = [[0, 50, 0, 50], [50.1, 100, 51, 100], [100.1, 250, 101, 200], [250.1, 350, 201, 300], [350.1, 430, 301, 400], [430.1, 600, 401, 500]];
+  const CATS = [['Good', '#00B050'], ['Satisfactory', '#92D050'], ['Moderate', '#FFFF00'], ['Poor', '#FF7C00'], ['Very Poor', '#FF0000'], ['Severe', '#7030A0']];
+  const subIndex = (c, bp) => { if (c < 0) return null; for (const [lo, hi, alo, ahi] of bp) if (c <= hi) return pyRound(alo + Math.max(0, (c - lo) / (hi - lo)) * (ahi - alo)); return 500; };
+  const catIdx = a => a <= 50 ? 0 : a <= 100 ? 1 : a <= 200 ? 2 : a <= 300 ? 3 : a <= 400 ? 4 : 5;
+  function calcAqi(pm25, pm10) {
+    const s25 = pm25 == null ? null : subIndex(pm25, PM25_BP), s10 = pm10 == null ? null : subIndex(pm10, PM10_BP);
+    const v = [s25, s10].filter(x => x != null);
+    if (!v.length) return { aqi: null };
+    const aqi = Math.max(...v);
+    return { aqi, s25, s10, cat: catIdx(aqi), prim: s25 === aqi ? 'PM2.5' : 'PM10' };
+  }
+  $('#aScale').innerHTML = CATS.map(c => `<div style="background:${c[1]}"></div>`).join('');
+  function runA() {
+    const p25 = +$('#aPm25').value, p10 = +$('#aPm10').value;
+    $('#aPm25O').textContent = p25; $('#aPm10O').textContent = p10;
+    const r = calcAqi(p25, p10), col = CATS[r.cat][1];
+    $('#aVal').textContent = r.aqi; $('#aCat').textContent = CATS[r.cat][0];
+    $('#aPrim').textContent = 'Primary pollutant: ' + r.prim;
+    $('#aRing').style.background = `conic-gradient(${col} ${Math.min(r.aqi / 500, 1) * 360}deg, #eee9fb 0)`;
+    $$('#aScale div').forEach((d, i) => d.classList.toggle('on', i === r.cat));
+    $('#aCalc').textContent = `PM2.5 sub-index ${r.s25}, PM10 sub-index ${r.s10} → AQI = max = ${r.aqi}`;
+    $('#aTable tbody').innerHTML = CATS.map((c, i) => `<tr class="${i === r.cat ? 'hl' : ''}"><td><span class="chip" style="padding:2px 8px"><span class="dot" style="background:${c[1]}"></span>${c[0]}</span></td><td class="num">${PM25_BP[i][2]}–${PM25_BP[i][3]}</td><td class="num">${PM25_BP[i][0]}–${PM25_BP[i][1]}</td><td class="num">${PM10_BP[i][0]}–${PM10_BP[i][1]}</td></tr>`).join('');
+  }
+  ['aPm25', 'aPm10'].forEach(id => $('#' + id).addEventListener('input', runA)); runA();
+
+  // ── Classifier signatures and guards ──────────────────────────────────
+  const SIG = [
+    ['clean', 'PM2.5 ≤ 15', 'none', 'background', '30–85', '100 %'],
+    ['regional_haze', 'PM2.5 ≥ 35', 'none (city‑wide)', 'background', '30–85', '97 %'],
+    ['humid_haze', 'PM2.5 10–120', 'none', 'background ×1–1.15', '85–100', '100 %'],
+    ['construction_dust', 'any hour', '+5–40 µg/m³ coarse, PM10/PM2.5 4–10', 'background ×1–1.3', '30–80', '77 %'],
+    ['vehicle_combustion', 'any hour', '+10–80 fine, ratio 1.1–1.6', 'MQ‑7 by UCI CO law (CO ×5–300); MQ‑2 ×1.3–2.2, MQ‑135 ×1.2–2', '30–80', '75 %'],
+    ['waste_burning', 'any hour', '+30–250 smoke, ratio 1.05–1.4', 'MQ‑2 ×2.5–5, MQ‑135 ×2–4, MQ‑7 ×1.3–2.5', '30–75', '72 %'],
+    ['industrial_emissions', 'any hour', '+40–200, ratio 1.2–2.0', 'MQ‑135 ×3–6, MQ‑2 and MQ‑7 ×1.2–2', '30–75', '77 %'],
+  ];
+  $('#sigBody').innerHTML = SIG.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="small">${r[2]}</td><td class="small">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td></tr>`).join('');
+  // Training envelope from model_card.json feature_ranges (training rows, ±10 % of span)
+  const ENV = { pm2_5: [-48.9, 549.9], pm10: [-84.59, 947.87], mq2: [-50.07, 1031.74], mq7: [-28.61, 795.44], mq135: [-72.42, 1097.49], humidity: [23.04, 106.96] };
+  const PRETTY = { pm2_5: 'PM2.5', pm10: 'PM10', mq2: 'MQ2', mq7: 'MQ7', mq135: 'MQ135', humidity: 'humidity' };
+  function runC() {
+    const v = k => { const x = $('#c' + k).value; return x === '' ? null : +x; };
+    const pm25 = v('Pm25'), pm10 = v('Pm10'), rh = v('Rh'), mq = { mq2: v('Mq2'), mq7: v('Mq7'), mq135: v('Mq135') };
+    let out;
+    if (pm25 == null) out = ['bad', 'unknown', 'No PM2.5 in this sample, so the source cannot be judged.'];
+    else {
+      let probs = [];
+      for (const [n, val] of Object.entries(mq)) {
+        if (val == null || val === 0) probs.push(`${PRETTY[n]} failed to read`);
+        else if (val >= 1015) probs.push(`${PRETTY[n]} is at full scale (${Math.round(val)}/1023): the module output is above the ESP32 ADC range (check the voltage divider)`);
+        else if (val <= 15) probs.push(`${PRETTY[n]} reads about 0 (${Math.round(val)}/1023): module unplugged, heater unpowered or a broken wire`);
+      }
+      if (!probs.length) {
+        const vals = { pm2_5: pm25, pm10, humidity: rh, ...mq };
+        for (const [n, val] of Object.entries(vals)) {
+          if (val == null) continue;
+          const [lo, hi] = ENV[n];
+          if (val > hi) probs.push(`${PRETTY[n]} ${Math.round(val)} is above the training range (max ${Math.round(hi)})`);
+          else if (val < lo) probs.push(`${PRETTY[n]} ${Math.round(val)} is below the training range (min ${Math.round(lo)})`);
+        }
+      }
+      out = probs.length
+        ? ['bad', 'unknown', 'Source not judged: ' + probs.join('; ') + '.']
+        : ['ok', 'passes the input guards', 'The forest would now vote on the server. It still abstains if the top class is below 30 %, or if it votes “clean” while PM2.5 > 30 or PM10 > 56.9 (2× the clean class maximum).' + (rh == null ? ' No humidity: the no‑humidity twin model would be used.' : '')];
+    }
+    $('#cSrv').textContent = '';
+    $('#cOut').innerHTML = `<span class="chip ${out[0]}"><span class="dot"></span>${out[1]}</span><p class="small" style="margin:8px 0 0">${esc(out[2])}</p>`;
+  }
+  const CXS = { haze: 'regional_haze at 58 % (next construction_dust 15 %, vehicle_combustion 14 %).', sat: 'unknown, MQ135 at full scale.', fire: 'waste_burning at 91 %.' };
+  const CX = { haze: [180, 260, 72, 140, 110, 160], sat: [60, 120, 55, 300, 250, 1020], fire: [120, 150, 45, 650, 320, 480] };
+  $$('[data-cx]').forEach(b => b.addEventListener('click', () => {
+    ['Pm25', 'Pm10', 'Rh', 'Mq2', 'Mq7', 'Mq135'].forEach((k, i) => $('#c' + k).value = CX[b.dataset.cx][i]); runC();
+    $('#cSrv').textContent = 'Server result for these exact values (model.pkl on this branch): ' + CXS[b.dataset.cx];
+  }));
+  $$('#cPm25,#cPm10,#cRh,#cMq2,#cMq7,#cMq135').forEach(el => el.addEventListener('input', runC)); runC();
+
+  // ── Forecast ──────────────────────────────────────────────────────────
+  const dampedSum = (m, phi = 0.9) => phi * (1 - Math.pow(phi, m)) / (1 - phi);
+  function forecast(now, slope) {
+    const tr = Math.max(-20, Math.min(20, slope || 0)), bound = Math.max(20, Math.abs(now) * 0.5), o = {};
+    for (const m of [10, 20, 30]) { let ch = tr * dampedSum(m); ch = Math.max(-bound, Math.min(bound, ch)); o[m] = Math.max(0, pyRound(now + ch, 1)); }
+    return o;
+  }
+  function runF() {
+    const p25 = +$('#fP25').value, s25 = +$('#fS25').value, p10 = +$('#fP10').value, s10 = +$('#fS10').value;
+    $('#fP25O').textContent = p25; $('#fS25O').textContent = s25; $('#fP10O').textContent = p10; $('#fS10O').textContent = s10;
+    const f25 = forecast(p25, s25), f10 = forecast(p10, s10);
+    const aq = m => m === 0 ? calcAqi(p25, p10).aqi : calcAqi(f25[m], f10[m]).aqi;
+    const row = (n, now, f) => `<tr><td>${n}</td><td class="num">${now}</td>${[10, 20, 30].map(m => `<td class="num">${f[m]}</td>`).join('')}</tr>`;
+    $('#fTable tbody').innerHTML = row('PM2.5', p25, f25) + row('PM10', p10, f10) +
+      `<tr class="hl"><td><b>AQI</b></td>${[0, 10, 20, 30].map(m => `<td class="num"><b>${aq(m)}</b></td>`).join('')}</tr>`;
+    const r = p10 > 0 ? f10[30] / p10 : null;
+    const trend = p10 <= 0 ? (f10[30] > 5 ? 'rising' : 'stable') : r >= 1.15 ? 'rising' : r <= 0.85 ? 'falling' : 'stable';
+    $('#fTrend').innerHTML = `PM10 trend for the playbook: <b>${trend}</b>${p10 > 0 ? ` (+30 min is ${(r * 100).toFixed(0)} % of now)` : ''}.`;
+  }
+  ['fP25', 'fS25', 'fP10', 'fS10'].forEach(id => $('#' + id).addEventListener('input', runF)); runF();
+
+  // ── Action plan and gate (port of actions.py, optimizer.py, safety.py, readings._action_gate) ──
+  const TITLES = { NONE: 'No action', SPRAY: 'Dust suppression order', TRAFFIC_ADVISORY: 'Traffic emission response', FIRE_DISPATCH: 'Open-burning response', INDUSTRY_INSPECTION: 'Industrial emission inspection', HEALTH_ADVISORY: 'Public health advisory' };
+  const REVIEW = { CRITICAL: 10, HIGH: 15, MEDIUM: 30, LOW: 60 };
+  const SEV = [[50, 'Good'], [100, 'Satisfactory'], [200, 'Moderate'], [300, 'Poor'], [400, 'Very Poor'], [1e4, 'Severe']];
+  const sevFor = a => { for (let i = 0; i < SEV.length; i++) if (a <= SEV[i][0]) return [i, SEV[i][1]]; return [5, 'Severe']; };
+  const win = h => (h >= 7 && h < 10) || (h >= 17 && h < 20) ? 'rush_hour' : (h >= 22 || h < 6) ? 'night' : 'daytime';
+  const step = (r, t) => ({ responder: r, task: t });
+  const PLANS = {
+    construction_dust: ['SPRAY', s => {
+      const st = [], humid = s.rh >= 85;
+      st.push(humid ? step('Site manager', `Cover stockpiles and stop dry cutting/grinding. Do not water-spray: RH is ${Math.round(s.rh)}% (>= 85%).`) : step('Site manager', 'Wet active work faces, haul roads and stockpiles; cover loaded trucks.'));
+      if (s.level >= 3 && !humid) st.push(step('Municipal sanitation', "Send a water sprinkler truck to the zone's access roads."));
+      if (s.level >= 4) st.push(step('Building authority', 'Inspect the site for dust-control compliance; pause demolition/excavation until AQI falls.'));
+      if (s.win === 'night') st.push(step('Enforcement', 'Night-time dust: check for unpermitted demolition, excavation or debris dumping.'));
+      return [st, 'Construction dust nearby. Keep windows closed downwind of the site.'];
+    }],
+    vehicle_combustion: ['TRAFFIC_ADVISORY', s => {
+      const st = [step('Traffic police', 'Enforce anti-idling at the nearest junction and clear double parking.')];
+      if (s.win === 'rush_hour') st.push(step('Traffic control centre', 'Lengthen green phases on the congested approach to reduce stop-and-go queues.'));
+      if (s.level >= 4) st.push(step('Transport authority', 'Divert heavy goods vehicles away from the corridor until AQI drops below Poor.'));
+      return [st, 'Vehicle exhaust is high on this corridor. Pedestrians and cyclists should use an alternate route or wear an N95 mask.'];
+    }],
+    waste_burning: ['FIRE_DISPATCH', s => {
+      const st = [step('Municipal sanitation', 'Locate and extinguish open waste burning near the node; collect the uncollected waste.')];
+      if (s.level >= 3 || s.win === 'night') st.push(step('Fire service', 'Respond to the burning location; night-time and high-AQI burning is treated as urgent.'));
+      if (s.trend === 'rising') st.push(step('Ward office', 'Issue a penalty notice if the burning source is identified.'));
+      return [st, 'Smoke from open burning. Close windows; children, elderly and people with asthma should stay indoors.'];
+    }],
+    industrial_emissions: ['INDUSTRY_INSPECTION', s => {
+      const st = [step('Environmental regulator', 'Log a complaint with the attached time series (PM, MQ-135, MQ-7) for this node.')];
+      if (s.level >= 3 || s.trend === 'rising') st.push(step('Environmental regulator', 'Request a stack-emission inspection of nearby units during this window.'));
+      return [st, 'Industrial emissions detected. Sensitive groups should limit outdoor activity.'];
+    }],
+    humid_haze: ['HEALTH_ADVISORY', s => [[step('Public health office', 'Publish a local air-quality advisory; no single source to act on (weather-driven haze).')], `Air quality is ${s.sev} because of humid haze. Limit prolonged outdoor exertion.`]],
+    regional_haze: ['HEALTH_ADVISORY', s => [[step('Public health office', 'Publish a city-wide air-quality advisory: fine particles are high but this node sees no local source (gas sensors at background).'), step('City environment desk', 'Compare with neighbouring nodes and the DoE CAMS stations; a regional episode is handled by city-level measures, not a local crew.')], `Air quality is ${s.sev} from regional haze. Sensitive groups should stay indoors; wear a well-fitted N95 mask outside and keep windows closed.`]],
+  };
+  function buildPlan(label, s, conf) {
+    if (s.aqi < 101) return { action: 'NONE', title: TITLES.NONE, reason: `AQI ${s.aqi} (${s.sev}), below action threshold 101.` + (s.trend === 'rising' ? ' Forecast rising; watching.' : ''), steps: [] };
+    if (!PLANS[label]) return { action: 'NONE', title: TITLES.NONE, reason: `No source-specific action for '${label}'.`, steps: [] };
+    const [action, fn] = PLANS[label], [steps, advisory] = fn(s);
+    let lvl = s.level + (s.trend === 'rising' ? 1 : 0);
+    let prio = lvl >= 5 ? 'CRITICAL' : lvl >= 4 ? 'HIGH' : lvl >= 3 ? 'MEDIUM' : 'LOW';
+    if (action === 'HEALTH_ADVISORY') prio = (prio === 'LOW' || prio === 'MEDIUM') ? 'LOW' : 'MEDIUM';
+    const review = REVIEW[prio], tt = { rising: 'rising', falling: 'falling', stable: 'steady' }[s.trend];
+    const reason = `${TITLES[action]}: ${label.replace(/_/g, ' ')} at AQI ${s.aqi} (${s.sev}), ${tt}, ${s.win.replace('_', ' ')}. ${steps.length} step(s), review in ${review} min.`;
+    return { action, title: TITLES[action], priority: prio, duration_min: review, steps, public_advisory: advisory, reason, confidence: conf };
+  }
+  const outs = { gAqi: v => v, gTr: v => (v > 0 ? '+' : '') + v + ' %', gHr: v => String(v).padStart(2, '0') + ':00', gCf: v => v + ' %', gTs: v => v + ' %', gRh: v => v + ' %', gMin: v => v + ' min' };
+  function runG() {
+    Object.entries(outs).forEach(([id, f]) => $('#' + id + 'O').textContent = f(+$('#' + id).value));
+    const node = $('#gNode').value, physical = node === 'physical', judge = node === 'judge', instant = physical || judge;
+    const miss = $('#gMiss').checked;
+    let label = miss ? 'unknown' : $('#gClass').value;
+    const aqi = miss ? null : +$('#gAqi').value;
+    const clfConf = label === 'unknown' ? 0 : +$('#gCf').value / 100;
+    const trust = judge ? 1 : +$('#gTs').value / 100;
+    const mode = $('#gMode').value, mins = +$('#gMin').value, rh = +$('#gRh').value, hour = +$('#gHr').value;
+    const trPct = +$('#gTr').value, trend = trPct >= 15 ? 'rising' : trPct <= -15 ? 'falling' : 'stable';
+    const conf = trust * clfConf * 100;
+    // Plan (optimize_intervention returns NONE with "Missing data" when PM is absent)
+    let plan;
+    if (aqi == null) plan = { action: 'NONE', title: TITLES.NONE, reason: 'Missing data', steps: [], confidence: 0 };
+    else { const [level, sev] = sevFor(aqi); plan = buildPlan(label, { aqi, level, sev, trend, win: win(hour), rh }, conf); plan.confidence = conf; }
+    // Persistence
+    const delay = (instant || (trust >= 0.5 && clfConf >= 0.5)) ? 0 : 300;
+    const aqiOk = aqi != null && aqi >= 101;
+    const confirmed = aqiOk && (delay === 0 || mins * 60 >= delay);
+    // Decision
+    let on = false, reason;
+    if (miss) reason = 'No PM2.5 data in this sample. Check the sensor; no action until readings return.';
+    else if (label === 'unknown') reason = 'Source unclear (classifier abstained). Operator review needed before any action.';
+    else if (plan.action === 'NONE') reason = plan.reason;
+    else if (!confirmed) reason = `Held: AQI must stay at 101+ for ${delay / 60} min in a row before ${plan.title} runs.`;
+    else if (conf < 25) reason = `Held: combined confidence too low (${conf.toFixed(1)}%). ${plan.reason}`;
+    else if (mode === 'MANUAL') reason = `Awaiting operator approval: ${plan.reason}`;
+    else if (mode === 'SIMULATION') { on = true; reason = `SIMULATION: ${plan.reason}`; }
+    else { on = true; reason = `${conf >= 70 ? 'Dispatched' : 'Dispatched (lower confidence, verify on site)'}. ${plan.reason}`; }
+    // Gate conditions (what the Action status card shows)
+    const hasAction = plan.action !== 'NONE';
+    let dur;
+    if (instant) dur = { met: true, progress: 1, detail: physical ? 'Always met on the physical node' : 'Always met on the judge demo node' };
+    else if (delay === 0) dur = { met: aqiOk, progress: aqiOk ? 1 : 0, detail: 'Skipped: trusted sensor and confident source' };
+    else { const done = aqiOk ? mins * 60 : 0; dur = { met: aqiOk && done >= delay, progress: Math.min(done / delay, 1), detail: `${Math.floor(done / 60)}:${String(Math.floor(done % 60)).padStart(2, '0')} of 5:00 above AQI 101` }; }
+    const C = [
+      ['Sensor data complete', !miss, miss ? 0 : 1, miss ? 'No PM2.5 in this sample' : 'All inputs present'],
+      ['AQI at or above 101', aqiOk, Math.min((aqi || 0) / 101, 1), `AQI ${aqi == null ? '—' : aqi} of 101`],
+      ['Pollution source identified', label !== 'unknown' && (hasAction || !aqiOk), label === 'unknown' ? 0 : 1, label === 'unknown' ? 'Classifier abstained' : label.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())],
+      ['Continuous pollution time', dur.met, dur.progress, dur.detail],
+      ['Confidence 25% or more', conf >= 25, Math.min(conf / 25, 1), `${Math.round(conf)}% combined (trust × classifier)`],
+      ['Control mode allows dispatch', mode !== 'MANUAL', mode !== 'MANUAL' ? 1 : 0, mode === 'MANUAL' ? 'Waiting for operator approval' : mode.charAt(0) + mode.slice(1).toLowerCase()],
+    ];
+    const met = C.filter(c => c[1]).length;
+    const status = on ? 'running' : aqiOk ? 'held' : 'standby';
+    $('#gStatus').className = 'status ' + status;
+    $('#gStatus').textContent = { running: 'RUNNING', held: 'HELD', standby: 'STANDBY' }[status] + ` · ${met}/6`;
+    $('#gGate').innerHTML = C.map(c => `<div class="gc ${c[1] ? 'met' : 'no'}"><span class="ic">${c[1] ? '✓' : '✕'}</span><div>${c[0]}<small>${esc(c[3])}</small></div><div class="bt"><i style="width:${c[2] * 100}%"></i></div></div>`).join('');
+    $('#gReason').innerHTML = `<b>Reason stored with the reading:</b> ${esc(reason)}`;
+    $('#gPlan').innerHTML = plan.action === 'NONE'
+      ? `<h3>No action plan</h3><p class="small muted">${esc(plan.reason)}</p>`
+      : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>${plan.title} <span class="tiny muted mono">${plan.action}</span></h3><span class="prio ${plan.priority}">${plan.priority} · review ${plan.duration_min} min</span></div>
+         <ol>${plan.steps.map(s => `<li><b>${esc(s.responder)}:</b> ${esc(s.task)}</li>`).join('')}</ol>
+         <div class="advisory">${esc(plan.public_advisory)}</div>
+         <p class="calc">Trend ${trend} · ${win(hour).replace('_', ' ')} · confidence ${conf.toFixed(1)} % = trust ${Math.round(trust * 100)} % × classifier ${Math.round(clfConf * 100)} %${judge ? ' (trust pinned to 100 % on the judge node)' : ''}</p>`;
+  }
+  $$('#actions input, #actions select').forEach(el => el.addEventListener('input', runG)); runG();
+
+  // ── API table ─────────────────────────────────────────────────────────
+  const API = [
+    ['POST', '/api/v1/readings', 'device', 'Ingest one sensor reading; runs the whole pipeline'],
+    ['GET', '/api/v1/readings', 'open', 'Latest readings (node_id filter, limit ≤ 500)'],
+    ['GET', '/api/v1/readings/{id}', 'open', 'One reading with every intermediate value'],
+    ['WS', '/ws/live/{node_id}', 'ws', 'Pushes new readings for a node every 2 s'],
+    ['GET', '/api/v1/nodes', 'open', 'All nodes'],
+    ['GET', '/api/v1/nodes/{id}', 'open', 'One node'],
+    ['GET', '/api/v1/nodes/status', 'open', 'Live / delayed / offline, upload mode, last‑hour completeness and trust'],
+    ['GET', '/api/v1/nodes/dashboard/maintenance', 'open', 'Maintenance view for the Nodes page'],
+    ['POST', '/api/v1/nodes', 'admin', 'Create a node'],
+    ['PATCH', '/api/v1/nodes/{id}', 'admin', 'Edit thresholds, κ, control mode, contacts'],
+    ['DELETE', '/api/v1/nodes/{id}', 'admin', 'Delete a node'],
+    ['GET', '/api/v1/events', 'open', 'Dispatched and stood‑down actions'],
+    ['GET', '/api/v1/forecast/{node_id}', 'open', 'Separate ARIMA(2,1,2) PM10 forecast in 10‑min steps; needs 50+ clean readings (not used by the dashboard)'],
+    ['GET', '/api/v1/export/csv', 'open', 'Readings as CSV (node and date filters)'],
+    ['GET', '/api/v1/export/summary', 'open', 'Counts and ranges for an export'],
+    ['GET', '/api/v1/classifier/model-card', 'open', 'What the model was trained on and how it was evaluated'],
+    ['GET', '/api/v1/classifier/dataset.csv', 'open', 'Labelled readings from finished sessions'],
+    ['POST', '/api/v1/classifier/retrain', 'admin', 'Train on sessions with a held‑out test; promote=true to serve it'],
+    ['GET', '/api/v1/label-sessions', 'open', 'Recorded label sessions'],
+    ['GET', '/api/v1/label-sessions/labels', 'open', 'Labels an operator may record'],
+    ['POST', '/api/v1/label-sessions', 'admin', 'Start a labelled recording on a node'],
+    ['POST', '/api/v1/label-sessions/{id}/stop', 'admin', 'Stop a recording'],
+    ['DELETE', '/api/v1/label-sessions/{id}', 'admin', 'Delete a session'],
+    ['POST', '/api/v1/validation/reference-comparison', 'open', 'Compare a node with uploaded reference‑station values (nothing stored)'],
+    ['GET', '/api/v1/impact/runs', 'open', 'Box‑test runs with fitted decay rates'],
+    ['POST', '/api/v1/impact/runs', 'admin', 'Start a control or action run'],
+    ['POST', '/api/v1/impact/runs/{id}/action', 'admin', 'Mark when the action started'],
+    ['POST', '/api/v1/impact/runs/{id}/stop', 'admin', 'Stop a run'],
+    ['DELETE', '/api/v1/impact/runs/{id}', 'admin', 'Delete a run'],
+    ['GET', '/api/v1/external/logs', 'open', 'Dispatch log per channel'],
+    ['POST', '/api/v1/external/{system}', 'open', 'An external system posts to the log (no key: known gap)'],
+    ['GET', '/api/v1/settings/device-auth', 'open', 'Device‑key protection state (keys masked)'],
+    ['PUT', '/api/v1/settings/device-auth', 'admin', 'Turn protection on or off'],
+    ['POST', '/api/v1/settings/device-auth/keys', 'admin', 'Save a node key'],
+    ['DELETE', '/api/v1/settings/device-auth/keys/{node}', 'admin', 'Remove a node key'],
+    ['GET', '/api/v1/settings/playbook', 'open', 'The playbook as data'],
+    ['GET', '/api/v1/settings/playbook/preview', 'open', 'Preview the plan for a class and situation'],
+    ['GET', '/api/v1/settings/webhooks', 'open', 'Per‑class webhooks (URLs masked) and last delivery'],
+    ['PUT', '/api/v1/settings/webhooks/{label}', 'admin', 'Set a class webhook'],
+    ['POST', '/api/v1/settings/webhooks/{label}/test', 'admin', 'Send a test warning'],
+    ['GET', '/health', 'open', 'Liveness, device‑auth state, admin mode, simulator on/off'],
+  ];
+  let apiAuth = 'all';
+  function runApi() {
+    const q = $('#apiSearch').value.trim().toLowerCase();
+    const rows = API.filter(r => (apiAuth === 'all' || r[2] === apiAuth || (apiAuth === 'open' && r[2] === 'ws')) && (!q || r.join(' ').toLowerCase().includes(q)));
+    const lbl = { admin: 'admin key', device: 'device key*', open: 'none', ws: 'none' };
+    $('#apiTable tbody').innerHTML = rows.map(r => `<tr><td><span class="tag ${r[0] === 'WS' ? 'ws' : ''}">${r[0]}</span></td><td><code>${esc(r[1])}</code></td><td><span class="tag ${r[2]}">${lbl[r[2]]}</span></td><td class="small">${esc(r[3])}</td></tr>`).join('');
+    $('#apiCount').textContent = `${rows.length} of ${API.length} endpoints. *Device key only when protection is on. The economics router (/api/v1/economics) exists in the code but is not mounted.`;
+  }
+  $('#apiSearch').addEventListener('input', runApi);
+  $$('#apiAuth button').forEach(b => b.addEventListener('click', () => { apiAuth = b.dataset.a; $$('#apiAuth button').forEach(x => x.setAttribute('aria-pressed', x === b)); runApi(); }));
+  runApi();
+
+  // ── Dashboard pages ───────────────────────────────────────────────────
+  const PAGES = [
+    ['/', 'Overview', 'KPI row; “How SourceSense works, live” flow (Sense, Check, Classify, Forecast, Act); map of all nodes on English street tiles with an “All nodes” fit; 3D ground‑response scene; Action status card with the six condition bars; 30‑minute AQI outlook; live readings, PM history, record strip; labelled‑session recorder (physical node only); tabbed console.', ['frontend/src/pages/Dashboard.jsx', 'frontend/src/components/SystemFlow.jsx', 'frontend/src/components/NodeMap.jsx', 'frontend/src/components/ActionScene3D.jsx', 'frontend/src/components/AqiOutlookCard.jsx']],
+    ['/nodes', 'Nodes', 'Which nodes are live, data completeness, trust, thresholds and κ per node, and a Node health tab. Battery and solar are shown for simulated nodes only, never the physical one.', ['frontend/src/pages/NodeManagement.jsx']],
+    ['/events', 'Actions log', 'Every dispatched or stood‑down action with its source class, PM10 and the rule that fired.', ['frontend/src/pages/EventLog.jsx', 'frontend/src/components/EventLogTable.jsx']],
+    ['/judge', 'Simulation', 'A scripted, in‑browser state‑machine sandbox (no API data) showing how nodes react to a dispatched action, a pending delay and an injected sensor fault.', ['frontend/src/pages/JudgeView.jsx']],
+    ['/settings', 'Settings', 'Device‑key protection and keys, the playbook per class, and per‑class warning webhooks with a test button. Changes need the admin key (not on localhost).', ['frontend/src/pages/Settings.jsx', 'frontend/src/components/AdminKeyControl.jsx']],
+    ['/validation', 'Validation (by URL)', 'Upload reference‑station values to compare with a node, and see the classifier’s model card. Every number is computed from recorded data.', ['frontend/src/pages/Validation.jsx', 'frontend/src/components/ModelCardPanel.jsx']],
+    ['/impact', 'Impact (by URL)', 'Box‑test runs with and without an action; fits C(t) = C₀·e^(−kt) to PM2.5 after the peak to measure whether mitigation clears the air faster.', ['frontend/src/pages/Impact.jsx']],
+    ['/projects.html', 'How it works (static)', 'Short overview with a 5‑stage pipeline, the AI section, training data and 20 judge questions with a “Show weak spots” switch.', ['frontend/public/projects.html']],
+  ];
+  $('#pages').innerHTML = PAGES.map(p => `<div class="glass card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${p[1]}</h3><a class="tag" href="${p[0]}">${p[0]}</a></div><p class="small">${p[2]}</p><div class="where">${p[3].map(P).join('')}</div></div>`).join('');
+
+  // ── Simulated nodes ───────────────────────────────────────────────────
+  const SIM = [
+    ['Judge demo node (simulated) · Dhaka', 'Demo', 'judge_view_cycling', 'continuous', 23.8105, 90.4130],
+    ['Gazipur City', 'Industrial', 'mixed_industrial', 'saver', 23.9999, 90.4203], ['Tongi', 'Industrial', 'mixed_industrial', 'saver', 23.89, 90.4],
+    ['Narayanganj City', 'Industrial', 'mixed_industrial', 'saver', 23.623, 90.5], ['Savar', 'Industrial', 'mixed_industrial', 'saver', 23.848, 90.256],
+    ['Sreepur', 'Green', 'clean', 'saver', 24.2, 90.47], ['Narsingdi', 'Riverside', 'humid_haze', 'saver', 23.92, 90.72],
+    ['Manikganj', 'Industrial', 'mixed_industrial', 'saver', 23.86, 90.0], ['Tangail', 'Industrial', 'mixed_industrial', 'saver', 24.25, 89.92],
+    ['Mirpur (Eastern Housing & Pallabi)', 'Construction', 'construction_dust', 'saver', 23.822, 90.365], ['Azimpur', 'Traffic', 'vehicle_combustion', 'saver', 23.727, 90.383],
+    ['Tejgaon Industrial Area', 'Industrial', 'mixed_industrial', 'saver', 23.76, 90.395], ['Kalyanpur', 'Traffic', 'vehicle_combustion', 'saver', 23.778, 90.365],
+    ['Motijheel', 'Traffic', 'vehicle_combustion', 'saver', 23.733, 90.417], ['Hazaribagh', 'Waste', 'waste_burning', 'saver', 23.734, 90.37],
+    ['Mohakhali', 'Traffic', 'vehicle_combustion', 'saver', 23.778, 90.4], ['Uttara (Sectors 10-14)', 'Construction', 'construction_dust', 'saver', 23.87, 90.4],
+    ['Khilgaon', 'Traffic', 'vehicle_combustion', 'saver', 23.743, 90.435], ['Becharam Deuri (Old Dhaka)', 'Construction', 'construction_dust', 'saver', 23.716, 90.388],
+    ['Badda', 'Construction', 'construction_dust', 'saver', 23.78, 90.426], ['Malibagh', 'Traffic', 'vehicle_combustion', 'saver', 23.748, 90.413],
+    ['Gabtoli', 'Traffic', 'vehicle_combustion', 'saver', 23.782, 90.344], ['Jatrabari', 'Traffic', 'vehicle_combustion', 'saver', 23.71, 90.432],
+    ['Paltan', 'Traffic', 'vehicle_combustion', 'saver', 23.733, 90.413], ['Bashundhara R/A', 'Construction', 'dust_storm_rising', 'saver', 23.815, 90.427],
+    ['Banani (sensor fault)', 'Traffic', 'faulty_sensor', 'saver', 23.792, 90.413],
+    ['Mirpur Beribadh node (maintenance)', 'Maintenance', 'faulty_device_degraded', 'saver', 23.825, 90.35],
+  ];
+  const scen = ['all', ...new Set(SIM.map(s => s[2]))];
+  let simScen = 'all';
+  $('#simScen').innerHTML = scen.map(s => `<button class="btn" data-s="${s}" aria-pressed="${s === 'all'}" style="padding:5px 10px;font-size:12px">${s === 'all' ? 'All' : s.replace(/_/g, ' ')}</button>`).join('');
+  function runSim() {
+    const q = $('#simSearch').value.trim().toLowerCase();
+    const rows = SIM.filter(s => (simScen === 'all' || s[2] === simScen) && (!q || s.join(' ').toLowerCase().includes(q)));
+    $('#simTable tbody').innerHTML = rows.map(s => `<tr><td><b>${esc(s[0])}</b></td><td>${s[1]}</td><td><code>${s[2]}</code></td><td>${s[3] === 'saver' ? 'bandwidth saver' : 'continuous'}</td><td class="num">${s[4].toFixed(3)}, ${s[5].toFixed(3)}</td></tr>`).join('');
+    $('#simCount').textContent = `${rows.length} of ${SIM.length} simulated nodes. The physical node 30 (“Live ESP32 node (physical) · Dhaka”, 23.810, 90.413) is not simulated and not listed here. Coordinates are approximate area centres.`;
+  }
+  $('#simSearch').addEventListener('input', runSim);
+  $$('#simScen button').forEach(b => b.addEventListener('click', () => { simScen = b.dataset.s; $$('#simScen button').forEach(x => x.setAttribute('aria-pressed', x === b)); runSim(); }));
+  runSim();
+
+  linkPaths();
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 50); }
+})();
+</script>
+</body>
+</html>
