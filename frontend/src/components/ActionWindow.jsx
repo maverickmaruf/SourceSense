@@ -21,7 +21,7 @@ const IDLE_SCENE = 'The node keeps measuring; nothing on the ground needs to cha
 const TONES = {
   ok: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'All clear' },
   held: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Held' },
-  on: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Dispatched' },
+  on: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Running' },
 };
 
 export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, reason, intensity = 75 }) {
