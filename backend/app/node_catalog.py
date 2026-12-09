@@ -11,6 +11,13 @@ PHYSICAL_NODE_LAT = 23.8103
 PHYSICAL_NODE_LON = 90.4125
 PHYSICAL_NODE_DESCRIPTION = "Physical ESP32 hardware: PMS7003, DHT22, MQ-2, MQ-7, MQ-135. Uploads every 5 s."
 
+# Temporary ESP32 for recording training data every 2 s (edge_device/EdgeNode_DataCollect2s).
+# Created by its first upload; the user deletes it from the Nodes page afterwards.
+# "Physical" and "hardware" in the description make every page treat it as real hardware.
+DATA_COLLECTION_NODE_ID = 90
+DATA_COLLECTION_NODE_NAME = "Data collection node (temporary)"
+DATA_COLLECTION_NODE_DESCRIPTION = "Physical ESP32 hardware for recording labelled training data. Uploads every 2 s. Temporary: delete when collection is done."
+
 # Simulated node that cycles through every pollution class for a quick demo.
 JUDGE_NODE_NAME = "Judge demo node (simulated) · Dhaka"
 JUDGE_NODE_LAT = 23.8105

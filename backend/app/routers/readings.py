@@ -197,13 +197,16 @@ async def ingest_reading(
     if not node:
         # Auto-create node for physical hardware devices (e.g. Node 30) to prevent 404
         is_main = payload.node_id == cat.PHYSICAL_NODE_ID
+        is_collect = payload.node_id == cat.DATA_COLLECTION_NODE_ID
         node = Node(
             id=payload.node_id,
-            name=cat.PHYSICAL_NODE_NAME if is_main else f"Physical ESP32 node {payload.node_id} · Dhaka",
+            name=(cat.PHYSICAL_NODE_NAME if is_main else cat.DATA_COLLECTION_NODE_NAME if is_collect
+                  else f"Physical ESP32 node {payload.node_id} · Dhaka"),
             location_lat=cat.PHYSICAL_NODE_LAT if is_main else cat.NETWORK_CENTER_LAT,
             location_lon=cat.PHYSICAL_NODE_LON if is_main else cat.NETWORK_CENTER_LON,
             zone="Field",
-            description=cat.PHYSICAL_NODE_DESCRIPTION if is_main else f"Physical ESP32 hardware (ID: {payload.node_id})",
+            description=(cat.PHYSICAL_NODE_DESCRIPTION if is_main else cat.DATA_COLLECTION_NODE_DESCRIPTION if is_collect
+                          else f"Physical ESP32 hardware (ID: {payload.node_id})"),
             pm10_threshold=100.0,
             control_mode="AUTONOMOUS",
             calib_a=0.33,
