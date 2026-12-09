@@ -444,6 +444,7 @@ const SCENES = {
   waste_burning: WasteFire,
   industrial_emissions: Factory,
   humid_haze: HazyCity,
+  regional_haze: HazyCity,
 };
 
 export default function ActionScene3D({ classifierLabel, isRelayOn }) {

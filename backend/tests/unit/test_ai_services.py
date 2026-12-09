@@ -284,10 +284,11 @@ class TestClassifier:
         dust = classify(pm2_5=15.0, pm10=160.0, mq2=200, mq7=110, mq135=160, humidity=55.0, quality_flags={})
         assert dust["label"] == "construction_dust"
 
-        traffic = classify(pm2_5=50.0, pm10=140.0, mq2=360, mq7=680, mq135=240, humidity=50.0, quality_flags={})
+        # Exhaust particles are fine: PM10/PM2.5 near 1.2 (the old 2.8 was a generator error).
+        traffic = classify(pm2_5=60.0, pm10=75.0, mq2=330, mq7=520, mq135=230, humidity=50.0, quality_flags={})
         assert traffic["label"] == "vehicle_combustion"
 
-        fire = classify(pm2_5=70.0, pm10=150.0, mq2=640, mq7=310, mq135=460, humidity=45.0, quality_flags={})
+        fire = classify(pm2_5=70.0, pm10=85.0, mq2=640, mq7=310, mq135=460, humidity=45.0, quality_flags={})
         assert fire["label"] == "waste_burning"
 
         industrial = classify(pm2_5=130.0, pm10=210.0, mq2=280, mq7=280, mq135=780, humidity=50.0, quality_flags={})
@@ -297,6 +298,10 @@ class TestClassifier:
         assert haze["label"] == "humid_haze"
 
         clean = classify(pm2_5=5.0, pm10=8.0, mq2=80, mq7=65, mq135=75, humidity=55.0, quality_flags={})
+
+        # Node 30, Dhaka, 2026-12-09: high fine PM, gas sensors at background.
+        regional = classify(pm2_5=159.0, pm10=183.0, mq2=60, mq7=159, mq135=36, humidity=52.0, quality_flags={})
+        assert regional["label"] == "regional_haze"
         assert clean["label"] == "clean"
 
     def test_3mq_esp32_payload_schema_and_validator(self):

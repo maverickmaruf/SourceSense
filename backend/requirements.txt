@@ -7,7 +7,7 @@ psycopg2-binary
 pydantic
 pydantic-settings
 python-dotenv
-scikit-learn
+scikit-learn==1.9.1
 numpy
 pandas
 joblib

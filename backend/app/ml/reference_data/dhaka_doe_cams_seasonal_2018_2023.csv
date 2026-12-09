@@ -1,0 +1,10 @@
+station,season,months,pm25_mean_ugm3,pm10_mean_ugm3,pm25_pm10_ratio
+Agargaon,winter,Nov-Jan,136.0,225.8,0.60
+Agargaon,summer,Feb-Apr,106.0,197.8,0.55
+Agargaon,wet,May-Oct,42.0,77.0,0.50
+BARC Farmgate,winter,Nov-Jan,159.0,269.4,0.71
+BARC Farmgate,summer,Feb-Apr,113.8,208.7,0.55
+BARC Farmgate,wet,May-Oct,58.2,114.8,0.52
+Darus-Salam,winter,Nov-Jan,174.4,231.0,0.76
+Darus-Salam,summer,Feb-Apr,125.6,196.2,0.60
+Darus-Salam,wet,May-Oct,52.4,86.3,0.60

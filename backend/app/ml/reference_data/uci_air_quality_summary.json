@@ -1,0 +1,25 @@
+{
+  "dataset": "UCI Machine Learning Repository #360 Air Quality (De Vito et al., 2008)",
+  "source_url": "https://archive.ics.uci.edu/dataset/360/air+quality",
+  "source_zip_sha256": "d4a64013fb385288a8a48d9d193ca7079b2e1bbddf6f8d458feb8c08ab2b8a2a",
+  "rows_total": 9357,
+  "rows_used": 7344,
+  "row_filter": "CO(GT) > 0, PT08.S1(CO) > 0 and RH > 0 (the dataset marks missing values as -200)",
+  "what_it_is": "Hourly averages from a road-level metal-oxide (MOX) gas sensor array in an Italian city, March 2004 to February 2005, co-located with a certified reference CO analyzer.",
+  "co_sensor_power_law": {
+    "description": "Least-squares fit of ln(PT08.S1 tin-oxide CO sensor response) on ln(reference CO, mg/m3)",
+    "exponent": 0.2209,
+    "pearson_r_log_log": 0.847
+  },
+  "reference_co_mg_m3_quantiles": {"p10": 0.6, "p50": 1.8, "p90": 4.1},
+  "co_sensor_response_by_co_decile": {
+    "lowest_co_decile": {"median": 843, "p10": 755},
+    "highest_co_decile": {"median": 1494, "p90": 1720},
+    "median_ratio_high_over_low": 1.77
+  },
+  "relative_humidity_percent_p05_p95": [20.2, 78.0],
+  "hourly_median_reference_co_mg_m3": {"03": 0.7, "04": 0.6, "05": 0.6, "08": 2.8, "09": 2.9, "18": 3.2, "19": 3.5, "20": 3.3},
+  "hourly_median_co_sensor_response": {"04": 876, "05": 887, "08": 1248, "19": 1253},
+  "used_for": "Scaling how far a metal-oxide CO sensor reading rises over its own background when traffic raises real CO (vehicle_combustion MQ-7 multiplier). Not used as training rows: these are different sensors (not MQ-series) in a different city.",
+  "computed_by": "app/ml/reference_data/fetch_reference_data.py --uci (recomputes this file from the original zip)"
+}

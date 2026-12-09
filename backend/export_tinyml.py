@@ -132,10 +132,12 @@ if __name__ == "__main__":
 
     # Retrain fresh 7-feature model before exporting
     from pathlib import Path
-    from app.ml.train_classifier import train_and_save
+    from app.ml.train_classifier import train_and_save, train_edge_model
 
     print("Training 7-feature RandomForest model (MQ2, MQ7, MQ135 + PM + Humidity)...")
-    model = train_and_save(Path(model_path))
+    train_and_save(Path(model_path))
+    print("Training the compact ESP32 forest from the same rows...")
+    model = train_edge_model(Path(model_path).parent / "model_card.json")
 
     class_map = {i: str(cls) for i, cls in enumerate(model.classes_)}
     print(f"Class mapping: {class_map}")
