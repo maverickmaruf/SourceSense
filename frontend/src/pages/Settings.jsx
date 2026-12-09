@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, KeyRound, Megaphone, Plus, Send, ShieldCheck, ShieldOff, Trash2, Webhook } from 'lucide-react';
+import { Copy, KeyRound, Plus, Send, ShieldCheck, ShieldOff, Trash2, Webhook } from 'lucide-react';
 import AppNavbar from '../components/AppNavbar';
 import PageHeader from '../components/ui/PageHeader';
 import AdminKeyControl from '../components/AdminKeyControl';
 import { api } from '../utils/api';
-import { humanize } from '../utils/format';
 
 // ── Small controls ────────────────────────────────────────────────────────────
 function Switch({ checked, onChange, disabled }) {
@@ -24,26 +23,6 @@ function Switch({ checked, onChange, disabled }) {
   );
 }
 
-function Segmented({ value, options, onChange }) {
-  return (
-    <div className="inline-flex flex-wrap gap-1 p-1 rounded-full bg-white/70 border border-white">
-      {options.map(([v, label]) => (
-        <button
-          key={v}
-          type="button"
-          onClick={() => onChange(v)}
-          className={`px-3 py-1 rounded-full text-[12px] font-semibold transition-colors ${
-            value === v ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const PRIORITY_BADGE = { CRITICAL: 'tech-badge-critical', HIGH: 'tech-badge-critical', MEDIUM: 'tech-badge-warning', LOW: 'tech-badge-muted' };
 
 // ── Device upload protection ──────────────────────────────────────────────────
 function DeviceProtectionCard() {
@@ -234,95 +213,6 @@ function WebhooksCard() {
   );
 }
 
-// ── Default action plans ──────────────────────────────────────────────────────
-function PlaybookCard() {
-  const [pb, setPb] = useState(null);
-  const [q, setQ] = useState({ severity_level: 3, trend: 'stable', time_window: 'daytime', humidity: 60 });
-  const [preview, setPreview] = useState(null);
-
-  useEffect(() => { api.getPlaybook().then(setPb).catch(() => {}); }, []);
-  useEffect(() => { api.previewPlaybook(q).then(setPreview).catch(() => {}); }, [q]);
-  const set = (k) => (v) => setQ((p) => ({ ...p, [k]: v }));
-
-  return (
-    <section className="tech-card p-5 flex flex-col gap-4">
-      <div>
-        <h2 className="text-[16px] font-semibold text-slate-900 m-0">Default actions for each situation</h2>
-        <p className="text-[13px] text-slate-500 m-0 mt-1 max-w-3xl leading-relaxed">
-          What the cloud sends for each pollution source. Pick a situation to see the plan the live system would dispatch; the preview runs the same rules.
-        </p>
-      </div>
-
-      {pb && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[
-            ['Actions start at', `AQI ${pb.action_min_aqi}`, 'Below this, nothing is sent'],
-            ['No water spraying above', `${pb.spray_max_rh}% RH`, 'Dust plan switches to covering'],
-            ['Review after', Object.entries(pb.review_minutes).map(([k, v]) => `${humanize(k)} ${v} min`).join(' · '), 'By priority'],
-            ['Local time zone', pb.timezone, pb.time_windows.map((w) => `${w.label}: ${w.hours}`).join(' · ')],
-          ].map(([label, value, note]) => (
-            <div key={label} className="rounded-2xl bg-white/60 border border-white px-3.5 py-3">
-              <div className="text-[12px] text-slate-500">{label}</div>
-              <div className="text-[14px] font-semibold text-slate-900 mt-0.5">{value}</div>
-              <div className="text-[11.5px] text-slate-500 mt-1 leading-snug">{note}</div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 rounded-2xl bg-white/45 border border-white/90 p-3">
-        <label className="flex items-center gap-2 text-[12px] text-slate-500">Severity
-          <Segmented value={q.severity_level} onChange={set('severity_level')}
-            options={[[2, 'Moderate'], [3, 'Poor'], [4, 'Very poor'], [5, 'Severe']]} />
-        </label>
-        <label className="flex items-center gap-2 text-[12px] text-slate-500">Trend
-          <Segmented value={q.trend} onChange={set('trend')} options={[['falling', 'Falling'], ['stable', 'Steady'], ['rising', 'Rising']]} />
-        </label>
-        <label className="flex items-center gap-2 text-[12px] text-slate-500">Time
-          <Segmented value={q.time_window} onChange={set('time_window')} options={[['daytime', 'Daytime'], ['rush_hour', 'Rush hour'], ['night', 'Night']]} />
-        </label>
-        <label className="flex items-center gap-2 text-[12px] text-slate-500">Air
-          <Segmented value={q.humidity} onChange={set('humidity')} options={[[60, 'Normal'], [90, 'Humid (90% RH)']]} />
-        </label>
-      </div>
-
-      <div key={JSON.stringify(q)} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 ss-swap">
-        {preview?.plans.map((p) => (
-          <article key={p.label} className="rounded-2xl bg-white/65 border border-white p-4 flex flex-col gap-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-[12px] text-slate-500">{p.name}</div>
-                <div className="text-[14px] font-semibold text-slate-900">{p.action === 'NONE' ? 'No action sent' : p.title}</div>
-              </div>
-              {p.priority
-                ? <span className={`tech-badge shrink-0 ${PRIORITY_BADGE[p.priority] || 'tech-badge-muted'}`}>{humanize(p.priority)} · {p.review_min} min</span>
-                : <span className="tech-badge tech-badge-muted shrink-0">None</span>}
-            </div>
-            {p.steps.length > 0 ? (
-              <ol className="m-0 p-0 list-none flex flex-col gap-1.5">
-                {p.steps.map((s, i) => (
-                  <li key={i} className="flex gap-2 text-[12.5px] leading-snug">
-                    <span className="shrink-0 w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
-                    <span><span className="font-semibold text-slate-900">{s.responder}</span> <span className="text-slate-600">{s.task}</span></span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <div className="text-[12.5px] text-slate-500">{p.reason}</div>
-            )}
-            {p.public_advisory && (
-              <div className="mt-auto flex gap-2 p-2 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[12px] text-amber-900">
-                <Megaphone size={13} className="shrink-0 mt-0.5" />
-                <span>{p.public_advisory}</span>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function Settings() {
   const [nodes, setNodes] = useState([]);
   const [, setTick] = useState(0);
@@ -334,12 +224,11 @@ export default function Settings() {
       <main className="flex-1 max-w-[1780px] w-full mx-auto px-4 py-4 space-y-4">
         <PageHeader
           eyebrow="Settings"
-          title="Uploads, actions and warnings"
-          description="Who may send readings, what the cloud does in each situation, and where each warning is sent. Changes need the admin key (not needed on localhost)."
+          title="Uploads and warnings"
+          description="Who may send readings, and where each warning is sent. Changes need the admin key (not needed on localhost)."
           actions={<AdminKeyControl onSaved={() => setTick((t) => t + 1)} />}
         />
         <DeviceProtectionCard />
-        <PlaybookCard />
         <WebhooksCard />
       </main>
     </div>

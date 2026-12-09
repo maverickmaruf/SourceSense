@@ -9,8 +9,6 @@ import {
   Zap,
   Clock,
   Settings2,
-  BookOpen,
-  Network,
 } from 'lucide-react';
 
 // Last position of the active-tab pill. Each page mounts its own navbar, so remembering
@@ -112,22 +110,6 @@ export default function AppNavbar({
               </NavLink>
             );
           })}
-          <a
-            href="/projects.html"
-            className="relative z-10 flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-semibold text-slate-500 hover:text-slate-900 transition-colors duration-300"
-            title="How SourceSense works, and answers to judge questions"
-          >
-            <BookOpen size={14} className="text-slate-400" />
-            <span>How it works</span>
-          </a>
-          <a
-            href="/system.html"
-            className="relative z-10 flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-semibold text-slate-500 hover:text-slate-900 transition-colors duration-300"
-            title="Complete description of the whole system: hardware, pipeline, AI, actions, API, security"
-          >
-            <Network size={14} className="text-slate-400" />
-            <span>Full system</span>
-          </a>
         </nav>
 
         {/* Status: connection, dispatched actions, local time */}
