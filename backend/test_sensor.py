@@ -62,6 +62,13 @@ def send_test_reading(node_id, pm10_val, event_type="construction_dust"):
         mq131 = 80 + pm10_val/4
         mq135 = 100 + pm10_val/3
         mq7 = 350 + pm10_val
+    elif event_type == "regional_haze":
+        # City-wide haze: high fine PM, gas sensors at background
+        pm25 = pm10_val * 0.85
+        pm1_0 = pm25 * 0.8
+        mq131 = 60
+        mq135 = 70
+        mq7 = 110
     else: # clean or humid_haze
         pm25 = pm10_val * 0.2
         pm1_0 = pm25 * 0.3
@@ -77,7 +84,7 @@ def send_test_reading(node_id, pm10_val, event_type="construction_dust"):
         "PM1.0": pm1_0,
         "PM2.5": pm25,
         "PM10": pm10_val,
-        "MQ2": 300 if event_type == "waste_burning" else 150,
+        "MQ2": 300 if event_type == "waste_burning" else 95 if event_type == "regional_haze" else 150,
         "MQ4": 100,
         "MQ6": 80,
         "MQ7": mq7,
@@ -96,7 +103,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Test Sensor Script")
     parser.add_description = "Use this to manually trigger a specific AI event and test the pipeline."
     parser.add_argument("--pm10", type=float, default=250.0, help="PM10 value to send (e.g., 250 for high pollution)")
-    parser.add_argument("--type", type=str, default="construction_dust", choices=["construction_dust", "vehicle_combustion", "industrial_emissions", "waste_burning", "humid_haze", "clean"], help="Type of event to simulate")
+    parser.add_argument("--type", type=str, default="construction_dust", choices=["construction_dust", "vehicle_combustion", "industrial_emissions", "waste_burning", "humid_haze", "regional_haze", "clean"], help="Type of event to simulate")
     parser.add_argument("--duration", type=int, default=6, help="Number of minutes to send readings (default 6 mins to trigger 5-min persistence)")
     args = parser.parse_args()
 

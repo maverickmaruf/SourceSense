@@ -117,12 +117,13 @@ async def seed_essential_nodes():
                     ("vehicle_combustion", 310.0, 85.0, 310, 380, 620, 260),
                     ("waste_burning", 340.0, 120.0, 340, 650, 320, 480),
                     ("humid_haze", 180.0, 95.0, 180, 105, 85, 110),
+                    ("regional_haze", 190.0, 160.0, 320, 95, 110, 70),
                     ("clean", 28.0, 15.0, 30, 80, 65, 85),
                 ]
                 for idx, (label, pm10, pm25, aqi, mq2, mq7, mq135) in enumerate(initial_scenarios):
                     r = Reading(
                         node_id=judge_node.id,
-                        timestamp=now - timedelta(seconds=(5 - idx) * 10),
+                        timestamp=now - timedelta(seconds=(len(initial_scenarios) - idx) * 10),
                         temperature_c=29.5,
                         humidity_percent=88.0 if label == "humid_haze" else 60.0,
                         pm1_0_raw=pm25 * 0.6,
@@ -137,7 +138,7 @@ async def seed_essential_nodes():
                         aqi_category="Severe" if aqi > 200 else "Moderate" if aqi > 100 else "Good",
                         classifier_label=label,
                         classifier_confidence=0.92,
-                        relay_state=(aqi > 100 and label != "humid_haze"),
+                        relay_state=(aqi > 100 and label not in ("humid_haze", "regional_haze")),
                         action_reason=f"Demonstration reading for {label}",
                         is_synthetic=True,
                         sensor_trust_score=100.0,

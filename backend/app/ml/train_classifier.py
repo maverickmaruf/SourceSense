@@ -32,10 +32,10 @@ How one row is built
 
 Classes
 -------
-  clean                : real Dhaka hours with PM2.5 <= 15, gases at background
-  regional_haze        : real Dhaka hours with PM2.5 >= 35, gases at background,
+  clean                : real Dhaka hours with PM2.5 <= 30 (CPCB 'Good'), gases at background
+  regional_haze        : real Dhaka hours with PM2.5 >= 30, gases at background,
                          RH below 85 % (city-wide winter haze, no local source)
-  humid_haze           : real Dhaka hours with PM2.5 10-120, RH 85-100 %
+  humid_haze           : real Dhaka hours with PM2.5 >= 10, RH 85-100 % (fog / mist)
   construction_dust    : background + coarse increment (ratio 4-10), gases ~background
   vehicle_combustion   : background + fine increment (ratio 1.1-1.6), MQ-7 rise from UCI
   waste_burning        : background + smoke increment (ratio 1.05-1.4), MQ-2/MQ-135 high
@@ -226,15 +226,15 @@ def generate_training_data(
         y.extend([label] * len(rows))
 
     # clean: real low-PM hours, no source
-    pm25, pm10 = g.ambient(n, 1.0, 15.0)
+    pm25, pm10 = g.ambient(n, 1.0, 30.0)
     add(g.rows(pm25, pm10, g.background_gas(n), g.u(30, 85, n)), "clean")
 
     # regional_haze: real polluted hours, quiet gases, not foggy
-    pm25, pm10 = g.ambient(n, 35.0, PM_MAX)
+    pm25, pm10 = g.ambient(n, 30.0, PM_MAX)
     add(g.rows(pm25, pm10, g.background_gas(n), g.u(30, 85, n)), "regional_haze")
 
     # humid_haze: real hours, near-saturated air; MOX readings rise a little in humid air
-    pm25, pm10 = g.ambient(n, 10.0, 120.0)
+    pm25, pm10 = g.ambient(n, 10.0, PM_MAX)
     gas = {k: v * g.u(1.0, 1.15, n) for k, v in g.background_gas(n).items()}
     add(g.rows(pm25, pm10, gas, g.u(85, 100, n)), "humid_haze")
 

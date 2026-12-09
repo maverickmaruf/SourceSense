@@ -240,7 +240,7 @@ Full interactive documentation available at: **`http://localhost:8000/docs`**
 | `waste_burning` | Very high `MQ2` (dense smoke) + high `MQ135` (VOCs), mixed PM |
 | `industrial_emissions` | Extreme `MQ135` (NH₃/VOCs), high `PM2.5`, moderate `MQ2`/`MQ7` |
 | `humid_haze` | High RH (`85–100%`), fine PM dominant, low gas readings across all 3 MQs |
-| `regional_haze` | High fine PM (PM2.5 ≥ 35) with all 3 MQs at background: city-wide haze, no local source |
+| `regional_haze` | High fine PM (PM2.5 ≥ 30) with all 3 MQs at background and RH < 85 %: city-wide haze, no local source |
 | `clean` | Low PM and low gas across `MQ2`, `MQ7`, and `MQ135` |
 
 If the top class probability is below 0.30 the classifier returns `unknown` and no actuator is driven.
@@ -311,8 +311,10 @@ instead of falling through to 500.
 
 **When the classifier does not name a source** it now says why, in the action
 reason: a saturated MQ channel (ADC at 1023, output above the ESP32 input range),
-a dead MQ channel (about 0), PM or gas values outside the training range, a vote
-below the abstain threshold, or a "clean" vote while PM is high. Readings outside
+no usable MQ channel at all, PM or gas values outside the training range, a vote
+below the abstain threshold, or a "clean" vote while PM is high. An MQ channel
+that reads 0 (or failed) is left out: a twin forest trained without that column
+votes and the action reason names the missing sensor. Readings outside
 the training ranges are not classified until labelled sessions from the node are
 recorded and the model is retrained (`python -m app.ml.train_real`).
 

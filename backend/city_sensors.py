@@ -66,7 +66,7 @@ CITY_NODES = [
     {"name": "Savar", "aliases": ["Kanjurmarg industrial estate"], "location_lat": 23.848, "location_lon": 90.256, "zone": "Industrial", "description": "Export processing zone and factories", "control_mode": "AUTONOMOUS", "pm10_threshold": 160.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
     {"name": "Sreepur", "aliases": ["Bhandup West industrial belt"], "location_lat": 24.2, "location_lon": 90.47, "zone": "Green", "description": "Near Bhawal National Park, background air", "control_mode": "AUTONOMOUS", "pm10_threshold": 100.0, "scenario": "clean", "calib_a": 0.33, "calib_b": 0.17},
     {"name": "Narsingdi", "aliases": ["Marol MIDC"], "location_lat": 23.92, "location_lon": 90.72, "zone": "Riverside", "description": "Meghna riverside town, humid morning haze", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "humid_haze", "calib_a": 0.33, "calib_b": 0.17},
-    {"name": "Manikganj", "aliases": ["SEEPZ gate"], "location_lat": 23.86, "location_lon": 90.0, "zone": "Industrial", "description": "Brick kilns and manufacturing", "control_mode": "AUTONOMOUS", "pm10_threshold": 150.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
+    {"name": "Manikganj", "aliases": ["SEEPZ gate"], "location_lat": 23.86, "location_lon": 90.0, "zone": "Residential", "description": "Downwind of the brick-kiln belt: regional winter haze, no local source", "control_mode": "AUTONOMOUS", "pm10_threshold": 150.0, "scenario": "regional_haze", "calib_a": 0.35, "calib_b": 0.18},
     {"name": "Tangail", "aliases": ["Hiranandani Gardens tower site"], "location_lat": 24.25, "location_lon": 89.92, "zone": "Industrial", "description": "Textile weaving and brick kilns", "control_mode": "AUTONOMOUS", "pm10_threshold": 145.0, "scenario": "mixed_industrial", "calib_a": 0.35, "calib_b": 0.18},
     {"name": "Mirpur (Eastern Housing & Pallabi)", "aliases": ["JVLR metro works · Powai"], "location_lat": 23.822, "location_lon": 90.365, "zone": "Construction", "description": "Metro Rail and housing construction, dust", "control_mode": "AUTONOMOUS", "pm10_threshold": 130.0, "scenario": "construction_dust", "calib_a": 0.33, "calib_b": 0.17},
     {"name": "Azimpur", "aliases": ["Chandivali new towers"], "location_lat": 23.727, "location_lon": 90.383, "zone": "Traffic", "description": "Dense traffic area", "control_mode": "AUTONOMOUS", "pm10_threshold": 120.0, "scenario": "vehicle_combustion", "calib_a": 0.28, "calib_b": 0.15},
@@ -105,6 +105,17 @@ def _jitter(val, pct=0.08):
     return val * (1 + random.uniform(-pct, pct))
 
 
+def _plume(pm25_increment, ratio_range):
+    """Local source on top of the real city background: (PM2.5, PM10) to add.
+
+    Nodes that take real PM from Open-Meteo would otherwise lose their local
+    source entirely (real PM replaced the scenario's PM), and a construction
+    site would look like plain city haze.
+    """
+    inc25 = _jitter(pm25_increment, pct=0.25)
+    return inc25, inc25 * random.uniform(*ratio_range)
+
+
 def _time_of_day_factor():
     """Returns a factor 0.6–1.4 based on current hour (peak: 8-10 AM, 5-7 PM)."""
     h = datetime.now().hour + datetime.now().minute / 60
@@ -133,6 +144,7 @@ def gen_construction_dust(t):
         "MQ2": _jitter(210),            # LPG/smoke moderate (equipment)
         "MQ7": _jitter(180),            # CO from diesel equipment
         "MQ135": _jitter(160),
+        "_plume": _plume(25 * tod, (4.0, 8.0)),   # coarse dust added to the real background
     }
 
 
@@ -140,15 +152,16 @@ def gen_vehicle_combustion(t):
     """Node 2 – Peak traffic: high CO (MQ7), fine PM dominates, advisory issued."""
     tod = _time_of_day_factor()
     pm25 = _jitter(95 * tod)           # Fine PM dominant → PM2.5 driving AQI
-    pm10 = pm25 * _jitter(1.6)
+    pm10 = pm25 * _jitter(1.3)         # exhaust particles are fine: PM10/PM2.5 near 1.3
     pm1_0 = pm25 * _jitter(0.7)
     return {
         "Temperature_C": _jitter(31.0),
         "Humidity_Percent": _jitter(55.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
-        "MQ2": _jitter(350),            # Smoke very high
-        "MQ7": _jitter(480),            # CO extremely elevated (diesel exhaust)
-        "MQ135": _jitter(390),          # VOCs high
+        "MQ2": _jitter(300),            # Smoke elevated
+        "MQ7": _jitter(420),            # CO strongly elevated (exhaust)
+        "MQ135": _jitter(220),          # VOCs moderately raised
+        "_plume": _plume(45 * tod, (1.1, 1.5)),   # fine exhaust added to the real background
     }
 
 
@@ -158,15 +171,16 @@ def gen_waste_burning(t):
     is_burning = random.random() < 0.55
     base = 2.5 if is_burning else 0.4
     pm10 = _jitter(210 * base if is_burning else 65)
-    pm25 = pm10 * _jitter(0.55)
+    pm25 = pm10 * _jitter(0.80 if is_burning else 0.70)   # smoke is fine particles
     pm1_0 = pm25 * _jitter(0.65)
     return {
         "Temperature_C": _jitter(34.0 if is_burning else 30.0),
         "Humidity_Percent": _jitter(48.0),
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
-        "MQ2": _jitter(580 if is_burning else 160),   # Smoke extreme during fire
-        "MQ7": _jitter(310 if is_burning else 100),
-        "MQ135": _jitter(620 if is_burning else 150), # VOC/gas extreme
+        "MQ2": _jitter(580 if is_burning else 110),   # Smoke extreme during fire
+        "MQ7": _jitter(300 if is_burning else 100),
+        "MQ135": _jitter(480 if is_burning else 90),  # VOC/gas high; between fires: background
+        "_plume": _plume(110, (1.05, 1.4)) if is_burning else None,
     }
 
 
@@ -177,11 +191,27 @@ def gen_humid_haze(t):
     pm1_0 = pm25 * _jitter(0.75)
     return {
         "Temperature_C": _jitter(27.0),
-        "Humidity_Percent": _jitter(88.0),  # Very high — sea humidity
+        "Humidity_Percent": min(100.0, _jitter(93.0, 0.05)),  # Near-saturated river mist
         "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
         "MQ2": _jitter(100),            # Gas sensors low (not combustion)
         "MQ7": _jitter(80),
         "MQ135": _jitter(90),
+    }
+
+
+def gen_regional_haze(t):
+    """City-wide winter haze: high fine PM everywhere, no local source, gas sensors at background → health advisory."""
+    tod = _time_of_day_factor()
+    pm25 = _jitter(150 * tod)          # Dhaka winter median is 145-190 µg/m³ (US Embassy monitor)
+    pm10 = pm25 * _jitter(1.2)         # PMS7003 reads near 1.15-1.4 in haze
+    pm1_0 = pm25 * _jitter(0.8)
+    return {
+        "Temperature_C": _jitter(22.0),
+        "Humidity_Percent": _jitter(62.0),
+        "PM1.0": pm1_0, "PM2.5": pm25, "PM10": pm10,
+        "MQ2": _jitter(95),             # Gas sensors at background
+        "MQ7": _jitter(110),
+        "MQ135": _jitter(70),
     }
 
 
@@ -215,6 +245,7 @@ def gen_mixed_industrial(t):
         "MQ2": _jitter(280),
         "MQ7": _jitter(260),            # Moderate CO from both sources
         "MQ135": _jitter(230),
+        "_plume": _plume(30 * tod, (4.0, 7.0) if is_construction_heavy else (1.2, 1.6)),
     }
 
 
@@ -267,6 +298,7 @@ def gen_dust_storm_rising(t):
         "MQ2": _jitter(140),
         "MQ7": _jitter(120),
         "MQ135": _jitter(130),
+        "_plume": (pm25, pm10),       # the rising dust adds to the real background
     }
 
 
@@ -388,15 +420,15 @@ def gen_judge_view_cycling(t):
         # Vehicle Combustion - High MQ7 (CO), Moderate PM10 -> Traffic Advisory
         return {
             "Temperature_C": _jitter(31.5), "Humidity_Percent": _jitter(52.0),
-            "PM1.0": _jitter(55.0), "PM2.5": _jitter(88.0), "PM10": _jitter(315.0),
-            "MQ2": _jitter(410), "MQ7": _jitter(850), "MQ135": _jitter(310)
+            "PM1.0": _jitter(55.0), "PM2.5": _jitter(88.0), "PM10": _jitter(115.0),
+            "MQ2": _jitter(330), "MQ7": _jitter(520), "MQ135": _jitter(230)
         }
     else:
         # Waste Burning - High MQ2, MQ135, PM2.5, PM10 -> Fire Control Dispatch
         return {
             "Temperature_C": _jitter(34.5), "Humidity_Percent": _jitter(45.0),
-            "PM1.0": _jitter(82.0), "PM2.5": _jitter(125.0), "PM10": _jitter(345.0),
-            "MQ2": _jitter(730), "MQ7": _jitter(380), "MQ135": _jitter(525)
+            "PM1.0": _jitter(82.0), "PM2.5": _jitter(125.0), "PM10": _jitter(160.0),
+            "MQ2": _jitter(640), "MQ7": _jitter(320), "MQ135": _jitter(470)
         }
 
 
@@ -405,6 +437,7 @@ SCENARIO_GENERATORS = {
     "vehicle_combustion": gen_vehicle_combustion,
     "waste_burning":      gen_waste_burning,
     "humid_haze":         gen_humid_haze,
+    "regional_haze":      gen_regional_haze,
     "clean":              gen_clean,
     "mixed_industrial":   gen_mixed_industrial,
     "faulty_sensor":      gen_faulty_sensor,
@@ -418,7 +451,8 @@ SCENARIO_LABELS = {
     "construction_dust": "[CONSTR]  Construction Dust   -> SPRAY expected",
     "vehicle_combustion": "[TRAFFIC] Vehicle Combustion  -> Traffic advisory",
     "waste_burning":      "[FIRE]    Waste Burning       -> Fire control",
-    "humid_haze":         "[HAZE]    Humid Sea-Haze      -> No action (weather)",
+    "humid_haze":         "[HAZE]    Humid River Mist    -> Health advisory",
+    "regional_haze":      "[HAZE]    Regional Haze       -> Health advisory (city-wide)",
     "clean":              "[CLEAN]   Clean Air           -> Standby",
     "mixed_industrial":   "[INDUST]  Mixed Industrial    -> SPRAY (combined)",
     "faulty_sensor":      "[FAULT]   Faulty Sensor       -> Safety block",
@@ -554,15 +588,23 @@ def build_reading(node_id: int, node_info: dict, t: datetime) -> tuple[dict, boo
     data = gen(t)
 
     # --- INJECT REAL-TIME AQI ---
+    # Real PM is the city background; a scenario with a local source adds its
+    # plume (see _plume) on top, others use the background as is.
+    real_applied = False
     if not node_info.get("skip_real_aqi", False):
         real_pm10, real_pm25 = get_real_aqi(node_info["location_lat"], node_info["location_lon"])
         if real_pm10 is not None and real_pm25 is not None:
             data["PM10"] = real_pm10 * _jitter(1.0, pct=0.08)
             data["PM2.5"] = real_pm25 * _jitter(1.0, pct=0.08)
             data["PM1.0"] = data["PM2.5"] * _jitter(0.6, pct=0.08)
+            real_applied = True
 
     # Strip internal markers before sending
     is_fault = data.pop("_is_fault", False)
+    plume = data.pop("_plume", None)
+    if real_applied and plume:
+        data["PM2.5"] += plume[0]
+        data["PM10"] += plume[1]
 
     payload = {
         "node_id": node_id,
