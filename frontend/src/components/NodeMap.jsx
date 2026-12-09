@@ -40,10 +40,11 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
   }, [mapReady, fitToNodes]);
   const [mapType, setMapType] = useState('street');
 
-  // Raster style without API keys. CARTO Voyager for streets (OpenStreetMap
-  // data with labels in English; the standard OSM tiles show local script,
-  // e.g. Bangla around Dhaka), Esri World Imagery for satellite. A plain background layer sits underneath, so with
-  // no internet the map still shows the node markers on a neutral canvas.
+  // Raster style without API keys, both from Esri's public tile server:
+  // World Street Map (English place labels; standard OSM tiles show local
+  // script such as Bangla, and CARTO now needs an API key) and World Imagery
+  // for satellite. A plain background layer sits underneath, so with no
+  // internet the map still shows the node markers on a neutral canvas.
   const mapStyle = useMemo(() => {
     const satellite = mapType === 'satellite';
     return {
@@ -53,12 +54,12 @@ export default function NodeMap({ nodes = [], latestReadings = {}, selectedNodeI
           type: 'raster',
           tiles: satellite
             ? ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
-            : ['a', 'b', 'c', 'd'].map((d) => `https://${d}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png`),
+            : ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
           tileSize: 256,
           maxzoom: 19,
           attribution: satellite
             ? 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
-            : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            : 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community',
         }
       },
       layers: [
