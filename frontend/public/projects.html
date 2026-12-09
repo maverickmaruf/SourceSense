@@ -211,7 +211,7 @@
         <p class="lead">SourceSense nodes measure particles, gases and humidity every 5 seconds. The cloud checks the data, computes the AQI, guesses the likely source, looks 30 minutes ahead and turns that into a plan for the right responder: sanitation, traffic police, fire service or the regulator.</p>
         <div class="chips">
           <span class="chip ok"><span class="dot"></span>Working end to end</span>
-          <span class="chip ok"><span class="dot"></span>169 automated tests pass</span>
+          <span class="chip ok"><span class="dot"></span>191 automated tests pass</span>
           <span class="chip warn"><span class="dot"></span>Classifier not yet validated on real data</span>
           <span class="chip warn"><span class="dot"></span>Reference co-location pending</span>
         </div>
@@ -251,8 +251,8 @@
     <div class="engine" style="margin-top:14px">
       <div class="panel glass">
         <h3>Inputs</h3>
-        <div class="field"><label for="pm25">PM2.5 (µg/m³) <output id="pm25o"></output></label><input id="pm25" type="range" min="0" max="400" step="1" value="72" /></div>
-        <div class="field"><label for="pm10">PM10 (µg/m³) <output id="pm10o"></output></label><input id="pm10" type="range" min="0" max="700" step="1" value="260" /></div>
+        <div class="field"><label for="pm25">Raw PM2.5 (µg/m³) <output id="pm25o"></output></label><input id="pm25" type="range" min="0" max="400" step="1" value="72" /></div>
+        <div class="field"><label for="pm10">Raw PM10 (µg/m³) <output id="pm10o"></output></label><input id="pm10" type="range" min="0" max="700" step="1" value="260" /></div>
         <div class="field"><label for="rh">Relative humidity (%) <output id="rho"></output></label><input id="rh" type="range" min="10" max="100" step="1" value="62" /></div>
         <div class="field"><label for="cls">Classifier output</label>
           <select id="cls">
@@ -278,7 +278,7 @@
             </select>
           </div>
         </div>
-        <p class="tiny muted" style="margin:6px 0 0">Treat PM here as values after the cloud's data checks and humidity step. Source files: <code>services/aqi_calculator.py</code>, <code>services/ai/actions.py</code>.</p>
+        <p class="tiny muted" style="margin:6px 0 0">PM here is the raw sensor value; the page applies the same humidity correction (κ = 0.33) before the AQI. Source files: <code>services/humidity_correction.py</code>, <code>services/aqi_calculator.py</code>, <code>services/ai/actions.py</code>.</p>
       </div>
       <div class="panel glass" aria-live="polite">
         <h3>Result</h3>
@@ -366,7 +366,7 @@ const STAGES = [
     points: [
       "Flags: PM10 failed read, 5-minute warm-up after a node first appears, humidity outside 10–100 % as a glitch, gaps longer than 10 minutes, failed MQ reads.",
       "Trust score per node: each flag costs 5 points, a PM10 jump over 600 µg/m³ between readings costs 20, clean readings recover 2 points each.",
-      "Humidity step: PM is adjusted for particle growth in humid air with per-node constants, before the AQI is computed.",
+      "Humidity step: particles swell with water, so PM is divided by a κ-Köhler growth factor GF = 1 + (κ/1.65)/(100/RH − 1), with RH capped at 90 % and κ = 0.33 per node by default. The correction only ever lowers PM.",
       "A sensor fault on the physical node can never trigger an action."
     ],
     kv: [["Warm-up","5 min"],["Gap flag","> 10 min"],["Jump limit","600 µg/m³"],["Trust","0–100 %"]],
@@ -376,7 +376,7 @@ const STAGES = [
     points: [
       "Features: PM10/PM2.5 ratio, PM2.5, PM10, MQ-2, MQ-7, MQ-135, humidity. Coarse dust has a high PM10/PM2.5 ratio; combustion is fine-particle heavy with gas activity.",
       "Classes: construction dust, vehicle combustion, waste burning, industrial emissions, humid haze, clean.",
-      "Missing PM2.5 or humidity means it abstains outright rather than guessing from made-up inputs.",
+      "It refuses to guess, and says why, when an MQ channel is saturated (1023) or dead (about 0), a value is outside the range the model was trained on, the vote is under 30 %, or it votes \"clean\" while PM is high. Without humidity a no-humidity version of the model runs; without PM2.5 it abstains.",
       "Honest status: trained on synthetic source signatures. The model card says \"unvalidated\" until real labelled sessions are evaluated."
     ],
     kv: [["Model","Random forest, 120 trees"],["Features","7"],["Abstain","< 30 % confidence"],["Status","Unvalidated"]],
@@ -436,7 +436,7 @@ show(0);
 
 /* ───────────────────────── Engine (port of the backend) ───────────────────────── */
 // CPCB breakpoints, same as backend/app/services/aqi_calculator.py.
-// Here a value between two rows (e.g. 30.05) is interpolated in the next row.
+// A value between two rows (e.g. 30.05) scores at the floor of the next band, as in the backend.
 const PM25 = [[0,30,0,50],[30.1,60,51,100],[60.1,90,101,200],[90.1,120,201,300],[120.1,250,301,400],[250.1,500,401,500]];
 const PM10 = [[0,50,0,50],[50.1,100,51,100],[100.1,250,101,200],[250.1,350,201,300],[350.1,430,301,400],[430.1,600,401,500]];
 const BANDS = [[50,"Good","#00B050"],[100,"Satisfactory","#92D050"],[200,"Moderate","#E6C800"],[300,"Poor","#FF7C00"],[400,"Very poor","#FF0000"],[1e9,"Severe","#7030A0"]];
@@ -494,14 +494,17 @@ const $ = id => document.getElementById(id);
 const scaleEl = $("scale");
 BANDS.forEach(b => { const d = document.createElement("div"); d.style.background = b[2]; scaleEl.appendChild(d); });
 function esc(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+// Same as backend/app/services/humidity_correction.py (kappa-Kohler, RH capped at 90 %).
+function growth(rh, kappa = 0.33) { const r = Math.min(Math.max(rh, 0), 90); return r <= 0 ? 1 : 1 + (kappa / 1.65) / (100 / r - 1); }
 function run() {
-  const pm25 = +$("pm25").value, pm10 = +$("pm10").value, rh = +$("rh").value;
-  $("pm25o").textContent = pm25; $("pm10o").textContent = pm10; $("rho").textContent = rh;
+  const raw25 = +$("pm25").value, raw10 = +$("pm10").value, rh = +$("rh").value;
+  $("pm25o").textContent = raw25; $("pm10o").textContent = raw10; $("rho").textContent = rh;
+  const gf = growth(rh), pm25 = Math.round(raw25 / gf * 100) / 100, pm10 = Math.round(raw10 / gf * 100) / 100;
   const s25 = subIndex(pm25, PM25), s10 = subIndex(pm10, PM10), aqi = Math.max(s25, s10);
   const lvl = band(aqi), [_, name, color] = BANDS[lvl];
   $("aqiNum").textContent = aqi; $("aqiCat").textContent = name;
   $("ring").style.background = `conic-gradient(${color} ${Math.min(aqi, 500) / 5}%, #eef0f4 0)`;
-  $("aqiCalc").textContent = `PM2.5 sub-index ${s25} · PM10 sub-index ${s10} · AQI = max = ${aqi} (driven by ${s25 >= s10 ? "PM2.5" : "PM10"})`;
+  $("aqiCalc").textContent = `Humidity growth factor ${gf.toFixed(2)} → PM2.5 ${pm25.toFixed(1)}, PM10 ${pm10.toFixed(1)} µg/m³ · PM2.5 sub-index ${s25} · PM10 sub-index ${s10} · AQI = max = ${aqi} (driven by ${s25 >= s10 ? "PM2.5" : "PM10"})`;
   [...scaleEl.children].forEach((d, i) => d.classList.toggle("on", i === lvl));
 
   const cls = $("cls").value, hour = +$("hour").value, trend = $("trend").value;
@@ -552,7 +555,7 @@ const QA = [
 
   { cat: "AQI", q: "How is the AQI calculated?",
     a: `<p>We use the Indian CPCB National AQI method for particulates:</p>
-<ol><li>Take PM2.5 and PM10 after the data checks and the humidity step.</li>
+<ol><li>Take PM2.5 and PM10 after the data checks and the humidity correction.</li>
 <li>Find the breakpoint row each concentration falls in, and interpolate linearly: <code>I = (I_hi − I_lo) / (C_hi − C_lo) × (C − C_lo) + I_lo</code>.</li>
 <li>AQI = the larger of the two sub-indices; that pollutant is the primary pollutant.</li>
 <li>Map the AQI to Good (0–50), Satisfactory (51–100), Moderate (101–200), Poor (201–300), Very Poor (301–400) or Severe (401–500).</li></ol>
@@ -563,9 +566,10 @@ const QA = [
 <p>Gas sensors are not in the AQI: MQ sensors are not calibrated to ppm, so putting them in would make the AQI less honest, not more complete. You can try the calculation above in <a href="#try">Try the engine</a>.</p>`,
     gap: `Two things to own: (1) The official CPCB AQI uses 24-hour PM averages; ours is computed on each 5-second reading, so it is a "now" indicator, not the official daily AQI. (2) Our nodes are in Dhaka, where the Department of Environment uses its own scale. Switching scales is a table change that we have not built yet.` },
   { cat: "AQI", q: "How do you correct the readings, and how do you check them against official AQI?",
-    a: `<p><b>Correction</b>, in order: every reading is checked (failed reads, 5-minute warm-up, humidity outside 10–100 %, gaps over 10 minutes); the node's trust score drops for flags and implausible jumps; then PM is adjusted for humidity, because water makes particles swell and laser counters read high in humid air. The humidity constants are stored per node so each node can be calibrated separately.</p>
+    a: `<p><b>Correction</b>, in order: every reading is checked (failed reads, 5-minute warm-up, humidity outside 10–100 %, gaps over 10 minutes); the node's trust score drops for flags and implausible jumps; then PM is corrected for humidity, because water makes particles swell and laser counters read high in humid air.</p>
+<p>The humidity correction is the κ-Köhler mass growth factor used for low-cost optical counters (Crilley et al., 2018, Atmos. Meas. Tech. 11, 709–720): <code>GF = 1 + (κ/1.65) / (100/RH − 1)</code>, <code>PM_corrected = PM_raw / GF</code>. RH is capped at 90 % because GF grows without bound near saturation, so the correction can only lower PM. κ is stored per node (default 0.33), so each node can be fitted separately.</p>
 <p><b>Checking against official data</b>: the Validation page takes a CSV of hourly PM2.5/PM10 from the nearest reference station, averages our node into the same hours (skipping hours with poor coverage), and reports bias, MAE, RMSE, R² and the regression slope, for both raw and corrected PM, against the EPA performance targets for low-cost PM2.5 sensors.</p>`,
-    gap: `We have not done the co-location yet, so the humidity constants are defaults, not fitted to our sensor. The fix is a few days next to a DoE CAMS station in Dhaka, then fitting the per-node constants from that data.` },
+    gap: `We have not done the co-location yet, so κ = 0.33 is a literature default, not fitted to our sensor. The fix is a few days next to a DoE CAMS station in Dhaka, then fitting the per-node constants from that data.` },
 
   { cat: "Data & AI", q: "What is the data source?",
     a: `<ul><li><b>Physical node</b> (node 30): real readings from our own ESP32 with PMS7003, DHT22 and MQ-2/7/135.</li>
@@ -575,7 +579,7 @@ const QA = [
 <p>We do not pull a third-party air-quality API to fill our map.</p>`,
     gap: `Only one physical node exists. Any city-level claim on the map comes from simulation, and the pitch must say so.` },
   { cat: "Data & AI", q: "How did you get the classifier's training data?",
-    a: `<p><b>Today:</b> synthetic. For each class we wrote down the expected signature (for example, construction dust: high PM10 and a PM10/PM2.5 ratio of 4–10 with low gas activity; vehicles: fine PM with high MQ-7) and sampled 600 points per class from those ranges. That is why the model card says <code>unvalidated</code> and we claim no accuracy.</p>
+    a: `<p><b>Today:</b> synthetic. When live readings fall outside the synthetic ranges, the classifier says "unknown" and gives the reason instead of forcing a label. For each class we wrote down the expected signature (for example, construction dust: high PM10 and a PM10/PM2.5 ratio of 4–10 with low gas activity; vehicles: fine PM with high MQ-7) and sampled 600 points per class from those ranges. That is why the model card says <code>unvalidated</code> and we claim no accuracy.</p>
 <p><b>The real pipeline, already built:</b></p>
 <ol><li>On the dashboard, "Record labelled session" on the physical node: pick the source, place and distance, record 10–15 minutes. Readings are tagged at the moment they arrive and are never edited.</li>
 <li>Export with <code>/api/v1/classifier/dataset.csv</code>.</li>
@@ -604,7 +608,7 @@ const QA = [
 
   { cat: "Testing", q: "Have you tested it?",
     a: `<p>Yes, at two levels, and we are clear about a third that is not done yet.</p>
-<ul><li><b>Software</b>: 169 automated backend tests pass, run on every push by CI.</li>
+<ul><li><b>Software</b>: 191 automated backend tests pass, run on every push by CI.</li>
 <li><b>Hardware</b>: our ESP32 node has posted real readings to the cloud end to end. Bench testing found a power problem on Wi-Fi start-up; we added reset-reason logging, a power-settle delay, lower Wi-Fi transmit power and a server-clock fallback, and traced the remaining resets to the circuit's power supply.</li>
 <li><b>Field validation</b> (not done yet): co-location with a reference station, labelled source sessions, and a mitigation box test.</li></ul>`,
     gap: `Software testing is strong; field evidence is missing. Every "how accurate is it?" question lands here.` },
@@ -656,7 +660,7 @@ const QA = [
     a: `<p>Because SourceSense goes one step further than an air-quality map, and it does so honestly.</p>
 <ul><li>It works end to end today: real hardware, a cloud pipeline, a live dashboard, and concrete plans for named agencies.</li>
 <li>It is built for the problem the challenge names, rising urban AQI, at the street level where the sources are.</li>
-<li>Every claim on screen is backed by code a judge can read and 169 tests that run on every push, and every unmeasured result is labelled as unmeasured.</li>
+<li>Every claim on screen is backed by code a judge can read and 191 tests that run on every push, and every unmeasured result is labelled as unmeasured.</li>
 <li>The path from prototype to evidence is already built: labelled sessions, held-out evaluation, reference comparison and box tests. What remains is collecting data, not building features.</li></ul>`,
     gap: `The strongest version of this answer shows one real result: a held-out classifier score, a co-location plot, or a measured box test. Even one of the three changes "promising" into "proven".` }
 ];
