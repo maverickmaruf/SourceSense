@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Box, Sphere } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
+import { Label, Ground, SensorNode, PulseRing } from '../components/scene3d/kit';
 import { Activity, AlertTriangle, Server, Leaf, Settings2, CheckCircle, RefreshCcw, Zap, Radio } from 'lucide-react';
 import { LineChart, Line, CartesianGrid, Legend, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import AppNavbar from '../components/AppNavbar';
@@ -58,57 +60,60 @@ const initialNodes = [
   { id: 'N-25', location: 'Kanjurmarg station', state: NODE_STATES.NORMAL, pm25: 27, pm10: 54, flow: 0, dustRemoved: 2.7 },
 ];
 
-// --- 3D Digital Twin Component ---
-const DigitalTwin = ({ nodeState, overrideLevel }) => {
-  const meshRef = useRef();
-  const particleRef = useRef();
+// --- 3D state view: the node itself, showing what each state means ---
+// The status light, ground ring and label all follow the selected state, so a
+// viewer can read the state machine without knowing the colour code.
+const TWIN_TEXT = {
+  [NODE_STATES.NORMAL]: { node: 'Measuring normally', response: null },
+  [NODE_STATES.ACTIVE]: { node: 'Reading confirmed', response: 'Response running here' },
+  [NODE_STATES.PENDING_ACTION]: { node: 'High reading, re-checking', response: 'Response held until it persists' },
+  [NODE_STATES.FAULT]: { node: 'Sensor fault: data held back', response: 'All dispatches blocked' },
+};
 
+function HoldTimer() {
+  // Amber arc that fills up: the persistence delay counting down.
+  const ref = useRef();
   useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    if (meshRef.current) {
-      if (nodeState === NODE_STATES.FAULT) {
-        meshRef.current.rotation.x = Math.sin(t * 10) * 0.1;
-      } else {
-        meshRef.current.rotation.y = t * 0.5;
-      }
-    }
-    if (particleRef.current) {
-      particleRef.current.rotation.y = -t;
-      particleRef.current.scale.setScalar(
-        nodeState === NODE_STATES.ACTIVE
-          ? 1 + (overrideLevel / 100) * 0.5 + Math.sin(t * 5) * 0.1
-          : nodeState === NODE_STATES.FAULT
-          ? 0
-          : 0.1
-      );
-    }
+    if (!ref.current) return;
+    // Rebuild the arc only when it grows by one of 48 steps, not every frame.
+    const step = Math.floor(((clock.getElapsedTime() * 0.25) % 1) * 48) + 1;
+    if (ref.current.userData.step === step) return;
+    ref.current.userData.step = step;
+    ref.current.geometry.dispose();
+    ref.current.geometry = new THREE.RingGeometry(0.95, 1.05, step, 1, Math.PI / 2, (Math.PI * 2 * step) / 48);
   });
+  return (
+    <mesh ref={ref} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[0.95, 1.05, 48]} />
+      <meshBasicMaterial color={STATE_COLORS[NODE_STATES.PENDING_ACTION]} side={THREE.DoubleSide} />
+    </mesh>
+  );
+}
 
+const DigitalTwin = ({ nodeState, overrideLevel }) => {
+  const color = STATE_COLORS[nodeState];
+  const text = TWIN_TEXT[nodeState];
+  const isFault = nodeState === NODE_STATES.FAULT;
   return (
     <>
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[10, 15, 10]} intensity={1.4} />
-
-      {/* Hardware Base */}
-      <Box ref={meshRef} args={[2, 2, 2]} wireframe={nodeState === NODE_STATES.FAULT}>
-        <meshStandardMaterial
-          color={STATE_COLORS[nodeState]}
-          metalness={0.5}
-          roughness={0.25}
-        />
-      </Box>
-
-      {/* Pulse cloud while an action is dispatched */}
-      {nodeState === NODE_STATES.ACTIVE && (
-        <Sphere ref={particleRef} args={[1.5, 32, 32]}>
-          <meshStandardMaterial
-            color="#bae6fd"
-            transparent
-            opacity={0.45}
-            roughness={0.8}
-          />
-        </Sphere>
-      )}
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[6, 10, 6]} intensity={1.3} />
+      <hemisphereLight args={['#f5f3ff', '#cbd5e1', 0.7]} />
+      <group position={[0, -0.75, 0]}>
+        <Ground size={[3.2, 2.4]} />
+        <SensorNode led={color} blink={!isFault} pulse={nodeState === NODE_STATES.NORMAL}
+          tilt={isFault ? 0.12 : 0} shake={isFault} />
+        {nodeState === NODE_STATES.ACTIVE && (
+          <PulseRing color={color} radius={0.6 + (overrideLevel / 100) * 0.9} speed={0.9} />
+        )}
+        {nodeState === NODE_STATES.PENDING_ACTION && <HoldTimer />}
+        <Label position={[0.25, 1.1, 0.13]} kind={isFault ? 'source' : 'node'} align="right">{text.node}</Label>
+        {text.response && (
+          <Label position={[-0.2, 0.55, 0.13]} align="left" kind={nodeState === NODE_STATES.ACTIVE ? 'action' : isFault ? 'source' : 'waiting'}>
+            {text.response}
+          </Label>
+        )}
+      </group>
     </>
   );
 };
@@ -433,13 +438,22 @@ export default function JudgeView() {
                 </div>
 
                 {/* 3D WebGL Digital Twin */}
-                <div className="h-[220px] bg-gradient-to-b from-slate-100/70 to-slate-200/50 rounded-xl overflow-hidden border border-slate-200/80 relative mb-4">
-                  <Canvas camera={{ position: [0, 2, 5] }}>
-                    <OrbitControls enableZoom={false} autoRotate={selectedNode.state !== NODE_STATES.FAULT} />
+                <div className="h-[250px] bg-gradient-to-b from-slate-100/70 to-slate-200/50 rounded-xl overflow-hidden border border-slate-200/80 relative mb-4">
+                  <Canvas camera={{ position: [1.4, 1.6, 3.6], fov: 38 }} gl={{ alpha: true, antialias: true }}>
+                    <OrbitControls enableZoom={false} enablePan={false} target={[0, 0, 0]}
+                      minAzimuthAngle={-0.8} maxAzimuthAngle={0.8} minPolarAngle={Math.PI / 5} maxPolarAngle={Math.PI / 2.2} />
                     <DigitalTwin nodeState={selectedNode.state} overrideLevel={overrideLevel} />
                   </Canvas>
                   <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-md border border-slate-200/80 font-mono text-[9px] text-violet-700 shadow-sm font-bold">
                     State visual (sandbox)
+                  </div>
+                  <div className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-x-2.5 gap-y-1 px-2 py-1 rounded-lg bg-white/80 backdrop-blur-md border border-slate-200/80 text-[10px] text-slate-600 pointer-events-none">
+                    {Object.values(NODE_STATES).map((st) => (
+                      <span key={st} className={`flex items-center gap-1 ${st === selectedNode.state ? 'font-bold text-slate-900' : ''}`}>
+                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: STATE_COLORS[st] }} />
+                        {STATE_LABELS[st]}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
@@ -450,7 +464,7 @@ export default function JudgeView() {
                       <Settings2 size={13} className="text-violet-700" />
                       Scenario controls
                     </span>
-                    <span className="font-mono text-violet-700 font-bold">{overrideLevel}%</span>
+                    <span className="font-mono text-violet-700 font-bold" title="Size of the response ring in the 3D view while an action is dispatched">Response reach {overrideLevel}%</span>
                   </div>
 
                   <div>
