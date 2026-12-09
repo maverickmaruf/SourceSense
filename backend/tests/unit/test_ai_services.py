@@ -496,3 +496,28 @@ class TestForecastBounds:
         from app.services.ai.forecast import generate_forecast
         r = generate_forecast(current_pm10=200.0, pm10_trend=3.0, time_aware_factor=1.0)
         assert 200.0 <= r["forecast_10m"] <= r["forecast_20m"] <= r["forecast_30m"] <= 300.0
+
+
+def test_action_gate_confidence_shows_source_and_trust_parts():
+    from app.routers.readings import _action_gate
+    gate = _action_gate(relay_state=False, running_since=None, aqi=300,
+                        clf={"label": "regional_haze", "confidence": 0.45},
+                        plan={"action": "HEALTH_ADVISORY", "confidence": 4.5},
+                        control_mode="AUTONOMOUS", instant=True, physical=True,
+                        required_sec=0, elapsed_sec=0, trust=0.10)
+    conf = next(c for c in gate["conditions"] if c["key"] == "confidence")
+    assert conf["met"] is False
+    assert conf["detail"] == "Source 45% × sensor trust 10% = 4%"
+    assert conf["progress"] == 4.5 / 25.0
+
+
+def test_action_gate_unknown_reads_as_identifying():
+    from app.routers.readings import _action_gate
+    gate = _action_gate(relay_state=False, running_since=None, aqi=300,
+                        clf={"label": "unknown", "confidence": 0.2},
+                        plan={"action": "NONE", "confidence": 18.0},
+                        control_mode="AUTONOMOUS", instant=True, physical=True,
+                        required_sec=0, elapsed_sec=0, trust=0.9)
+    by_key = {c["key"]: c for c in gate["conditions"]}
+    assert by_key["source"]["detail"] == "Identifying source"
+    assert by_key["confidence"]["detail"] == "18% (source not identified yet)"

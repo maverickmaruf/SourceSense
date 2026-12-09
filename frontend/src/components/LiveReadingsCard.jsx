@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { sourceLabel } from '../utils/format';
 import {
   Wind,
   Thermometer,
@@ -372,7 +373,7 @@ export default function LiveReadingsCard({
                       {pkt.temperature_c != null ? `${Number(pkt.temperature_c).toFixed(1)}°C` : '—'} / {pkt.humidity_percent != null ? `${Number(pkt.humidity_percent).toFixed(0)}%` : '—'}
                     </td>
                     <td className="p-2 font-bold text-slate-900">{pkt.aqi ?? '—'}</td>
-                    <td className="p-2 text-violet-700">{pkt.classifier_label?.replace(/_/g, ' ') || '—'}</td>
+                    <td className="p-2 text-violet-700">{sourceLabel(pkt.classifier_label)}</td>
                     <td className="p-2">
                       <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${pkt.relay_state ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}`}>
                         {pkt.relay_state ? (pkt.action_type || 'ON').replace(/_/g, ' ') : 'NONE'}

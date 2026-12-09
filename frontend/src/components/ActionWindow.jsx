@@ -67,11 +67,11 @@ export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, re
     subtitle = reason || 'Waiting for the reading to persist before dispatching.';
   } else if (!isGoodAqi && !isOn) {
     state = 'held';
-    title = 'Source unclear';
-    subtitle = 'Operator review needed before any action.';
+    title = 'Identifying source';
+    subtitle = 'The pattern does not match a known source yet. An operator reviews before any action.';
   }
   const tone = TONES[state];
-  const sceneText = state === 'ok' ? IDLE_SCENE : action?.scene || 'Source unclear: an operator reviews before anyone is sent';
+  const sceneText = state === 'ok' ? IDLE_SCENE : action?.scene || 'Identifying source: an operator reviews before anyone is sent';
 
   return (
     <div className="tech-card h-full flex flex-col">

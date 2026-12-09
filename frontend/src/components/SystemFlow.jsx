@@ -42,9 +42,9 @@ export default function SystemFlow({ reading, isPhysical, status }) {
     },
     {
       icon: Cpu, title: 'Classify',
-      value: unknown ? 'Not sure' : nice(r.classifier_label),
+      value: unknown ? 'Identifying…' : nice(r.classifier_label),
       unit: !unknown && r?.classifier_confidence != null ? `${fmt(r.classifier_confidence * 100)}%` : '',
-      caption: unknown ? 'Low confidence, so no action is sent' : 'Which source: PM ratio + gas pattern',
+      caption: unknown ? 'Still matching the pattern; no action sent yet' : 'Which source: PM ratio + gas pattern',
       tone: unknown ? 'slate' : 'violet',
     },
     {
@@ -58,7 +58,7 @@ export default function SystemFlow({ reading, isPhysical, status }) {
       icon: Zap, title: 'Act',
       value: dispatched ? (plan.title || nice(r?.action_type) || 'Action sent') : 'No action',
       caption: dispatched ? (firstResponder ? `Sent to ${firstResponder}` : 'Sent to the responsible team')
-        : aqiNow != null && aqiNow <= 100 ? 'Air within limits' : unknown ? 'Waiting for a clear source' : 'Waiting for the reading to persist',
+        : aqiNow != null && aqiNow <= 100 ? 'Air within limits' : unknown ? 'Waiting while the source is identified' : 'Waiting for the reading to persist',
       tone: dispatched ? 'rose' : 'slate',
       active: dispatched,
     },

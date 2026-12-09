@@ -23,7 +23,7 @@ import LiveReadingsCard from '../components/LiveReadingsCard';
 import LabelSessionPanel from '../components/LabelSessionPanel';
 import KpiTile from '../components/ui/KpiTile';
 import PageHeader from '../components/ui/PageHeader';
-import { humanize } from '../utils/format';
+import { humanize, sourceLabel } from '../utils/format';
 import AQIBadge from '../components/AQIBadge';
 import TimelineChart from '../components/TimelineChart';
 import DataQualityPanel from '../components/DataQualityPanel';
@@ -389,7 +389,7 @@ export default function Dashboard() {
                 <div className="flex-1 flex flex-col">
                   <div className="text-[10px] font-mono text-slate-500 uppercase">Most likely source</div>
                   <div className="text-lg font-extrabold text-violet-700 tracking-tight mt-0.5 font-sans">
-                    {currentReading.classifier_label.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}
+                    {sourceLabel(currentReading.classifier_label)}
                   </div>
                   <div className="mt-3">
                     <div className="flex justify-between text-xs font-mono mb-1">
@@ -653,7 +653,7 @@ export default function Dashboard() {
                               </span>
                             </td>
                             <td className="p-2.5 text-violet-700 font-bold">
-                              {humanize(log.classifier_label, 'Unknown')}
+                              {sourceLabel(log.classifier_label)}
                             </td>
                             <td className="p-2.5 text-slate-800">
                               {log.pm10_corrected ? `${log.pm10_corrected.toFixed(1)} µg/m³` : '—'}
