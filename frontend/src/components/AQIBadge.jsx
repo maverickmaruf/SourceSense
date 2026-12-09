@@ -26,24 +26,18 @@ export default function AQIBadge({ aqi, category, size = 'md', pm25Subindex, pm1
     : null;
 
   return (
-    <div
-      className={`flex flex-col items-center justify-center ${s.pad} rounded-2xl w-full max-w-[280px] backdrop-blur-md transition-all duration-300 relative`}
-      style={{
-        background: `linear-gradient(135deg, ${info.color}15, rgba(255, 255, 255, 0.8))`,
-        border: `1.5px solid ${info.color}40`,
-        boxShadow: isPoor ? `0 8px 24px -2px ${info.color}30` : '0 4px 16px -2px rgba(0,0,0,0.03)',
-      }}
-    >
+    // Flat: sits directly on the card body (no card inside the card).
+    <div className={`flex flex-col items-center justify-center w-full max-w-[300px] relative ${s.pad === 'p-3' ? 'py-1' : 'py-2'}`}>
       {/* Trend indicator arrow */}
       {trend && (
-        <div className="absolute top-3 right-3 p-1 rounded-full bg-white/80 shadow-sm border border-slate-200/80">
+        <div className="absolute top-0 right-1 p-1 rounded-full bg-white/70 border border-white" title={`Was ${prevAqi} on the previous reading`}>
           {trend === 'up' && <TrendingUp size={12} className="text-rose-500" />}
           {trend === 'down' && <TrendingDown size={12} className="text-emerald-500" />}
           {trend === 'stable' && <Minus size={12} className="text-slate-400" />}
         </div>
       )}
 
-      <div className={`font-black ${s.num} font-mono leading-none tracking-tight`} style={{ color: info.color }}>
+      <div className={`font-black ${s.num} font-mono leading-none tracking-tight`} style={{ color: info.color, textShadow: isPoor ? `0 6px 24px ${info.color}55` : 'none' }}>
         {aqi ?? '—'}
       </div>
       <div
@@ -62,7 +56,7 @@ export default function AQIBadge({ aqi, category, size = 'md', pm25Subindex, pm1
 
       {/* Sub-index breakdown */}
       {(pm25Subindex != null || pm10Subindex != null) && (
-        <div className="mt-3 w-full flex flex-col gap-1.5 pt-2 border-t border-slate-200/60 font-mono">
+        <div className="mt-4 w-full flex flex-col gap-1.5 pt-3 border-t border-slate-300/40 font-mono">
           {pm25Subindex != null && (
             <div className="flex justify-between items-center text-[10px]">
               <span className="text-slate-500 font-medium">PM2.5:</span>
