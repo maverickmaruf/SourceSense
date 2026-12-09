@@ -38,9 +38,9 @@ class Settings(BaseSettings):
     default_relay_delay_minutes: int = Field(default=5, alias="DEFAULT_RELAY_DELAY_MINUTES")
 
     # ── Local time zone of the deployment (time-of-day aware actions) ────────
-    # The node network is placed in Powai, Mumbai (node coordinates), so local
-    # time is India Standard Time. Override per deploy with LOCAL_TIMEZONE.
-    local_timezone: str = Field(default="Asia/Kolkata", alias="LOCAL_TIMEZONE")
+    # The node network is placed in Dhaka (node coordinates), so local time is
+    # Bangladesh Standard Time. Override per deploy with LOCAL_TIMEZONE.
+    local_timezone: str = Field(default="Asia/Dhaka", alias="LOCAL_TIMEZONE")
 
     # ── Humidity correction defaults (Laulainen/Chakrabarti) ─────────────────
     default_calib_a: float = Field(default=0.33, alias="DEFAULT_CALIB_A")

@@ -43,4 +43,14 @@ class EventManager:
             
         return ctx["state"]
 
+    def elapsed_sec(self, node_id: int, timestamp) -> float:
+        """Seconds the node has stayed continuously above the action level (0 if not)."""
+        first = self.events.get(node_id, {}).get("first_exceedance")
+        if first is None:
+            return 0.0
+        try:
+            return max(0.0, (timestamp - first).total_seconds())
+        except TypeError:  # naive vs aware timestamps from different firmware
+            return 0.0
+
 event_manager = EventManager()

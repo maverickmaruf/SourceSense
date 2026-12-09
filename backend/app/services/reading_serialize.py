@@ -38,7 +38,7 @@ DERIVED_COLUMNS = [
 ]
 
 # Date and time in the deployment's local time zone (LOCAL_TIMEZONE, default
-# Asia/Kolkata) right after the UTC timestamp, so a spreadsheet reads naturally.
+# Asia/Dhaka) right after the UTC timestamp, so a spreadsheet reads naturally.
 LOCAL_COLUMNS = ["Local_date", "Local_time"]
 
 CSV_HEADERS = ["Timestamp"] + LOCAL_COLUMNS + [h for h, _ in HARDWARE_COLUMNS[1:]] + DERIVED_COLUMNS
@@ -52,7 +52,7 @@ def _local_parts(ts: datetime | None) -> tuple[str, str]:
     from app.config import settings
     aware = ts if ts.tzinfo is not None else ts.replace(tzinfo=timezone.utc)
     try:
-        local = aware.astimezone(ZoneInfo(settings.local_timezone or "Asia/Kolkata"))
+        local = aware.astimezone(ZoneInfo(settings.local_timezone or "Asia/Dhaka"))
     except ZoneInfoNotFoundError:
         local = aware
     return local.strftime("%Y-%m-%d"), local.strftime("%H:%M:%S")

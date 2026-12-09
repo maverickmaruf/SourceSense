@@ -53,8 +53,8 @@ def client(tmp_path):
     asyncio.run(engine.dispose())
 
 
-def payload(ts, pm10, pm25, rh=55.0, mq2=420.0, mq7=180.0, mq135=260.0):
-    return {"node_id": 30, "Timestamp": ts.isoformat(), "Temperature_C": 30.0, "Humidity_Percent": rh,
+def payload(ts, pm10, pm25, rh=55.0, mq2=420.0, mq7=180.0, mq135=260.0, node_id=30):
+    return {"node_id": node_id, "Timestamp": ts.isoformat(), "Temperature_C": 30.0, "Humidity_Percent": rh,
             "PM1.0": pm25 * 0.6, "PM2.5": pm25, "PM10": pm10, "MQ2": mq2, "MQ7": mq7, "MQ135": mq135}
 
 
@@ -69,11 +69,10 @@ def test_physical_node_is_validated_not_bypassed(client):
 def test_dispatch_and_stand_down(client):
     t0 = datetime(2026, 12, 5, 6, 0, 0)
     results = []
-    # Heavy, coarse dust-like readings for 6 min (covers the 5 min persistence
-    # window used when classifier confidence is below 50%), then clean air
+    # Heavy, coarse dust-like readings for 6 min, then clean air. The physical
+    # node has no continuous-time wait, so it may dispatch on the first reading.
     for i in range(13):
         results.append(client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=30 * i), 420.0, 90.0)).json())
-    assert results[0]["relay_action"] is None, "first reading must not dispatch before persistence"
     on = [r for r in results if r["relay_action"] == "ON"]
     if not on:
         pytest.skip(f"classifier did not confirm a dispatchable source: {[r['classifier_label'] for r in results]}")
@@ -87,3 +86,57 @@ def test_dispatch_and_stand_down(client):
     assert off["relay_action"] == "OFF"
     reading = client.get("/api/v1/readings", params={"node_id": 30, "limit": 1}).json()[0]
     assert reading["action_plan"]["action"] == "NONE"
+
+
+def _latest_gate(client, node_id):
+    return client.get("/api/v1/readings", params={"node_id": node_id, "limit": 1}).json()[0]["action_plan"]["gate"]
+
+
+def _cond(gate, key):
+    return next(c for c in gate["conditions"] if c["key"] == key)
+
+
+def test_gate_reports_conditions_and_physical_time_always_met(client):
+    t0 = datetime(2026, 12, 5, 6, 0, 0)
+    client.post("/api/v1/readings", json=payload(t0, 20.0, 8.0, mq2=90, mq7=60, mq135=80))
+    gate = _latest_gate(client, 30)
+    assert gate["status"] == "standby" and gate["total"] == 6
+    assert not _cond(gate, "aqi")["met"]
+    dur = _cond(gate, "duration")
+    assert dur["met"] and dur["instant"], "continuous time is always met on the physical node"
+
+    client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=5), 420.0, 90.0))
+    gate = _latest_gate(client, 30)
+    assert _cond(gate, "aqi")["met"]
+    assert gate["status"] in {"running", "held"}
+    if gate["status"] == "running":
+        assert gate["running_since"] and gate["met"] == gate["total"]
+    else:
+        assert gate["met"] < gate["total"]
+
+
+def test_regular_node_waits_for_continuous_pollution_time(client, monkeypatch):
+    import asyncio
+    from app.database import get_db as _gd
+    # A plain simulated node (not physical, not judge) with low trust waits.
+    monkeypatch.setattr(readings, "calculate_sensor_trust", lambda *a, **k: 0.2)
+
+    async def _add():
+        gen = client.app.dependency_overrides[_gd]()
+        s = await gen.__anext__()
+        s.add(Node(id=7, name="Street node (simulated)", zone="Residential", location_lat=0, location_lon=0,
+                   description="Simulated", control_mode="AUTONOMOUS", pm10_threshold=100.0,
+                   calib_a=0.33, calib_b=0.17, is_active=True))
+        await s.commit()
+        await gen.aclose()
+    asyncio.run(_add())
+
+    t0 = datetime(2026, 12, 5, 6, 0, 0)
+    client.post("/api/v1/readings", json=payload(t0, 420.0, 90.0, node_id=7))
+    dur = _cond(_latest_gate(client, 7), "duration")
+    assert not dur["instant"] and not dur["met"] and dur["target"] == readings.PERSISTENCE_SEC
+    client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=150), 420.0, 90.0, node_id=7))
+    dur = _cond(_latest_gate(client, 7), "duration")
+    assert 0.4 < dur["progress"] < 0.6
+    client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=310), 420.0, 90.0, node_id=7))
+    assert _cond(_latest_gate(client, 7), "duration")["met"]

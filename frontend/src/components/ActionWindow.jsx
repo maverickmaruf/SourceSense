@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ActionScene3D from './ActionScene3D';
+import { LABEL_COLORS } from './scene3d/colors';
 import { Sparkles, Rotate3d } from 'lucide-react';
 
 // What the cloud asks for, per source class. Edge nodes have no actuator; the
@@ -16,15 +17,22 @@ const ACTIONS = {
   humid_haze: { title: 'Public health advisory', who: 'Weather-driven haze, no single source to act on',
     scene: 'Humid haze has no single source, so the public is advised instead' },
 };
+// Colour key for the labels inside the 3D scene (see scene3d/kit.jsx).
+const LEGEND = [
+  [LABEL_COLORS.source, 'Source'],
+  [LABEL_COLORS.node, 'Our sensor'],
+  [LABEL_COLORS.action, 'Response'],
+  [LABEL_COLORS.waiting, 'Waiting'],
+];
 const IDLE_SCENE = 'The node keeps measuring; nothing on the ground needs to change';
 
 const TONES = {
   ok: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'All clear' },
   held: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Held' },
-  on: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Dispatched' },
+  on: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Running' },
 };
 
-export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, reason, intensity = 75 }) {
+export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, reason }) {
   const [preview, setPreview] = useState(0); // seconds left in the preview animation
   const timer = useRef(null);
   useEffect(() => () => clearInterval(timer.current), []);
@@ -98,14 +106,23 @@ export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, re
       </div>
 
       <div className="relative flex-1 min-h-0 mx-3 mb-3 rounded-[18px] overflow-hidden border border-white/80 bg-gradient-to-b from-white/70 via-violet-50/50 to-violet-100/40">
-        <ActionScene3D classifierLabel={label} isRelayOn={isOn} intensity={intensity} />
-        <div key={sceneText} className="absolute top-2.5 left-2.5 right-2.5 pointer-events-none ss-swap">
+        <ActionScene3D classifierLabel={label} isRelayOn={isOn} />
+        <div key={sceneText} className="absolute z-10 top-2.5 left-2.5 right-2.5 pointer-events-none ss-swap">
           <span className="inline-block max-w-full px-2.5 py-1 rounded-xl bg-white/80 backdrop-blur-md border border-white text-[11.5px] text-slate-600 leading-snug shadow-sm">
             {sceneText}
           </span>
         </div>
-        <div className="absolute bottom-2.5 right-2.5 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 backdrop-blur-md border border-white text-[11px] text-slate-500">
-          <Rotate3d size={12} /> Illustration · drag to turn
+        <div className="absolute z-10 bottom-2.5 left-2.5 right-2.5 pointer-events-none flex items-end justify-between gap-2">
+          <div className="hidden sm:flex items-center gap-2.5 px-2.5 py-1 rounded-full bg-white/75 backdrop-blur-md border border-white text-[10.5px] text-slate-500">
+            {LEGEND.map(([color, text]) => (
+              <span key={text} className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />{text}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 backdrop-blur-md border border-white text-[11px] text-slate-500 shrink-0">
+            <Rotate3d size={12} /> Illustration · drag to turn
+          </div>
         </div>
       </div>
     </div>
