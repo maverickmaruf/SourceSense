@@ -36,7 +36,14 @@ LABELS = [
     "clean",
 ]
 
-from app.ml.features import RATIO_UNDEFINED_SENTINEL, build_feature_vector as _build_feature_vector
+from app.ml.features import FEATURE_NAMES, RATIO_UNDEFINED_SENTINEL, build_feature_vector as _build_feature_vector
+
+# MQ channels are sent on a 10-bit scale (ESP32 12-bit ADC / 4).
+MQ_SATURATED = 1015.0   # ADC at full scale: output above the ADC input range
+MQ_DEAD = 15.0          # ~0 V: module unplugged, no heater power, or broken wire
+ENVELOPE_MARGIN = 0.10  # tolerance outside the training range, as a share of its span
+CLASS_PM_FACTOR = 2.0   # PM more than this times the clean class's training max
+_PRETTY = {"pm2_5": "PM2.5", "pm10": "PM10", "mq2": "MQ2", "mq7": "MQ7", "mq135": "MQ135", "humidity": "humidity"}
 
 MODEL_CARD_PATH = MODEL_PATH.parent / "model_card.json"
 
@@ -111,6 +118,103 @@ def get_model_card() -> dict:
     return card
 
 
+_envelope = None
+_no_rh_model = None
+
+
+def get_training_envelope() -> dict:
+    """
+    Per-feature and per-class value ranges of the data the model learned from.
+
+    A random forest cannot extrapolate: outside these ranges its vote is not
+    evidence about the source. A promoted real-data model card may carry its
+    own `feature_ranges`; otherwise the synthetic training set is regenerated
+    (deterministic, a few thousand rows) and measured.
+    """
+    global _envelope
+    if _envelope is not None:
+        return _envelope
+    card = get_model_card()
+    if card.get("feature_ranges"):
+        _envelope = {"features": card["feature_ranges"], "classes": card.get("class_pm_max", {})}
+        return _envelope
+    from app.ml.train_classifier import _generate_synthetic_data
+    X, y = _generate_synthetic_data(n_per_class=600)
+    feats = {}
+    for i, name in enumerate(FEATURE_NAMES):
+        if name == "pm10_pm25_ratio":
+            continue
+        lo, hi = float(X[:, i].min()), float(X[:, i].max())
+        pad = ENVELOPE_MARGIN * (hi - lo)
+        feats[name] = [round(lo - pad, 2), round(hi + pad, 2)]
+    classes = {}
+    for label in sorted(set(y)):
+        rows = X[y == label]
+        classes[str(label)] = {"pm2_5": float(rows[:, 1].max()), "pm10": float(rows[:, 2].max())}
+    _envelope = {"features": feats, "classes": classes}
+    return _envelope
+
+
+def _get_no_humidity_model():
+    """
+    Same synthetic training set and forest settings, without the humidity
+    column. Used only while the deployed model is the synthetic one and the
+    node has never sent a valid humidity (DHT22 fault): a smaller honest model
+    instead of refusing every sample or inventing a humidity value.
+    """
+    global _no_rh_model
+    if _no_rh_model is None:
+        from sklearn.ensemble import RandomForestClassifier
+        from app.ml.train_classifier import _generate_synthetic_data
+        X, y = _generate_synthetic_data(n_per_class=600)
+        _no_rh_model = RandomForestClassifier(
+            n_estimators=120, max_depth=10, min_samples_split=4,
+            random_state=42, n_jobs=1, class_weight="balanced",
+        ).fit(X[:, :6], y)
+    return _no_rh_model
+
+
+def check_inputs(pm2_5, pm10, mq_vals: dict, humidity, quality_flags: dict) -> list[str]:
+    """
+    Reasons the inputs cannot be classified honestly: dead or saturated MQ
+    channels and values outside the training envelope. Empty list = usable.
+    """
+    problems = []
+    for name, val in mq_vals.items():
+        if quality_flags.get(name) == "failed_read" or val is None:
+            problems.append(f"{_PRETTY[name]} failed to read")
+        elif val >= MQ_SATURATED:
+            problems.append(f"{_PRETTY[name]} is at full scale ({val:.0f}/1023): the module output is above the ESP32 ADC range (check the voltage divider)")
+        elif val <= MQ_DEAD:
+            problems.append(f"{_PRETTY[name]} reads about 0 ({val:.0f}/1023): module unplugged, heater unpowered or a broken wire")
+    if problems:
+        return problems
+    env = get_training_envelope()["features"]
+    values = {"pm2_5": pm2_5, "pm10": pm10, "humidity": humidity, **mq_vals}
+    for name, val in values.items():
+        if val is None or name not in env:
+            continue
+        lo, hi = env[name]
+        if val > hi:
+            problems.append(f"{_PRETTY[name]} {val:.0f} is above the training range (max {hi:.0f})")
+        elif val < lo:
+            problems.append(f"{_PRETTY[name]} {val:.0f} is below the training range (min {lo:.0f})")
+    return problems
+
+
+def _abstain(reason: str, card: dict, **extra) -> dict:
+    return {
+        "label": "unknown",
+        "confidence": extra.pop("confidence", 0.0),
+        "model_version": card.get("model_version"),
+        "validated": card.get("status") == "validated",
+        "pm_ratio_used": False,
+        "abstain_reason": reason,
+        "all_probabilities": extra.pop("all_probabilities", {}),
+        **extra,
+    }
+
+
 def classify(
     pm2_5: Optional[float],
     pm10: Optional[float],
@@ -133,58 +237,73 @@ def classify(
     -------
     dict: label, confidence, pm_ratio_used (bool), all_probabilities (dict)
     """
-    # No particulate or humidity data (sensor fault, stale frame): the model
-    # would be guessing from a made-up input, so abstain instead.
-    missing = [name for name, val in (("PM2.5", pm2_5), ("humidity", humidity)) if val is None]
-    if missing:
-        card = get_model_card()
-        return {
-            "label": "unknown",
-            "confidence": 0.0,
-            "model_version": card.get("model_version"),
-            "validated": card.get("status") == "validated",
-            "pm_ratio_used": False,
-            "missing_inputs": missing,
-            "all_probabilities": {},
-        }
+    card = get_model_card()
 
-    # Substitute failed MQ reads with 0 so model still runs
-    mq_vals = {
-        "mq2": mq2 if quality_flags.get("mq2") != "failed_read" else 0.0,
-        "mq7": mq7 if quality_flags.get("mq7") != "failed_read" else 0.0,
-        "mq135": mq135 if quality_flags.get("mq135") != "failed_read" else 0.0,
-    }
+    # No particulate data (sensor fault, stale frame): nothing to classify.
+    if pm2_5 is None:
+        return _abstain("No PM2.5 in this sample, so the source cannot be judged.", card,
+                        missing_inputs=["PM2.5"])
+
+    mq_vals = {"mq2": mq2, "mq7": mq7, "mq135": mq135}
+
+    # No humidity at all. With the synthetic model, fall back to the same
+    # model trained without humidity; a real-data model has no such twin.
+    no_rh = humidity is None
+    if no_rh and card.get("status") == "validated":
+        return _abstain("No humidity in this sample (DHT22), so the source cannot be judged.", card,
+                        missing_inputs=["humidity"])
 
     # If PM10 is a failed read, use None so ratio uses sentinel
     pm10_use = None if quality_flags.get("pm10") == "failed_read" else pm10
 
+    problems = check_inputs(pm2_5, pm10_use, mq_vals, humidity, quality_flags)
+    if problems:
+        return _abstain("Source not judged: " + "; ".join(problems) + ".", card, input_problems=problems)
+
     features = _build_feature_vector(
-        pm2_5=pm2_5, pm10=pm10_use, humidity=humidity, **mq_vals
+        pm2_5=pm2_5, pm10=pm10_use, humidity=humidity if not no_rh else 0.0, **mq_vals
     )
 
-    model = get_model()
-    proba = model.predict_proba([features])[0]
+    model = _get_no_humidity_model() if no_rh else get_model()
+    proba = model.predict_proba([features[:6] if no_rh else features])[0]
     label_idx = int(np.argmax(proba))
     confidence = round(float(proba[label_idx]), 4)
-    
-    # ML Abstention / Unknown Logic
-    threshold = float((get_model_card().get("abstain_threshold")) or 0.30)
-    if confidence < threshold:
-        label = "unknown"
-    else:
-        label = model.classes_[label_idx]
+    probs = {str(cls): round(float(p), 4) for cls, p in zip(model.classes_, proba)}
+    extra = {"reduced_features": ["humidity"]} if no_rh else {}
 
-    card = get_model_card()
+    # ML abstention: no class is clearly ahead.
+    threshold = float(card.get("abstain_threshold") or 0.30)
+    if confidence < threshold:
+        top = sorted(probs.items(), key=lambda kv: -kv[1])[:2]
+        return _abstain(
+            f"Source unclear: best match {top[0][0].replace('_', ' ')} at {top[0][1]:.0%}, "
+            f"next {top[1][0].replace('_', ' ')} at {top[1][1]:.0%} (needs {threshold:.0%}).",
+            card, confidence=confidence, all_probabilities=probs, **extra,
+        )
+    label = str(model.classes_[label_idx])
+
+    # Plausibility: "clean" is defined by low particulate. A clean vote with PM
+    # far above the clean training data (e.g. PM2.5 120 with quiet gas
+    # sensors) is the forest extrapolating, not evidence of clean air.
+    cls_max = get_training_envelope()["classes"].get(label) or {} if label == "clean" else {}
+    for key, val in (("pm2_5", pm2_5), ("pm10", pm10_use)):
+        cap = cls_max.get(key)
+        if cap and val is not None and val > CLASS_PM_FACTOR * cap:
+            return _abstain(
+                f"Source unclear: the model leans to {label.replace('_', ' ')}, but {_PRETTY[key]} "
+                f"{val:.0f} is far above that class's training data (max {cap:.0f}). This mix of "
+                f"readings is not one the model has learned.",
+                card, confidence=confidence, all_probabilities=probs, **extra,
+            )
+
     return {
         "label": label,
         "confidence": confidence,
         "model_version": card.get("model_version"),
         "validated": card.get("status") == "validated",
         "pm_ratio_used": features[0] != RATIO_UNDEFINED_SENTINEL,
-        "all_probabilities": {
-            cls: round(float(p), 4)
-            for cls, p in zip(model.classes_, proba)
-        },
+        "all_probabilities": probs,
+        **extra,
     }
 
 
@@ -206,6 +325,7 @@ def retrain(labelled_data: list[dict]) -> dict:
     result = train_with_real_data(labelled_data, MODEL_PATH)
     _model = None  # force reload
     _model_card = None
+    _reset_envelope()
     return result
 
 
@@ -214,3 +334,9 @@ def reload_model() -> None:
     global _model, _model_card
     _model = None
     _model_card = None
+    _reset_envelope()
+
+
+def _reset_envelope() -> None:
+    global _envelope
+    _envelope = None

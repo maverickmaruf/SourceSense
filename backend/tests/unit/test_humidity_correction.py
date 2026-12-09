@@ -1,15 +1,17 @@
 """Unit tests for the humidity correction service."""
 import pytest
-from app.services.humidity_correction import correct_pm, correct_reading
+from app.services.humidity_correction import correct_pm, correct_reading, growth_factor
 
 
 class TestCorrectPM:
-    def test_basic_correction(self):
-        """PM correction increases value at 74% RH with default a=0.33, b=0.17."""
-        raw = 40.0
-        corrected = correct_pm(raw, rh_percent=74.0)
-        assert corrected is not None
-        assert corrected > raw  # correction always increases PM at high RH
+    def test_correction_never_inflates(self):
+        """Wet particles make optical sensors read high, so correction lowers PM."""
+        for rh in (0, 20, 40, 60, 74, 90, 99):
+            assert correct_pm(40.0, rh_percent=rh) <= 40.0
+
+    def test_dry_air_is_nearly_unchanged(self):
+        """At low RH the growth factor is close to 1 (old formula added ~40 %)."""
+        assert correct_pm(100.0, rh_percent=20.0) > 93.0
 
     def test_zero_pm_stays_zero(self):
         """PM_raw=0 → corrected=0 (not negative, not None)."""
@@ -25,21 +27,19 @@ class TestCorrectPM:
         assert correct_pm(-5.0, rh_percent=74.0) is None
 
     def test_formula_at_known_rh(self):
-        """Verify formula at RH=74, a=0.33, b=0.17 against manual calculation."""
-        rh = 74.0
-        a, b = 0.33, 0.17
-        raw = 43.0
-        denominator = 1.0 - a * (rh / 100) ** b
-        expected = round(raw / denominator, 2)
-        result = correct_pm(raw, rh_percent=rh, a=a, b=b)
-        assert result == pytest.approx(expected, abs=0.01)
+        """kappa-Koehler (Crilley et al. 2018) at RH=74, kappa=0.33."""
+        rh, kappa, raw = 74.0, 0.33, 43.0
+        gf = 1 + (kappa / 1.65) / (100 / rh - 1)
+        assert correct_pm(raw, rh_percent=rh, a=kappa) == pytest.approx(round(raw / gf, 2), abs=0.01)
 
-    def test_very_high_rh_increases_correction(self):
-        """Higher RH → larger correction factor."""
-        raw = 30.0
-        low_rh = correct_pm(raw, rh_percent=40.0)
-        high_rh = correct_pm(raw, rh_percent=95.0)
-        assert high_rh > low_rh
+    def test_higher_rh_lowers_more(self):
+        """Higher RH -> larger growth factor -> lower corrected value."""
+        assert correct_pm(30.0, rh_percent=95.0) < correct_pm(30.0, rh_percent=40.0)
+
+    def test_rh_is_capped(self):
+        """The factor stops growing at the RH cap instead of exploding near 100 %."""
+        assert correct_pm(30.0, rh_percent=99.0) == correct_pm(30.0, rh_percent=90.0)
+        assert growth_factor(100.0) < 3.5
 
 
 class TestCorrectReading:

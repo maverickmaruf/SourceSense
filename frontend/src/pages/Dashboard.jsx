@@ -476,9 +476,9 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] font-mono text-slate-500">Calibration offset</div>
+                  <div className="text-[10px] font-mono text-slate-500">Humidity correction</div>
                   <div className="text-xs font-mono text-slate-700 mt-1 font-semibold">
-                    a: {selectedNode?.calib_a ?? '—'} | b: {selectedNode?.calib_b ?? '—'}
+                    κ = {selectedNode?.calib_a ?? '—'} (literature default)
                   </div>
                 </div>
               </div>

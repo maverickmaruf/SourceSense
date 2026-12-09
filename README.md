@@ -288,16 +288,32 @@ The validation engine catches known hardware failure modes before data enters th
 | PM dual-zero (warmup) | PM1=PM2.5=0 within first 5 min | `pm_dual: possible_warmup` | UI shows "warming up" badge |
 | PM dual-zero (below detection) | PM1=PM2.5=0 after 5 min | `pm_dual: below_detection` | Classifier uses PM10 + gas only |
 | Humidity glitch | RH < 10% or > 100% | `humidity: sensor_glitch` | Previous valid RH substituted |
-| MQ channel zero | Any MQx = 0 | `mq{x}: failed_read` | That channel substituted 0 |
+| MQ channel zero | Any MQx = 0 | `mq{x}: failed_read` | Classifier does not judge the source; reason shown |
 | Timestamp gap | Gap > 10 minutes | `timestamp: logging_gap` | Gap duration logged in event |
 | No PM data | Device sends PM2.5 and PM10 as `null` (no fresh PMS7003 frame) | `pm: no_data` | No AQI; classifier abstains; no action |
-| No humidity / temperature | Device sends `null` (DHT22 read failed) | `humidity: no_data`, `temperature: no_data` | Last valid RH used for correction; classifier abstains if none |
+| No humidity / temperature | Device sends `null` (DHT22 read failed) | `humidity: no_data`, `temperature: no_data` | Last valid RH used for correction; with none, a no-humidity twin of the synthetic model classifies |
 
-**Humidity Correction Formula (Laulainen / Chakrabarti):**
+**Humidity correction (kappa-Köhler, Crilley et al. 2018, AMT 11, 709–720):**
 ```
-PM_corrected = PM_raw / (1 - a × (RH/100)^b)
+GF(RH)       = 1 + (κ / 1.65) / (100/RH − 1)      RH capped at 90 %
+PM_corrected = PM_raw / GF(RH)                     never above PM_raw
 ```
-Default for Indian urban / Mumbai monsoon: `a = 0.33`, `b = 0.17` *(configurable per-node)*
+Wet particles make optical sensors read high, so the correction can only lower PM.
+`κ` is the node's `calib_a` (default 0.33, a literature value until the node is
+co-located with a reference monitor). `calib_b` is no longer used. Earlier versions
+used `PM_raw / (1 − a·(RH/100)^b)`, which inflated every reading by 40–48 %.
+
+**AQI bands:** CPCB lists bands like 0–30 and 30.1–60. Corrected values have two
+decimals, so a value such as 30.05 is scored at the floor of the next band (51)
+instead of falling through to 500.
+
+**When the classifier does not name a source** it now says why, in the action
+reason: a saturated MQ channel (ADC at 1023, output above the ESP32 input range),
+a dead MQ channel (about 0), PM or gas values outside the training range, a vote
+below the abstain threshold, or a "clean" vote while PM is high. The model is
+trained on synthetic signatures, so real readings outside those ranges are not
+classified until labelled sessions from the node are recorded and the model is
+retrained (`python -m app.ml.train_real`).
 
 ---
 
