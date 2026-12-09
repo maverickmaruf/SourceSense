@@ -5,7 +5,8 @@ Edge nodes only sense. Every mitigation action is decided here, in the cloud,
 from two things:
 
 1. The pollution class (what is polluting): construction_dust, vehicle_combustion,
-   waste_burning, industrial_emissions, humid_haze, clean, unknown.
+   waste_burning, industrial_emissions, humid_haze, regional_haze, clean,
+   unknown.
 2. The situation (how bad, which way it is heading, when, and in what weather):
    CPCB AQI severity band, short-term forecast trend, local hour, humidity.
 
@@ -217,6 +218,16 @@ def _health_plan(sit: Situation) -> tuple[list[dict], str]:
     return steps, advisory
 
 
+def _regional_haze_plan(sit: Situation) -> tuple[list[dict], str]:
+    steps = [
+        _step("Public health office", "Publish a city-wide air-quality advisory: fine particles are high but this node sees no local source (gas sensors at background)."),
+        _step("City environment desk", "Compare with neighbouring nodes and the DoE CAMS stations; a regional episode is handled by city-level measures, not a local crew."),
+    ]
+    advisory = (f"Air quality is {sit.severity} from regional haze. Sensitive groups should stay indoors; "
+                "wear a well-fitted N95 mask outside and keep windows closed.")
+    return steps, advisory
+
+
 PLAYBOOK = {
     "construction_dust": (ACTION_DUST, _dust_plan),
     "vehicle_combustion": (ACTION_TRAFFIC, _traffic_plan),
@@ -224,6 +235,9 @@ PLAYBOOK = {
     "industrial_emissions": (ACTION_INDUSTRY, _industry_plan),
     "mixed_industrial": (ACTION_INDUSTRY, _industry_plan),
 }
+
+# Classes answered with a public health advisory (no local source to act on).
+HEALTH_CLASSES = ("humid_haze", "regional_haze")
 
 
 def build_action_plan(
@@ -259,6 +273,8 @@ def build_action_plan(
 
     if classifier_label == "humid_haze":
         action, plan_fn = ACTION_HEALTH, _health_plan
+    elif classifier_label == "regional_haze":
+        action, plan_fn = ACTION_HEALTH, _regional_haze_plan
     elif classifier_label in PLAYBOOK:
         action, plan_fn = PLAYBOOK[classifier_label]
     else:

@@ -114,6 +114,7 @@ SOURCES = [
     ("waste_burning", "Waste burning"),
     ("industrial_emissions", "Industrial emissions"),
     ("humid_haze", "Humid haze"),
+    ("regional_haze", "Regional haze"),
     ("clean", "Clean air"),
     ("unknown", "Unknown or unclear"),
 ]
@@ -145,7 +146,7 @@ async def get_playbook():
         "priority_rule": "Priority follows the AQI band (Moderate = medium, Poor = high, Very Poor and above = critical) and moves up one step when the 30-minute trend is rising.",
         "sources": [
             {"label": lab, "name": name,
-             "action": ("HEALTH_ADVISORY" if lab == "humid_haze" else A.PLAYBOOK[lab][0]) if (lab in A.PLAYBOOK or lab == "humid_haze") else "NONE"}
+             "action": ("HEALTH_ADVISORY" if lab in A.HEALTH_CLASSES else A.PLAYBOOK[lab][0]) if (lab in A.PLAYBOOK or lab in A.HEALTH_CLASSES) else "NONE"}
             for lab, name in SOURCES
         ],
     }

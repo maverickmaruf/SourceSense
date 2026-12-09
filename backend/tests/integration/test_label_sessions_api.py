@@ -115,9 +115,11 @@ async def test_retrain_without_sessions_is_422(client):
     assert (await client.post("/api/v1/classifier/retrain")).status_code == 422
 
 
-async def test_model_card_reports_synthetic_model_as_unvalidated(client):
+async def test_model_card_reports_reference_data_model_as_unvalidated(client):
     card = (await client.get("/api/v1/classifier/model-card")).json()
     assert card["status"] in {"unvalidated", "validated"}
     if card["status"] == "unvalidated":
-        assert card["training_data"] == "synthetic"
-        assert card["evaluation"] is None
+        # Not field-validated: the evaluation is on held-out generated rows, and says so.
+        assert card["training_data"] == "public_open_data_and_real_dhaka_pm"
+        assert "regional_haze" in card["classes"]
+        assert "generated rows" in card["evaluation"]["test_set"]

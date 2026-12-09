@@ -56,7 +56,7 @@ SourceSense is a fully integrated, enterprise-grade air quality monitoring syste
 | 🤖 **Autonomous Action Engine** | 4-state node machine (`NORMAL`, `PENDING_ACTION`, `ACTIVE`, `FAULT`) with smart threshold logic |
 | 🛡️ **Safety Interlock System** | Automatically disables all actuators if hardware faults are detected — zero rogue operations |
 | 🧊 **3D Digital Twin (WebGL)** | Live Three.js 3D simulation of hardware with synchronized particle emitters during active remediation |
-| 🧠 **Edge TinyML + Cloud ML** | 7-feature Random Forest classifies 6 sources (`construction_dust`, `vehicle_combustion`, `waste_burning`, `industrial_emissions`, `humid_haze`, `clean`) on both ESP32 (`model.h`) and FastAPI (`model.pkl`) |
+| 🧠 **Edge TinyML + Cloud ML** | 7-feature Random Forest classifies 7 sources (`construction_dust`, `vehicle_combustion`, `waste_burning`, `industrial_emissions`, `humid_haze`, `regional_haze`, `clean`) on both ESP32 (`model.h`) and FastAPI (`model.pkl`) |
 | 💧 **Humidity-Corrected AQI** | Applies Laulainen/Chakrabarti hygroscopic growth correction before computing CPCB-standard AQI |
 | 🎛️ **Simulation Suite & Fault Injection** | Manual override panel with a live data injection slider to demonstrate any system state on demand |
 | 📏 **Validation page** | Upload a reference-station CSV (CPCB/MPCB, DoE, OpenAQ) and see the node's bias, MAE, RMSE, R² and slope against it, checked against US EPA PM2.5 sensor targets |
@@ -218,7 +218,7 @@ Full interactive documentation available at: **`http://localhost:8000/docs`**
 
 ### Pollution Source Classification
 
-**Model:** `RandomForestClassifier` (scikit-learn, 120 trees) — exported to both `backend/app/ml/model.pkl` and `edge_device/EdgeNode/model.h`.
+**Model:** `RandomForestClassifier` (scikit-learn, 120 trees) in `backend/app/ml/model.pkl`, with a compact 30-tree copy from the same rows exported to `edge_device/EdgeNode/model.h`.
 
 **Feature Vector (7 features):**
 | Feature | Description |
@@ -232,19 +232,20 @@ Full interactive documentation available at: **`http://localhost:8000/docs`**
 
 *(Legacy 7-MQ channels `MQ4`, `MQ6`, `MQ8`, `MQ131` remain `Optional` in `SensorPayload` for historical CSV compatibility.)*
 
-**Predicted Labels (6 classes):**
+**Predicted Labels (7 classes):**
 | Label | Pollution Signature |
 |---|---|
 | `construction_dust` | High PM10/PM2.5 ratio, elevated coarse PM10, low CO (`MQ7`) and low `MQ2`/`MQ135` |
 | `vehicle_combustion` | Very high CO (`MQ7`), elevated `MQ2`, fine `PM2.5` dominant |
 | `waste_burning` | Very high `MQ2` (dense smoke) + high `MQ135` (VOCs), mixed PM |
 | `industrial_emissions` | Extreme `MQ135` (NH₃/VOCs), high `PM2.5`, moderate `MQ2`/`MQ7` |
-| `humid_haze` | High RH (`80–100%`), fine PM dominant, low gas readings across all 3 MQs |
+| `humid_haze` | High RH (`85–100%`), fine PM dominant, low gas readings across all 3 MQs |
+| `regional_haze` | High fine PM (PM2.5 ≥ 35) with all 3 MQs at background: city-wide haze, no local source |
 | `clean` | Low PM and low gas across `MQ2`, `MQ7`, and `MQ135` |
 
 If the top class probability is below 0.30 the classifier returns `unknown` and no actuator is driven.
 
-> **Training data:** the shipped model is trained on **synthetic** samples generated from the source signatures above (`backend/app/ml/train_classifier.py`). It has not yet been validated against labelled field data. Use `/api/v1/classifier/retrain` to train on real labelled readings.
+> **Training data:** public open data plus real Dhaka air-quality data (`backend/app/ml/reference_data/`, sources and licenses in `SOURCES.md`): 48,759 real hourly PM2.5 values from the US Embassy Dhaka monitor (OpenAQ archive, 2019–2025), seasonal Dhaka PM2.5/PM10 ratios from the Bangladesh DoE CAMS report 2018–2023, and a CO-sensor response law fitted on the UCI Air Quality data set. Each row's PM is a real Dhaka hour; gas-sensor values are generated around those numbers because no public MQ data set labelled by source exists. Held-out result: 85 % accuracy, macro F1 0.85, on rows whose PM comes from 2023–2025 hours (training used 2019–2022); see `backend/app/ml/model_card.json`. It has not yet been validated against labelled recordings from the node, so the model card says `unvalidated`. Retrain with `python -m app.ml.train_classifier` (or `python export_tinyml.py` to also rebuild `model.h`).
 
 **Retrain with your own data:**
 ```bash
@@ -269,6 +270,7 @@ curl -X POST http://localhost:8000/api/v1/classifier/retrain \
                      waste_burning        → FIRE_DISPATCH
                      industrial_emissions → INDUSTRY_INSPECTION
                      humid_haze           → HEALTH_ADVISORY
+                     regional_haze        → HEALTH_ADVISORY
                      anything else        → NONE
 6. Safety gate   : combined confidence < 25% → held; MANUAL mode → awaits
                    operator approval; AUTONOMOUS → dispatched to the action log;
@@ -310,10 +312,9 @@ instead of falling through to 500.
 **When the classifier does not name a source** it now says why, in the action
 reason: a saturated MQ channel (ADC at 1023, output above the ESP32 input range),
 a dead MQ channel (about 0), PM or gas values outside the training range, a vote
-below the abstain threshold, or a "clean" vote while PM is high. The model is
-trained on synthetic signatures, so real readings outside those ranges are not
-classified until labelled sessions from the node are recorded and the model is
-retrained (`python -m app.ml.train_real`).
+below the abstain threshold, or a "clean" vote while PM is high. Readings outside
+the training ranges are not classified until labelled sessions from the node are
+recorded and the model is retrained (`python -m app.ml.train_real`).
 
 ---
 
@@ -328,7 +329,7 @@ SourceSense/
 │   │   ├── database.py              # Async SQLAlchemy engine & session
 │   │   ├── ml/
 │   │   │   ├── model.pkl            # Trained 7-feature RandomForest model
-│   │   │   └── train_classifier.py  # 7-feature synthetic/real training pipeline
+│   │   │   └── train_classifier.py  # 7-feature training rows from reference data + training
 │   │   ├── models/                  # ORM models (node, reading, event, alert)
 │   │   ├── schemas/                 # Pydantic v2 schemas (3-MQ + optional legacy MQs)
 │   │   ├── routers/                 # API route handlers
@@ -342,7 +343,7 @@ SourceSense/
 │   │       ├── event_manager.py     # Event persistence state machine
 │   │       ├── alert_dispatcher.py  # SMS / WhatsApp / Email alerts
 │   │       └── ai/                  # Sensor trust, forecast, optimizer, safety gate
-│   ├── app/ml/train_classifier.py   # Synthetic-data training for the 7-feature model
+│   ├── app/ml/train_classifier.py   # Training rows from public + real Dhaka data, 7-feature model
 │   ├── export_tinyml.py             # Ports the model to C++ for the ESP32
 │   ├── seed_data/
 │   │   └── real_data_2026_08_06.csv # 31 rows of real-world sensor data

@@ -9,6 +9,7 @@ const LABEL_TEXT = {
   waste_burning: 'Waste burning (leaves/paper, no plastic)',
   cooking_smoke: 'Cooking smoke',
   humid_haze: 'Humid haze (natural fog only)',
+  regional_haze: 'Regional haze (city smog, no local source)',
   industrial_emissions: 'Industrial emissions',
 };
 

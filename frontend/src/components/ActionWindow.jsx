@@ -16,6 +16,8 @@ const ACTIONS = {
     scene: 'Suspected stack emissions: the regulator inspects with this data as evidence' },
   humid_haze: { title: 'Public health advisory', who: 'Weather-driven haze, no single source to act on',
     scene: 'Humid haze has no single source, so the public is advised instead' },
+  regional_haze: { title: 'Public health advisory', who: 'City-wide haze, no local source at this node',
+    scene: 'Regional haze covers the city, so the public is advised instead of sending a crew' },
 };
 // Colour key for the labels inside the 3D scene (see scene3d/kit.jsx).
 const LEGEND = [

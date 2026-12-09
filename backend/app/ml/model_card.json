@@ -1,0 +1,256 @@
+{
+  "status": "unvalidated",
+  "training_data": "public_open_data_and_real_dhaka_pm",
+  "training_data_summary": "Trained on rows generated from public open data: real hourly Dhaka PM2.5 (US Embassy monitor via OpenAQ, 2019-2025), Dhaka PM10/PM2.5 ratios from the Bangladesh DoE CAMS report 2018-2023, and the UCI Air Quality gas-sensor data set (CO sensor response vs reference analyzer).",
+  "message": "PM values in every training row are real Dhaka measurements (plus a modelled local source increment for polluting classes). Gas-sensor values are generated: there is no public MQ-sensor data set labelled by pollution source. Not yet validated on labelled recordings from the SourceSense node, so field accuracy is unknown.",
+  "generated_at": "2026-12-09T15:24:53+00:00",
+  "model_version": "dhaka-a8098e74c2",
+  "model_sha256_12": "a8098e74c2d8",
+  "reference_data_sha256_12": "f0f3b85bd8ea",
+  "algorithm": "RandomForestClassifier",
+  "hyperparameters": {
+    "n_estimators": 120,
+    "max_depth": 10,
+    "min_samples_split": 4,
+    "min_samples_leaf": 5,
+    "random_state": 42,
+    "class_weight": "balanced"
+  },
+  "features": [
+    "pm10_pm25_ratio",
+    "pm2_5",
+    "pm10",
+    "mq2",
+    "mq7",
+    "mq135",
+    "humidity"
+  ],
+  "classes": [
+    "clean",
+    "construction_dust",
+    "humid_haze",
+    "industrial_emissions",
+    "regional_haze",
+    "vehicle_combustion",
+    "waste_burning"
+  ],
+  "abstain_threshold": 0.3,
+  "rows_per_class": 600,
+  "real_data": {
+    "dhaka_pm25_hours_available": 46411,
+    "dhaka_pm25_period": "2019-2025",
+    "train_years": [
+      2019,
+      2022
+    ],
+    "test_years": [
+      2023,
+      2025
+    ],
+    "doe_pm10_over_pm25_by_season": {
+      "winter": [
+        1.316,
+        1.667
+      ],
+      "summer": [
+        1.667,
+        1.818
+      ],
+      "wet": [
+        1.667,
+        2.0
+      ]
+    },
+    "uci_co_response_exponent": 0.2209
+  },
+  "assumptions": [
+    "MQ background ranges (10-bit ADC) cover typical warm-sensor baselines including node 30 on 2026-12-09.",
+    "Smoke, VOC and industrial gas multipliers are engineering assumptions, not measured.",
+    "PMS7003 coarse under-count modelled as observed ratio = 1 + k (true - 1), k 0.3-1.0.",
+    "Local source PM increments are modelled ranges added to real Dhaka background hours."
+  ],
+  "feature_ranges": {
+    "pm2_5": [
+      -48.9,
+      549.9
+    ],
+    "pm10": [
+      -84.59,
+      947.87
+    ],
+    "mq2": [
+      -50.07,
+      1031.74
+    ],
+    "mq7": [
+      -28.61,
+      795.44
+    ],
+    "mq135": [
+      -72.42,
+      1097.49
+    ],
+    "humidity": [
+      23.04,
+      106.96
+    ]
+  },
+  "class_pm_max": {
+    "clean": {
+      "pm2_5": 15.0,
+      "pm10": 28.45
+    },
+    "construction_dust": {
+      "pm2_5": 383.15,
+      "pm10": 861.83
+    },
+    "humid_haze": {
+      "pm2_5": 120.0,
+      "pm10": 197.43
+    },
+    "industrial_emissions": {
+      "pm2_5": 463.21,
+      "pm10": 696.24
+    },
+    "regional_haze": {
+      "pm2_5": 483.0,
+      "pm10": 779.29
+    },
+    "vehicle_combustion": {
+      "pm2_5": 425.77,
+      "pm10": 554.32
+    },
+    "waste_burning": {
+      "pm2_5": 500.0,
+      "pm10": 669.66
+    }
+  },
+  "sources": "app/ml/reference_data/SOURCES.md",
+  "evaluation": {
+    "test_set": "2100 generated rows (300 per class), seed 7, PM from real Dhaka hours 2023-2025 (training used 2019-2022)",
+    "accuracy": 0.8538,
+    "macro_f1": 0.8538,
+    "coverage_at_threshold": 0.9952,
+    "accuracy_when_not_abstaining": 0.856,
+    "per_class": {
+      "clean": {
+        "recall": 1.0,
+        "support": 300
+      },
+      "construction_dust": {
+        "recall": 0.7667,
+        "support": 300
+      },
+      "humid_haze": {
+        "recall": 1.0,
+        "support": 300
+      },
+      "industrial_emissions": {
+        "recall": 0.77,
+        "support": 300
+      },
+      "regional_haze": {
+        "recall": 0.97,
+        "support": 300
+      },
+      "vehicle_combustion": {
+        "recall": 0.75,
+        "support": 300
+      },
+      "waste_burning": {
+        "recall": 0.72,
+        "support": 300
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "clean",
+        "construction_dust",
+        "humid_haze",
+        "industrial_emissions",
+        "regional_haze",
+        "vehicle_combustion",
+        "waste_burning"
+      ],
+      "rows_true_cols_pred": [
+        [
+          300,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          230,
+          0,
+          1,
+          49,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          300,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          231,
+          7,
+          48,
+          8
+        ],
+        [
+          0,
+          9,
+          0,
+          0,
+          291,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          26,
+          30,
+          225,
+          16
+        ],
+        [
+          0,
+          0,
+          0,
+          48,
+          3,
+          33,
+          216
+        ]
+      ]
+    }
+  },
+  "edge_model": {
+    "file": "edge_device/EdgeNode/model.h (and EdgeNode_BandwidthSaver)",
+    "hyperparameters": {
+      "n_estimators": 30,
+      "max_depth": 8,
+      "min_samples_split": 4,
+      "min_samples_leaf": 10,
+      "random_state": 42,
+      "class_weight": "balanced"
+    },
+    "accuracy": 0.8476,
+    "macro_f1": 0.8478,
+    "note": "Same rows and held-out test as the cloud model. The node only logs this label; the cloud decides actions."
+  }
+}
