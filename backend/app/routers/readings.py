@@ -142,7 +142,7 @@ async def ingest_reading(
         is_main = payload.node_id == cat.PHYSICAL_NODE_ID
         node = Node(
             id=payload.node_id,
-            name=cat.PHYSICAL_NODE_NAME if is_main else f"Physical ESP32 node {payload.node_id} · Powai",
+            name=cat.PHYSICAL_NODE_NAME if is_main else f"Physical ESP32 node {payload.node_id} · Dhaka",
             location_lat=cat.PHYSICAL_NODE_LAT if is_main else cat.NETWORK_CENTER_LAT,
             location_lon=cat.PHYSICAL_NODE_LON if is_main else cat.NETWORK_CENTER_LON,
             zone="Field",

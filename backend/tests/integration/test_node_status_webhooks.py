@@ -28,9 +28,9 @@ async def client(monkeypatch):
         await conn.run_sync(Base.metadata.create_all)
     Session = async_sessionmaker(engine, expire_on_commit=False)
     async with Session() as s:
-        s.add(Node(id=30, name="Live ESP32 node (physical) · IIT Bombay", location_lat=19.13, location_lon=72.91,
+        s.add(Node(id=30, name="Live ESP32 node (physical) · Dhaka", location_lat=23.81, location_lon=90.41,
                    zone="Field", pm10_threshold=100.0, calib_a=0.33, calib_b=0.17, is_active=True))
-        s.add(Node(id=31, name="Quiet node", location_lat=19.12, location_lon=72.90,
+        s.add(Node(id=31, name="Quiet node", location_lat=23.80, location_lon=90.40,
                    zone="Residential", pm10_threshold=100.0, calib_a=0.33, calib_b=0.17, is_active=True))
         await s.commit()
 

@@ -116,7 +116,7 @@ export default function LabelSessionPanel({ nodeId }) {
             </select>
           </label>
           <label className="text-[10px] text-slate-500">Location
-            <input className={input} value={form.location} placeholder="e.g. Powai signal kerb"
+            <input className={input} value={form.location} placeholder="e.g. Mohakhali signal kerb"
               onChange={e => setForm({ ...form, location: e.target.value })} />
           </label>
           <label className="text-[10px] text-slate-500">Distance to source (m)

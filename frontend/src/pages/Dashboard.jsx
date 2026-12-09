@@ -207,7 +207,7 @@ export default function Dashboard() {
           eyebrow={greeting()}
           title="Air quality overview"
           description={selectedNode
-            ? `Showing ${selectedNode.name} · Powai, Mumbai · ${liveCount} of ${nodes.length} nodes live`
+            ? `Showing ${selectedNode.name} · Dhaka · ${liveCount} of ${nodes.length} nodes live`
             : 'Waiting for nodes to report'}
           actions={nodes.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap justify-end">

@@ -152,7 +152,7 @@ async def get_playbook():
 
 
 def settings_tz() -> str:
-    return getattr(settings, "local_timezone", None) or "Asia/Kolkata"
+    return getattr(settings, "local_timezone", None) or "Asia/Dhaka"
 
 
 @router.get("/playbook/preview")
