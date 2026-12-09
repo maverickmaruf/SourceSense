@@ -47,15 +47,22 @@ CATEGORIES = [
 
 
 def _sub_index(concentration: float, breakpoints: list) -> Optional[int]:
-    """Calculate AQI sub-index for a given pollutant concentration."""
+    """
+    AQI sub-index for one pollutant concentration.
+
+    The CPCB table lists bands such as 0-30 and 30.1-60 for whole or
+    one-decimal readings. Corrected values carry two decimals, so a value
+    such as 30.05 falls between two bands. Each band is therefore treated as
+    running from the previous band's upper limit (exclusive) to its own upper
+    limit (inclusive); a value in the gap gets the band's lowest index.
+    """
     if concentration < 0:
         return None
     for c_lo, c_hi, aqi_lo, aqi_hi in breakpoints:
-        if c_lo <= concentration <= c_hi:
-            # Linear interpolation
-            sub = ((aqi_hi - aqi_lo) / (c_hi - c_lo)) * (concentration - c_lo) + aqi_lo
-            return round(sub)
-    # Beyond highest breakpoint
+        if concentration <= c_hi:
+            frac = max(0.0, (concentration - c_lo) / (c_hi - c_lo))
+            return round(aqi_lo + frac * (aqi_hi - aqi_lo))
+    # Beyond the highest breakpoint
     return 500
 
 

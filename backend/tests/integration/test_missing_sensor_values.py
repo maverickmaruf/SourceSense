@@ -73,13 +73,15 @@ async def test_null_humidity_uses_last_valid_and_is_flagged(client):
     assert j["aqi"] is not None and j["classifier_confidence"] > 0  # model ran with the last valid RH
 
 
-async def test_null_humidity_without_history_abstains(client):
+async def test_null_humidity_without_history_uses_model_without_humidity(client):
+    """A dead DHT22 must not block classification: the synthetic model's
+    no-humidity twin runs instead (no humidity value is invented)."""
     from app.routers import readings as readings_router
     readings_router._node_context.pop(30, None)  # fresh node: no earlier humidity
     r = await client.post("/api/v1/readings", json=pkt(20, Humidity_Percent=None))
     j = r.json()
     assert r.status_code == 201
-    assert j["classifier_label"] == "unknown" and j["classifier_confidence"] == 0.0
+    assert j["classifier_confidence"] > 0
     assert j["aqi"] is not None
 
 

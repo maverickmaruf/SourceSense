@@ -125,7 +125,7 @@ function NodeForm({ initial, onSave, onCancel }) {
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[11px] font-mono font-medium text-slate-600">RH Calib slope (a)</label>
+            <label className="text-[11px] font-mono font-medium text-slate-600">Hygroscopicity κ (calib a)</label>
             <input
               className="tech-input w-full mt-1 font-mono"
               type="number"
@@ -135,7 +135,7 @@ function NodeForm({ initial, onSave, onCancel }) {
             />
           </div>
           <div>
-            <label className="text-[11px] font-mono font-medium text-slate-600">RH Calib intercept (b)</label>
+            <label className="text-[11px] font-mono font-medium text-slate-600">calib b (unused)</label>
             <input
               className="tech-input w-full mt-1 font-mono"
               type="number"
@@ -330,7 +330,7 @@ export default function NodeManagement() {
                           <span className="text-slate-700 ml-1.5">{node.relay_delay_min} min</span>
                         </div>
                         <div>
-                          <span className="text-slate-500">Coeff. a:</span>
+                          <span className="text-slate-500">κ (RH):</span>
                           <span className="text-slate-700 ml-1.5">{node.calib_a}</span>
                         </div>
                         <div>

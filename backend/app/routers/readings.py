@@ -327,7 +327,8 @@ async def ingest_reading(
     if clf_result.get("missing_inputs"):
         safe_decision = {"relay_action": "OFF", "reason": f"No {' or '.join(clf_result['missing_inputs'])} data in this sample. Check the sensor; no action until readings return."}
     elif clf_result["label"] == "unknown":
-        safe_decision = {"relay_action": "OFF", "reason": "Source unclear (classifier abstained). Operator review needed before any action."}
+        why = clf_result.get("abstain_reason") or "Source unclear (classifier abstained)."
+        safe_decision = {"relay_action": "OFF", "reason": f"{why} Operator review needed before any action."}
     elif opt_plan.get("action") == "NONE":
         safe_decision = {"relay_action": "OFF", "reason": opt_plan.get("reason")}
     elif event_state not in ["CONFIRMED", "AUTHORIZED", "ACTIVE_MITIGATION"]:
