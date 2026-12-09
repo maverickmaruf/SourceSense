@@ -7,7 +7,7 @@ def _c(pm25, pm10, mq2, mq7, mq135, rh=60.0, flags=None):
 
 
 def test_in_range_reading_is_classified():
-    r = _c(70, 230, 520, 320, 420, rh=50)  # smoke + VOC signature
+    r = _c(70, 90, 520, 320, 420, rh=50)  # smoke + VOC signature, fine particles
     assert r["label"] == "waste_burning"
     assert "abstain_reason" not in r
 
@@ -18,10 +18,25 @@ def test_saturated_mq_channel_is_reported():
     assert "MQ2" in r["abstain_reason"] and "full scale" in r["abstain_reason"]
 
 
-def test_dead_mq_channel_is_reported():
-    r = _c(120, 160, 300, 3, 300)
+def test_mq_reading_zero_is_left_out_not_a_refusal():
+    """Node 30, DUET Gazipur, 2026-12-09: MQ-7 reads 0, PM is city haze."""
+    r = _c(156, 178, 94, 0.0, 32, rh=49, flags={"mq7": "failed_read"})
+    assert r["label"] == "regional_haze"
+    assert r["reduced_features"] == ["mq7"]
+    assert "MQ7" in r["input_notes"][0]
+
+
+def test_low_but_nonzero_mq_is_a_real_reading():
+    """MQ-135 at 6/1023 is what node 30 reads in clean gas conditions."""
+    r = _c(156, 175, 37, 71, 6, rh=49)
+    assert r["label"] == "regional_haze"
+    assert "reduced_features" not in r
+
+
+def test_no_usable_gas_sensor_is_not_judged():
+    r = _c(156, 178, 0.0, 0.0, 0.0, rh=49)
     assert r["label"] == "unknown"
-    assert "MQ7" in r["abstain_reason"] and "about 0" in r["abstain_reason"]
+    assert "no gas sensor is usable" in r["abstain_reason"]
 
 
 def test_pm_beyond_training_range_is_reported():

@@ -371,11 +371,13 @@ function Factory({ on }) {
   );
 }
 
-// ── Humid haze → public health advisory ──────────────────────────────────────
-function HazyCity({ on }) {
+// ── Humid haze / regional haze → public health advisory ──────────────────────
+function HazyCity({ on, regional = false }) {
   // Haze has no point source: it forms everywhere at once, low over the city.
+  // Regional haze is brown smog that fills the whole view and rises higher;
+  // humid haze is pale mist close to the ground.
   const emitHaze = (o, v) => {
-    o.set(rand(5), 0.2 + Math.random() * 1.2, rand(3.2));
+    o.set(rand(5), 0.2 + Math.random() * (regional ? 2.0 : 1.2), rand(3.2));
     v.set(0.05 + rand(0.05), rand(0.03), rand(0.05));
   };
   return (
@@ -386,7 +388,8 @@ function HazyCity({ on }) {
       <Building position={[-0.15, 0, -1.2]} size={[0.6, 1.9, 0.5]} color="#d4d4d8" />
       <Tree position={[1.9, 0, -0.9]} />
       <Tree position={[-2.1, 0, -0.2]} scale={0.85} />
-      <SoftParticles count={500} rate={90} emit={emitHaze} color="#cbd5e1" opacity={0.18}
+      <SoftParticles count={regional ? 700 : 500} rate={regional ? 120 : 90} emit={emitHaze}
+        color={regional ? '#a8a29e' : '#cbd5e1'} opacity={regional ? 0.22 : 0.18}
         life={[4, 6]} size={[0.6, 1.6]} gravity={0} drag={0.3} turbulence={0.08} />
 
       {/* Public display board */}
@@ -403,14 +406,16 @@ function HazyCity({ on }) {
         </mesh>
         <Html position={[0, 1.05, 0.03]} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
           <div className={`text-center text-[8.5px] font-bold leading-tight whitespace-nowrap ${on ? 'text-amber-300' : 'text-slate-400'}`}>
-            {on ? <>HEALTH ADVISORY<br />Limit time outdoors</> : 'No advisory'}
+            {on ? <>HEALTH ADVISORY<br />{regional ? 'N95 outdoors, windows shut' : 'Limit time outdoors'}</> : 'No advisory'}
           </div>
         </Html>
       </group>
 
       <SensorNode position={[-1.0, 0, 0.9]} led={on ? '#7c5cff' : '#f43f5e'} />
 
-      <Label position={[-0.4, 1.5, -1.0]} kind="source">Humid haze, no single source</Label>
+      <Label position={[-0.4, 1.5, -1.0]} kind="source">
+        {regional ? 'Regional haze over the whole city, no local source' : 'Humid haze, no single source'}
+      </Label>
       <Label position={[-1.22, 1.05, 0.9]} kind="node" align="left">SourceSense sensor</Label>
       <Label position={[2.05, 1.05, 0.55]} kind={on ? 'action' : 'waiting'} align="right">
         {on ? 'Advisory on public boards' : 'Advisory on hold'}
@@ -444,7 +449,7 @@ const SCENES = {
   waste_burning: WasteFire,
   industrial_emissions: Factory,
   humid_haze: HazyCity,
-  regional_haze: HazyCity,
+  regional_haze: (props) => <HazyCity {...props} regional />,
 };
 
 export default function ActionScene3D({ classifierLabel, isRelayOn }) {

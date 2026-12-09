@@ -3,9 +3,9 @@
   "training_data": "public_open_data_and_real_dhaka_pm",
   "training_data_summary": "Trained on rows generated from public open data: real hourly Dhaka PM2.5 (US Embassy monitor via OpenAQ, 2019-2025), Dhaka PM10/PM2.5 ratios from the Bangladesh DoE CAMS report 2018-2023, and the UCI Air Quality gas-sensor data set (CO sensor response vs reference analyzer).",
   "message": "PM values in every training row are real Dhaka measurements (plus a modelled local source increment for polluting classes). Gas-sensor values are generated: there is no public MQ-sensor data set labelled by pollution source. Not yet validated on labelled recordings from the SourceSense node, so field accuracy is unknown.",
-  "generated_at": "2026-12-09T15:24:53+00:00",
-  "model_version": "dhaka-a8098e74c2",
-  "model_sha256_12": "a8098e74c2d8",
+  "generated_at": "2026-12-09T16:25:33+00:00",
+  "model_version": "dhaka-1ed54985d0",
+  "model_sha256_12": "1ed54985d0cc",
   "reference_data_sha256_12": "f0f3b85bd8ea",
   "algorithm": "RandomForestClassifier",
   "hyperparameters": {
@@ -75,8 +75,8 @@
       549.9
     ],
     "pm10": [
-      -84.59,
-      947.87
+      -84.74,
+      947.88
     ],
     "mq2": [
       -50.07,
@@ -97,24 +97,24 @@
   },
   "class_pm_max": {
     "clean": {
-      "pm2_5": 15.0,
-      "pm10": 28.45
+      "pm2_5": 30.0,
+      "pm10": 55.69
     },
     "construction_dust": {
       "pm2_5": 383.15,
       "pm10": 861.83
     },
     "humid_haze": {
-      "pm2_5": 120.0,
-      "pm10": 197.43
+      "pm2_5": 499.0,
+      "pm10": 654.68
     },
     "industrial_emissions": {
       "pm2_5": 463.21,
       "pm10": 696.24
     },
     "regional_haze": {
-      "pm2_5": 483.0,
-      "pm10": 779.29
+      "pm2_5": 395.0,
+      "pm10": 656.78
     },
     "vehicle_combustion": {
       "pm2_5": 425.77,
@@ -128,17 +128,17 @@
   "sources": "app/ml/reference_data/SOURCES.md",
   "evaluation": {
     "test_set": "2100 generated rows (300 per class), seed 7, PM from real Dhaka hours 2023-2025 (training used 2019-2022)",
-    "accuracy": 0.8538,
-    "macro_f1": 0.8538,
-    "coverage_at_threshold": 0.9952,
-    "accuracy_when_not_abstaining": 0.856,
+    "accuracy": 0.8524,
+    "macro_f1": 0.8523,
+    "coverage_at_threshold": 0.9962,
+    "accuracy_when_not_abstaining": 0.8537,
     "per_class": {
       "clean": {
         "recall": 1.0,
         "support": 300
       },
       "construction_dust": {
-        "recall": 0.7667,
+        "recall": 0.78,
         "support": 300
       },
       "humid_haze": {
@@ -150,11 +150,11 @@
         "support": 300
       },
       "regional_haze": {
-        "recall": 0.97,
+        "recall": 0.95,
         "support": 300
       },
       "vehicle_combustion": {
-        "recall": 0.75,
+        "recall": 0.7467,
         "support": 300
       },
       "waste_burning": {
@@ -183,12 +183,12 @@
           0
         ],
         [
-          0,
-          230,
-          0,
           1,
-          49,
-          20,
+          234,
+          0,
+          0,
+          46,
+          19,
           0
         ],
         [
@@ -202,38 +202,38 @@
         ],
         [
           0,
-          6,
+          5,
           0,
           231,
           7,
-          48,
-          8
+          46,
+          11
         ],
         [
+          3,
+          12,
           0,
-          9,
           0,
-          0,
-          291,
+          285,
           0,
           0
         ],
         [
+          1,
+          2,
           0,
-          3,
-          0,
-          26,
+          27,
           30,
-          225,
+          224,
           16
         ],
         [
           0,
           0,
           0,
-          48,
+          46,
           3,
-          33,
+          35,
           216
         ]
       ]
@@ -249,8 +249,8 @@
       "random_state": 42,
       "class_weight": "balanced"
     },
-    "accuracy": 0.8476,
-    "macro_f1": 0.8478,
+    "accuracy": 0.8433,
+    "macro_f1": 0.8434,
     "note": "Same rows and held-out test as the cloud model. The node only logs this label; the cloud decides actions."
   }
 }

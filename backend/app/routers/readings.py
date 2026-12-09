@@ -396,6 +396,10 @@ async def ingest_reading(
         safe_decision = {"relay_action": "OFF", "reason": f"Held: AQI must stay at {ACTION_MIN_AQI}+ for {persistence_delay // 60} min in a row before {opt_plan.get('title', 'the action')} runs."}
     else:
         safe_decision = safety_gate(node.id, node.control_mode, opt_plan)
+    if clf_result.get("input_notes") and clf_result["label"] != "unknown":
+        # Say which sensor was left out, so the label is read with that in mind.
+        safe_decision = {**safe_decision,
+                         "reason": f"{safe_decision.get('reason') or ''} Note: {'; '.join(clf_result['input_notes'])}.".strip()}
 
     # relay_state / relay_action now mean "cloud action dispatched" (no hardware relay).
     relay_state = safe_decision["relay_action"] == "ON"

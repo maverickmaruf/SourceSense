@@ -347,7 +347,7 @@
         <p>The trained forest is converted to plain C if/else code (<code>export_tinyml.py</code> writes <code>model.h</code>) and runs on the node every 5 s with no internet.</p>
         <p class="meta">A smaller forest (30 trees) trained on the same rows, 85 % on the same held-out test. Today its guess is only printed to the node's serial log for debugging. The cloud model makes every decision.</p></div>
       <div class="ai-card glass" data-kind="rule"><span class="kind rule">RULES AROUND THE MODEL</span><h3>"Unknown" guards</h3>
-        <p>Before trusting a vote, the cloud checks for a saturated (1023) or dead (about 0) MQ channel, values outside the training range, a vote under 30 %, and a "clean" vote while PM is high. Any of these gives "unknown" with the reason.</p>
+        <p>Before trusting a vote, the cloud checks for a saturated (1023) MQ channel, no usable gas sensor at all, values outside the training range, a vote under 30 %, and a "clean" vote while PM is high. Any of these gives "unknown" with the reason.</p>
         <p class="meta">A random forest cannot extrapolate, so we do not let it try.</p></div>
       <div class="ai-card glass" data-kind="stat"><span class="kind stat">STATISTICS</span><h3>30-minute outlook</h3>
         <p>A damped trend (Holt's damped-trend form): the PM slope over the last 10 minutes, faded by 10 % each minute and capped at ±50 % of the current value.</p>
@@ -403,7 +403,7 @@
         <div class="node"><b>5. ESP32 copy</b><code>backend/export_tinyml.py</code> → <code>model.h</code></div>
       </div>
       <ul style="margin:10px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px">
-        <li><b>Clean, regional haze, humid haze:</b> PM2.5 is a real Dhaka hour (clean ≤ 15, regional haze ≥ 35 µg/m³), gas sensors at background. Regional haze is the city-wide winter smog that used to come back as "unknown".</li>
+        <li><b>Clean, regional haze, humid haze:</b> PM2.5 is a real Dhaka hour (clean ≤ 30, the CPCB "Good" band; regional haze ≥ 30 µg/m³; humid haze when RH is 85 % or more), gas sensors at background. Regional haze is the city-wide winter smog that used to come back as "unknown".</li>
         <li><b>Polluting sources:</b> a real Dhaka hour as background plus a local plume: coarse dust for construction (PM10/PM2.5 4–10), fine exhaust for traffic (1.1–1.6), fine smoke for burning, with the matching gas-sensor rise.</li>
         <li><b>Sensor honesty:</b> the PMS7003 under-counts coarse dust (Kuula et al. 2020), so the node's PM10/PM2.5 is pulled towards 1. Our node read 1.15 in haze where Dhaka reference stations read 1.3–1.7.</li>
         <li><b>What is still assumed:</b> MQ background ranges (0–1023 scale) and the gas rise for smoke and industrial plumes. These are listed in the model card.</li>
@@ -625,7 +625,7 @@ const STAGES = [
     points: [
       "Features: PM10/PM2.5 ratio, PM2.5, PM10, MQ-2, MQ-7, MQ-135, humidity. Coarse dust has a high PM10/PM2.5 ratio; combustion is fine-particle heavy with gas activity.",
       "Classes: construction dust, vehicle combustion, waste burning, industrial emissions, humid haze, regional haze, clean.",
-      "It refuses to guess, and says why, when an MQ channel is saturated (1023) or dead (about 0), a value is outside the range the model was trained on, the vote is under 30 %, or it votes \"clean\" while PM is high. Without humidity a no-humidity version of the model runs; without PM2.5 it abstains.",
+      "An MQ channel that reads 0 is left out and a twin model trained without it votes. It refuses to guess, and says why, when an MQ channel is saturated (1023) or no gas sensor is usable, a value is outside the range the model was trained on, the vote is under 30 %, or it votes \"clean\" while PM is high. Without humidity a no-humidity version of the model runs; without PM2.5 it abstains.",
       "Trained on public open data plus real Dhaka data: real hourly Dhaka PM2.5, DoE PM10/PM2.5 ratios and a UCI gas-sensor law. 85 % on held-out rows from 2023–2025. The model card still says \"unvalidated\" until labelled node sessions are evaluated."
     ],
     kv: [["Model","Random forest, 120 trees"],["Features","7"],["Abstain","< 30 % confidence"],["Held-out","85 % (generated rows)"],["Field status","Unvalidated"]],

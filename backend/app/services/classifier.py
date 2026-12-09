@@ -44,7 +44,10 @@ from app.ml.features import FEATURE_NAMES, RATIO_UNDEFINED_SENTINEL, build_featu
 
 # MQ channels are sent on a 10-bit scale (ESP32 12-bit ADC / 4).
 MQ_SATURATED = 1015.0   # ADC at full scale: output above the ADC input range
-MQ_DEAD = 15.0          # ~0 V: module unplugged, no heater power, or broken wire
+# ~0 V: module unplugged, heater off, or broken wire. One 10-bit count is about
+# 3 mV, so only a reading of about 0 is treated as no signal. Low but non-zero
+# readings are real: node 30's MQ-135 sits at 6-40 in clean-gas conditions.
+MQ_DEAD = 1.0
 ENVELOPE_MARGIN = 0.10  # tolerance outside the training range, as a share of its span
 CLASS_PM_FACTOR = 2.0   # PM more than this times the clean class's training max
 _PRETTY = {"pm2_5": "PM2.5", "pm10": "PM10", "mq2": "MQ2", "mq7": "MQ7", "mq135": "MQ135", "humidity": "humidity"}
@@ -124,7 +127,7 @@ def get_model_card() -> dict:
 
 
 _envelope = None
-_no_rh_model = None
+_twins: dict = {}
 
 
 def get_training_envelope() -> dict:
@@ -160,37 +163,64 @@ def get_training_envelope() -> dict:
     return _envelope
 
 
-def _get_no_humidity_model():
+def _get_twin(dropped: tuple[str, ...]):
     """
-    Same training rows and forest settings, without the humidity column.
-    Used only while the deployed model is the reference-data one and the
-    node has never sent a valid humidity (DHT22 fault): a smaller honest model
-    instead of refusing every sample or inventing a humidity value.
+    Same training rows and forest settings, without the `dropped` feature
+    columns (a failed DHT22, or an MQ channel that reads 0). Used only while
+    the deployed model is the reference-data one: a smaller honest model
+    instead of refusing every sample or inventing the missing value.
+    Returns (model, column indices it uses).
     """
-    global _no_rh_model
-    if _no_rh_model is None:
+    key = tuple(sorted(dropped))
+    if key not in _twins:
         from sklearn.ensemble import RandomForestClassifier
         from app.ml.train_classifier import RF_PARAMS, generate_training_data
+        cols = [i for i, n in enumerate(FEATURE_NAMES) if n not in key]
         X, y = generate_training_data()
-        _no_rh_model = RandomForestClassifier(**{**RF_PARAMS, "n_jobs": 1}).fit(X[:, :6], y)
-    return _no_rh_model
+        model = RandomForestClassifier(**{**RF_PARAMS, "n_jobs": 1}).fit(X[:, cols], y)
+        _twins[key] = (model, cols)
+    return _twins[key]
+
+
+def _get_no_humidity_model():
+    """Twin without humidity (kept for callers and tests)."""
+    return _get_twin(("humidity",))[0]
+
+
+def split_mq_channels(mq_vals: dict, quality_flags: dict) -> tuple[dict, list[str], list[str]]:
+    """
+    Sort MQ channels into usable, unusable (failed read or about 0 V: dropped
+    from the features) and saturated (full scale: a strong source or a
+    divider problem, so the sample is not judged).
+    Returns (usable values, unusable reasons by name, saturated reasons).
+    """
+    usable, unusable, saturated = {}, {}, []
+    for name, val in mq_vals.items():
+        if quality_flags.get(name) == "failed_read" or val is None:
+            unusable[name] = f"{_PRETTY[name]} failed to read"
+        elif val >= MQ_SATURATED:
+            saturated.append(f"{_PRETTY[name]} is at full scale ({val:.0f}/1023): the module output is above the ESP32 ADC range (check the voltage divider)")
+        elif val <= MQ_DEAD:
+            unusable[name] = f"{_PRETTY[name]} reads 0 ({val:.1f}/1023): no signal"
+        else:
+            usable[name] = val
+    return usable, unusable, saturated
 
 
 def check_inputs(pm2_5, pm10, mq_vals: dict, humidity, quality_flags: dict) -> list[str]:
     """
-    Reasons the inputs cannot be classified honestly: dead or saturated MQ
-    channels and values outside the training envelope. Empty list = usable.
+    Reasons the inputs cannot be classified honestly: saturated MQ channels,
+    no usable MQ channel at all, and values above the training envelope.
+    Empty list = usable. An MQ channel that reads 0 is dropped (see
+    split_mq_channels), not a reason to refuse on its own.
     """
+    usable, unusable, saturated = split_mq_channels(mq_vals, quality_flags)
+    if saturated:
+        return saturated
+    if not usable:
+        return list(unusable.values()) + ["no gas sensor is usable, so haze cannot be told apart from smoke or exhaust"]
+    mq_vals = usable
     problems = []
-    for name, val in mq_vals.items():
-        if quality_flags.get(name) == "failed_read" or val is None:
-            problems.append(f"{_PRETTY[name]} failed to read")
-        elif val >= MQ_SATURATED:
-            problems.append(f"{_PRETTY[name]} is at full scale ({val:.0f}/1023): the module output is above the ESP32 ADC range (check the voltage divider)")
-        elif val <= MQ_DEAD:
-            problems.append(f"{_PRETTY[name]} reads about 0 ({val:.0f}/1023): module unplugged, heater unpowered or a broken wire")
-    if problems:
-        return problems
     env = get_training_envelope()["features"]
     values = {"pm2_5": pm2_5, "pm10": pm10, "humidity": humidity, **mq_vals}
     for name, val in values.items():
@@ -262,16 +292,33 @@ def classify(
     if problems:
         return _abstain("Source not judged: " + "; ".join(problems) + ".", card, input_problems=problems)
 
+    # MQ channels that read 0 or failed are left out, using the model trained
+    # without them; a real-data model has no such twins.
+    _, unusable, _ = split_mq_channels(mq_vals, quality_flags)
+    if unusable and card.get("status") == "validated":
+        return _abstain("Source not judged: " + "; ".join(unusable.values()) + ".", card,
+                        input_problems=list(unusable.values()))
+    dropped = tuple(unusable) + (("humidity",) if no_rh else ())
+
     features = _build_feature_vector(
-        pm2_5=pm2_5, pm10=pm10_use, humidity=humidity if not no_rh else 0.0, **mq_vals
+        pm2_5=pm2_5, pm10=pm10_use, humidity=humidity if not no_rh else 0.0,
+        **{k: (0.0 if k in unusable else v) for k, v in mq_vals.items()},
     )
 
-    model = _get_no_humidity_model() if no_rh else get_model()
-    proba = model.predict_proba([features[:6] if no_rh else features])[0]
+    if dropped:
+        model, cols = _get_twin(dropped)
+        proba = model.predict_proba([features[cols]])[0]
+    else:
+        model = get_model()
+        proba = model.predict_proba([features])[0]
     label_idx = int(np.argmax(proba))
     confidence = round(float(proba[label_idx]), 4)
     probs = {str(cls): round(float(p), 4) for cls, p in zip(model.classes_, proba)}
-    extra = {"reduced_features": ["humidity"]} if no_rh else {}
+    extra = {}
+    if dropped:
+        extra["reduced_features"] = list(dropped)
+        if unusable:
+            extra["input_notes"] = [f"{r}; judged without {_PRETTY[n]}" for n, r in unusable.items()]
 
     # ML abstention: no class is clearly ahead.
     threshold = float(card.get("abstain_threshold") or 0.30)
