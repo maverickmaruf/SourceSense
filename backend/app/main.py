@@ -130,7 +130,12 @@ if os.path.isdir(static_dir):
     
     @app.get("/{catchall:path}")
     async def serve_spa(catchall: str):
-        # Serve index.html for any unhandled routes to support React Router
+        # Real files at the root of the build (projects.html, favicon.svg) are
+        # served as they are; anything else gets index.html for React Router.
+        root = os.path.realpath(static_dir)
+        candidate = os.path.realpath(os.path.join(root, catchall))
+        if catchall and candidate.startswith(root + os.sep) and os.path.isfile(candidate):
+            return FileResponse(candidate)
         index_path = os.path.join(static_dir, "index.html")
         if os.path.isfile(index_path):
             return FileResponse(index_path)

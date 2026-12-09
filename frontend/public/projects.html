@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SourceSense · How it works and judge Q&amp;A</title>
+<meta name="description" content="How SourceSense senses, checks, classifies, forecasts and acts on urban air pollution, with honest answers to strict judge questions." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --ink: #0f172a; --ink-2: #334155; --ink-3: #64748b; --line: rgba(255,255,255,.85);
+    --card: rgba(255,255,255,.62); --card-strong: rgba(255,255,255,.82);
+    --violet: #7c5cff; --violet-2: #6a4ce2; --violet-soft: #ede9fe;
+    --ok: #059669; --ok-soft: #d1fae5; --warn: #b45309; --warn-soft: #fef3c7; --bad: #be123c; --bad-soft: #ffe4e6;
+    --radius: 24px; --shadow: 0 10px 40px -14px rgba(76,59,140,.28);
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.55; font-size: 15px;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1100px 600px at 8% -10%, #e9e3ff 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #dff4ff 0%, transparent 55%),
+      radial-gradient(900px 700px at 50% 110%, #fde8f3 0%, transparent 60%),
+      #f6f5fb;
+    background-attachment: fixed;
+  }
+  a { color: var(--violet-2); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .glass { background: var(--card); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .muted { color: var(--ink-3); }
+  .small { font-size: 13px; }
+  .tiny { font-size: 12px; }
+  h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+  h2 { font-size: 26px; }
+  h3 { font-size: 17px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
+  code { background: rgba(124,92,255,.09); padding: 1px 6px; border-radius: 6px; color: #4c3ab0; }
+
+  /* Top bar */
+  header.top { position: sticky; top: 0; z-index: 50; padding: 12px 0; }
+  header.top .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; color: var(--ink); }
+  .brand .logo { width: 36px; height: 36px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg,#a78bfa,#7c5cff 55%,#6a4ce2); box-shadow: 0 8px 20px -6px rgba(124,92,255,.6); }
+  nav.pills { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.45); border: 1px solid var(--line); flex-wrap: wrap; }
+  nav.pills a { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-3); text-decoration: none; transition: background .3s, color .3s; }
+  nav.pills a:hover, nav.pills a.active { background: #fff; color: var(--ink); box-shadow: 0 6px 18px -8px rgba(76,59,140,.35); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: transform .25s var(--ease), box-shadow .25s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px -10px rgba(76,59,140,.45); }
+  .btn.primary { background: linear-gradient(135deg,#8b6dff,#6a4ce2); color: #fff; border-color: transparent; }
+  .btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  section { padding: 34px 0; scroll-margin-top: 84px; }
+  .eyebrow { font-size: 12px; font-weight: 700; color: var(--violet-2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+
+  /* Hero */
+  .hero { padding: 36px 34px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center; }
+  .hero h1 { font-size: 40px; }
+  .hero h1 span { background: linear-gradient(90deg,#6a4ce2,#c026d3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { font-size: 17px; color: var(--ink-2); margin: 14px 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .chip.ok { background: var(--ok-soft); color: #065f46; } .chip.ok .dot { background: var(--ok); }
+  .chip.warn { background: var(--warn-soft); color: #92400e; } .chip.warn .dot { background: #f59e0b; }
+  .chip.bad { background: var(--bad-soft); color: #9f1239; } .chip.bad .dot { background: var(--bad); }
+  .hero-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fact { padding: 14px 16px; border-radius: 18px; background: var(--card-strong); border: 1px solid var(--line); }
+  .fact b { display: block; font-size: 22px; letter-spacing: -.02em; }
+  .fact span { font-size: 12.5px; color: var(--ink-3); }
+
+  /* Pipeline */
+  .pipe { padding: 24px; }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0 16px; }
+  .track { position: absolute; left: 8%; right: 8%; top: 34px; height: 3px; border-radius: 3px; background: linear-gradient(90deg,#c4b5fd,#f0abfc); opacity: .7; }
+  .packet { position: absolute; top: 28px; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 3px solid var(--violet); box-shadow: 0 0 0 6px rgba(124,92,255,.18); transition: left .7s var(--ease); left: 8%; transform: translateX(-50%); }
+  .step { position: relative; z-index: 1; border: 1px solid var(--line); background: rgba(255,255,255,.7); border-radius: 20px; padding: 10px 8px 12px; text-align: center; cursor: pointer; font: inherit; color: inherit; transition: transform .35s var(--ease), box-shadow .35s, background .35s; }
+  .step:hover { transform: translateY(-2px); }
+  .step .ic { width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 15px; display: grid; place-items: center; background: #fff; border: 1px solid #ece8ff; font-size: 20px; }
+  .step b { display: block; font-size: 14px; }
+  .step small { color: var(--ink-3); font-size: 11.5px; }
+  .step.active { background: #fff; box-shadow: 0 14px 30px -14px rgba(106,76,226,.55); }
+  .step.active .ic { background: linear-gradient(135deg,#a78bfa,#6a4ce2); color: #fff; border-color: transparent; }
+  .detail { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; padding: 18px 20px; border-radius: 20px; background: var(--card-strong); border: 1px solid var(--line); min-height: 210px; }
+  .detail ul { margin: 8px 0 0; padding-left: 18px; }
+  .detail li { margin: 4px 0; color: var(--ink-2); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; align-content: start; }
+  .kv dt { color: var(--ink-3); } .kv dd { margin: 0; font-weight: 600; }
+  .fade { animation: fade .45s var(--ease); }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .where { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .where code { font-size: 11.5px; }
+
+  /* Engine */
+  .engine { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+  .panel { padding: 20px 22px; }
+  .field { margin: 12px 0; }
+  .field label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+  .field label output { font-variant-numeric: tabular-nums; color: var(--ink); }
+  input[type=range] { width: 100%; accent-color: var(--violet); }
+  select { width: 100%; padding: 9px 12px; border-radius: 14px; border: 1px solid #e5e1f7; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .aqi-big { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+  .aqi-ring { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 26px; transition: background .5s; position: relative; }
+  .aqi-ring::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fff; z-index: 0; }
+  .aqi-ring span { position: relative; z-index: 1; }
+  .scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 10px; }
+  .scale div { height: 8px; border-radius: 4px; opacity: .35; transition: opacity .3s, transform .3s; }
+  .scale div.on { opacity: 1; transform: scaleY(1.6); }
+  .scale-l { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; font-size: 10.5px; color: var(--ink-3); margin-top: 4px; text-align: center; }
+  .plan { margin-top: 12px; padding: 14px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+  .plan .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .prio { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; letter-spacing: .04em; }
+  .prio.LOW { background: #e0f2fe; color: #075985; } .prio.MEDIUM { background: var(--warn-soft); color: #92400e; }
+  .prio.HIGH { background: #ffedd5; color: #9a3412; } .prio.CRITICAL { background: var(--bad-soft); color: #9f1239; }
+  .plan ol { margin: 10px 0 0; padding-left: 20px; }
+  .plan li { margin: 5px 0; font-size: 14px; }
+  .plan li b { color: var(--violet-2); }
+  .advisory { margin-top: 10px; font-size: 13.5px; padding: 10px 12px; border-radius: 14px; background: var(--violet-soft); color: #3b2a8f; }
+  .calc { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+  /* Status board */
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .col { padding: 18px 18px 8px; }
+  .col h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .item { padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.75); border: 1px solid var(--line); margin-bottom: 8px; font-size: 13.5px; }
+  .item b { display: block; font-size: 13.5px; }
+  .item span { color: var(--ink-3); font-size: 12.5px; }
+
+  /* Q&A */
+  .qa-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 14px 16px; margin-bottom: 14px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .search { flex: 1 1 220px; max-width: 320px; padding: 9px 14px; border-radius: 999px; border: 1px solid #e5e1f7; font: inherit; font-size: 14px; background: #fff; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
+  .switch input { display: none; }
+  .switch i { width: 38px; height: 22px; border-radius: 999px; background: #e2e8f0; position: relative; transition: background .3s; }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .3s var(--ease); }
+  .switch input:checked + i { background: var(--violet); }
+  .switch input:checked + i::after { left: 19px; }
+  .qa { display: grid; gap: 10px; }
+  details.q { border-radius: 20px; background: var(--card); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--line); box-shadow: 0 6px 24px -16px rgba(76,59,140,.35); overflow: hidden; transition: box-shadow .3s; }
+  details.q[open] { box-shadow: var(--shadow); background: var(--card-strong); }
+  details.q summary { list-style: none; cursor: pointer; padding: 15px 18px; display: flex; gap: 12px; align-items: flex-start; font-weight: 700; font-size: 15.5px; }
+  details.q summary::-webkit-details-marker { display: none; }
+  .qn { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--violet-soft); color: var(--violet-2); }
+  .qt { flex: 1; }
+  .tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid #ece8ff; color: var(--ink-3); }
+  .chev { flex: 0 0 auto; transition: transform .35s var(--ease); color: var(--ink-3); }
+  details.q[open] .chev { transform: rotate(180deg); }
+  .a { padding: 0 18px 16px 58px; color: var(--ink-2); }
+  .a p { margin: 0 0 8px; }
+  .a ul { margin: 4px 0 8px; padding-left: 18px; }
+  .a li { margin: 3px 0; }
+  .gap { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--warn-soft); color: #78350f; font-size: 13.5px; border: 1px solid #fde68a; }
+  body.strict .gap { display: block; }
+  .gap b { color: #92400e; }
+  .fill { display: inline-block; padding: 1px 8px; border-radius: 8px; background: #fee2e2; color: #991b1b; font-weight: 700; font-size: 12.5px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 10px; }
+  table.t th, table.t td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eee9fb; vertical-align: top; }
+  table.t th { color: var(--ink-3); font-weight: 600; font-size: 12px; }
+  .empty { display: none; padding: 20px; text-align: center; }
+
+  footer { padding: 30px 0 50px; text-align: center; font-size: 12.5px; color: var(--ink-3); }
+
+  @media (max-width: 900px) {
+    .hero, .engine, .detail, .board { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }
+    .steps { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+    .step small { display: none; }
+    .a { padding-left: 18px; }
+    nav.pills { display: none; }
+    .engine > *, .detail > * { min-width: 0; }
+    table.t { display: block; overflow-x: auto; }
+    .hero { padding: 26px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar glass">
+      <a class="brand" href="/">
+        <span class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+        </span>
+        SourceSense
+      </a>
+      <nav class="pills" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#try">Try the engine</a>
+        <a href="#status">What is proven</a>
+        <a href="#qa">Judge Q&amp;A</a>
+      </nav>
+      <a class="btn primary" href="/">Open live dashboard</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+  <section style="padding-top:18px">
+    <div class="hero glass">
+      <div>
+        <div class="eyebrow">InnovateX · Future Habitats Challenge</div>
+        <h1>Air quality that says <span>what is polluting</span> and who should act.</h1>
+        <p class="lead">SourceSense nodes measure particles, gases and humidity every 5 seconds. The cloud checks the data, computes the AQI, guesses the likely source, looks 30 minutes ahead and turns that into a plan for the right responder: sanitation, traffic police, fire service or the regulator.</p>
+        <div class="chips">
+          <span class="chip ok"><span class="dot"></span>Working end to end</span>
+          <span class="chip ok"><span class="dot"></span>169 automated tests pass</span>
+          <span class="chip warn"><span class="dot"></span>Classifier not yet validated on real data</span>
+          <span class="chip warn"><span class="dot"></span>Reference co-location pending</span>
+        </div>
+      </div>
+      <div class="hero-facts">
+        <div class="fact"><b>5 s</b><span>sample interval on the ESP32 node</span></div>
+        <div class="fact"><b>6 + 1</b><span>source classes, plus "unknown" when unsure</span></div>
+        <div class="fact"><b>1</b><span>physical node live; every other node on the Dhaka map is simulated and labelled so</span></div>
+        <div class="fact"><b>0</b><span>actuators on the device: it only senses, the cloud decides</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pipeline ─────────────────────────────────────────────────────── -->
+  <section id="how">
+    <div class="eyebrow">How it works</div>
+    <h2>One reading, five stages</h2>
+    <p class="muted" style="margin:6px 0 0">Click a stage, or press play to follow a single reading from the sensor to an action plan.</p>
+    <div class="pipe glass" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="small muted" id="stepCounter">Stage 1 of 5</span>
+        <button class="btn" id="playBtn" aria-pressed="false">▶ Play</button>
+      </div>
+      <div class="steps" id="steps">
+        <div class="track"></div>
+        <div class="packet" id="packet"></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </section>
+
+  <!-- ── Engine ───────────────────────────────────────────────────────── -->
+  <section id="try">
+    <div class="eyebrow">Try the engine</div>
+    <h2>Change the air, watch the decision change</h2>
+    <p class="muted" style="margin:6px 0 0">This runs the same AQI breakpoints and the same action playbook as the backend, in your browser. It does not read live data: use the dashboard for that.</p>
+    <div class="engine" style="margin-top:14px">
+      <div class="panel glass">
+        <h3>Inputs</h3>
+        <div class="field"><label for="pm25">PM2.5 (µg/m³) <output id="pm25o"></output></label><input id="pm25" type="range" min="0" max="400" step="1" value="72" /></div>
+        <div class="field"><label for="pm10">PM10 (µg/m³) <output id="pm10o"></output></label><input id="pm10" type="range" min="0" max="700" step="1" value="260" /></div>
+        <div class="field"><label for="rh">Relative humidity (%) <output id="rho"></output></label><input id="rh" type="range" min="10" max="100" step="1" value="62" /></div>
+        <div class="field"><label for="cls">Classifier output</label>
+          <select id="cls">
+            <option value="construction_dust" selected>Construction dust</option>
+            <option value="vehicle_combustion">Vehicle combustion</option>
+            <option value="waste_burning">Waste burning</option>
+            <option value="industrial_emissions">Industrial emissions</option>
+            <option value="humid_haze">Humid haze</option>
+            <option value="clean">Clean</option>
+            <option value="unknown">Unknown (model abstained)</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="trend">30-minute outlook</label>
+            <select id="trend"><option value="rising">Rising</option><option value="stable" selected>Steady</option><option value="falling">Falling</option></select>
+          </div>
+          <div class="field"><label for="hour">Local time</label>
+            <select id="hour">
+              <option value="8">08:00 (rush hour)</option>
+              <option value="13" selected>13:00 (daytime)</option>
+              <option value="18">18:00 (rush hour)</option>
+              <option value="23">23:00 (night)</option>
+            </select>
+          </div>
+        </div>
+        <p class="tiny muted" style="margin:6px 0 0">Treat PM here as values after the cloud's data checks and humidity step. Source files: <code>services/aqi_calculator.py</code>, <code>services/ai/actions.py</code>.</p>
+      </div>
+      <div class="panel glass" aria-live="polite">
+        <h3>Result</h3>
+        <div class="aqi-big" style="margin-top:12px">
+          <div class="aqi-ring" id="ring"><span id="aqiNum">–</span></div>
+          <div style="flex:1">
+            <div style="font-weight:800;font-size:18px" id="aqiCat">–</div>
+            <div class="calc" id="aqiCalc"></div>
+            <div class="scale" id="scale"></div>
+            <div class="scale-l"><span>Good</span><span>Satisf.</span><span>Moderate</span><span>Poor</span><span>V. poor</span><span>Severe</span></div>
+          </div>
+        </div>
+        <div class="plan" id="plan"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Status board ─────────────────────────────────────────────────── -->
+  <section id="status">
+    <div class="eyebrow">What is proven</div>
+    <h2>Built, measured, and still open</h2>
+    <p class="muted" style="margin:6px 0 0">We separate what works from what we have measured. A judge should be able to check every line on the left in the code or the live demo.</p>
+    <div class="board" style="margin-top:14px">
+      <div class="col glass">
+        <h3><span class="chip ok"><span class="dot"></span>Works today</span></h3>
+        <div class="item"><b>Hardware node to cloud</b><span>ESP32 with PMS7003, DHT22, MQ-2, MQ-7, MQ-135 posts every 5 s over HTTPS with a per-device key.</span></div>
+        <div class="item"><b>Data checks and trust score</b><span>Failed reads, warm-up, humidity glitches and gaps are flagged; implausible PM jumps cut the trust score.</span></div>
+        <div class="item"><b>AQI, source class, 30-min outlook</b><span>CPCB PM sub-indices; random forest with an "unknown" abstain; damped-trend outlook.</span></div>
+        <div class="item"><b>Cloud action plans</b><span>Per class, severity, trend, time and humidity; logged and sent to a webhook per class.</span></div>
+        <div class="item"><b>Labelled-session recorder and evaluation script</b><span>Ready to turn real recordings into a held-out accuracy report.</span></div>
+      </div>
+      <div class="col glass">
+        <h3><span class="chip warn"><span class="dot"></span>Built, data pending</span></h3>
+        <div class="item"><b>Classifier accuracy on real air</b><span>Model is trained on synthetic signatures. The API reports it as "unvalidated" and no accuracy is claimed.</span></div>
+        <div class="item"><b>Node vs reference station</b><span>Comparison tool (bias, MAE, RMSE, R², slope) exists; the co-location run has not been done.</span></div>
+        <div class="item"><b>Mitigation effect</b><span>Box-test tool fits a decay rate for control vs action runs; no run recorded yet.</span></div>
+        <div class="item"><b>Outlook error</b><span>The 30-minute outlook is a bounded trend, its error on real data is not measured yet.</span></div>
+      </div>
+      <div class="col glass">
+        <h3><span class="chip bad"><span class="dot"></span>Not done yet</span></h3>
+        <div class="item"><b>Gas sensor calibration</b><span>MQ values are smoothed ADC counts, not ppm. Rs/R0 calibration is planned.</span></div>
+        <div class="item"><b>Published cost model</b><span>Waiting on purchase receipts for the bill of materials. No savings figure is claimed.</span></div>
+        <div class="item"><b>Agency partner</b><span>No city body receives our alerts yet; the webhook is the integration point.</span></div>
+        <div class="item"><b>Field power and enclosure</b><span>Bench node only; power stability on the full circuit is being fixed.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Q&A ──────────────────────────────────────────────────────────── -->
+  <section id="qa">
+    <div class="eyebrow">Judge Q&amp;A</div>
+    <h2>The hard questions, answered straight</h2>
+    <p class="muted" style="margin:6px 0 0">Turn on <b>Show weak spots</b> to see where each answer is still thin and what would close it.</p>
+    <div class="qa-tools glass" style="margin-top:14px">
+      <div class="filters" id="filters"></div>
+      <input class="search" id="search" type="search" placeholder="Search questions…" aria-label="Search questions" />
+      <label class="switch"><input type="checkbox" id="strict" /><i></i>Show weak spots</label>
+    </div>
+    <div class="qa" id="qaList"></div>
+    <div class="empty glass muted" id="qaEmpty">No question matches that search.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn" id="expandAll">Expand all</button>
+      <button class="btn" id="collapseAll">Collapse all</button>
+    </div>
+  </section>
+</main>
+
+<footer>SourceSense · DUET, Dhaka · Techfest IIT Bombay InnovateX. Numbers on this page come from the code in this repository; anything not yet measured is marked as such.</footer>
+
+<script>
+/* ───────────────────────── Pipeline ───────────────────────── */
+const STAGES = [
+  { icon: "📡", name: "Sense", sub: "ESP32 node",
+    lead: "The node reads every sensor every 5 seconds and only sends data. It has no relay or sprayer.",
+    points: [
+      "PMS7003 laser counter: PM1, PM2.5, PM10. DHT22: temperature and humidity.",
+      "MQ-2 (smoke, combustibles), MQ-7 (CO), MQ-135 (NH₃, VOCs): averaged, scaled to 10-bit and smoothed with an EMA (α = 0.25).",
+      "Posts JSON over HTTPS with its own device key. If Wi-Fi drops it queues up to 360 samples (30 min) and catches up later.",
+      "Two firmware modes: continuous (every sample, used for the demo) and bandwidth saver (every sample only while local AQI > 100, otherwise a heartbeat every 2 min)."
+    ],
+    kv: [["Interval","5 s"],["Queue","360 samples"],["Auth","X-Device-Key"],["Board","ESP32-D0WD"]],
+    where: ["edge_device/EdgeNode/EdgeNode.ino", "edge_device/EdgeNode_BandwidthSaver"] },
+  { icon: "🛡️", name: "Check", sub: "data quality",
+    lead: "Before any number is trusted, the cloud checks it. Real hardware always goes through these checks.",
+    points: [
+      "Flags: PM10 failed read, 5-minute warm-up after a node first appears, humidity outside 10–100 % as a glitch, gaps longer than 10 minutes, failed MQ reads.",
+      "Trust score per node: each flag costs 5 points, a PM10 jump over 600 µg/m³ between readings costs 20, clean readings recover 2 points each.",
+      "Humidity step: PM is adjusted for particle growth in humid air with per-node constants, before the AQI is computed.",
+      "A sensor fault on the physical node can never trigger an action."
+    ],
+    kv: [["Warm-up","5 min"],["Gap flag","> 10 min"],["Jump limit","600 µg/m³"],["Trust","0–100 %"]],
+    where: ["services/validator.py", "services/ai/sensor_trust.py", "services/humidity_correction.py"] },
+  { icon: "🧠", name: "Classify", sub: "likely source",
+    lead: "A random forest turns 7 features into a likely source, with a confidence. Below 30 % it answers \"unknown\" instead of guessing.",
+    points: [
+      "Features: PM10/PM2.5 ratio, PM2.5, PM10, MQ-2, MQ-7, MQ-135, humidity. Coarse dust has a high PM10/PM2.5 ratio; combustion is fine-particle heavy with gas activity.",
+      "Classes: construction dust, vehicle combustion, waste burning, industrial emissions, humid haze, clean.",
+      "Missing PM2.5 or humidity means it abstains outright rather than guessing from made-up inputs.",
+      "Honest status: trained on synthetic source signatures. The model card says \"unvalidated\" until real labelled sessions are evaluated."
+    ],
+    kv: [["Model","Random forest, 120 trees"],["Features","7"],["Abstain","< 30 % confidence"],["Status","Unvalidated"]],
+    where: ["services/classifier.py", "ml/train_classifier.py", "ml/train_real.py"] },
+  { icon: "📈", name: "Forecast", sub: "next 30 min",
+    lead: "A short outlook tells responders whether it is getting worse. It is deliberately conservative.",
+    points: [
+      "Slope from the last 10 minutes of smoothed PM, damped per minute (φ = 0.9) so a 5-second burst cannot explode into a silly number.",
+      "The outlook never moves more than 50 % of the current value (at least 20 µg/m³).",
+      "10, 20 and 30-minute PM values are converted to AQI with the same breakpoints.",
+      "A \"rising\" outlook (≥ 15 % up) raises the action priority one level."
+    ],
+    kv: [["Method","Damped trend"],["Horizon","10 / 20 / 30 min"],["Damping","φ = 0.9 per min"],["Error","Not yet measured"]],
+    where: ["services/ai/forecast.py", "routers/readings.py"] },
+  { icon: "🚦", name: "Act", sub: "cloud playbook",
+    lead: "The cloud turns class plus situation into a concrete plan for a named responder, with a public advisory and a review time.",
+    points: [
+      "Actions start when AQI leaves Satisfactory (AQI ≥ 101). Unknown or clean never dispatches.",
+      "Construction dust goes to the site manager and sanitation; vehicles to traffic police; burning to sanitation and fire service; industry to the regulator; haze to public health.",
+      "No water spraying at RH ≥ 85 %: haze is already humidity-driven and wet sites turn to mud.",
+      "Immediate when trust ≥ 50 % and confidence ≥ 50 %; otherwise the exceedance must persist 5 minutes. Every plan is logged and can be POSTed to a webhook per class."
+    ],
+    kv: [["Trigger","AQI ≥ 101"],["Fast path","trust & conf ≥ 50 %"],["Else","persist 5 min"],["Delivery","Log + webhook"]],
+    where: ["services/ai/actions.py", "services/action_dispatch.py", "services/webhooks.py"] }
+];
+
+const stepsEl = document.getElementById("steps"), detailEl = document.getElementById("detail");
+const packet = document.getElementById("packet"), counter = document.getElementById("stepCounter");
+let current = 0, timer = null;
+STAGES.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "step"; b.type = "button";
+  b.innerHTML = `<div class="ic" aria-hidden="true">${s.icon}</div><b>${s.name}</b><small>${s.sub}</small>`;
+  b.addEventListener("click", () => { stopPlay(); show(i); });
+  stepsEl.appendChild(b);
+});
+function show(i) {
+  current = i;
+  [...stepsEl.querySelectorAll(".step")].forEach((el, j) => el.classList.toggle("active", j === i));
+  const btn = stepsEl.querySelectorAll(".step")[i];
+  packet.style.left = (btn.offsetLeft + btn.offsetWidth / 2) + "px";
+  const s = STAGES[i];
+  counter.textContent = `Stage ${i + 1} of ${STAGES.length}`;
+  detailEl.innerHTML = `<div class="fade"><h3>${s.icon} ${s.name}</h3><p style="margin:6px 0 0">${s.lead}</p><ul>${s.points.map(p => `<li>${p}</li>`).join("")}</ul>
+    <div class="where">${s.where.map(w => `<code>${w}</code>`).join("")}</div></div>
+    <dl class="kv fade">${s.kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+}
+const playBtn = document.getElementById("playBtn");
+function stopPlay() { clearInterval(timer); timer = null; playBtn.setAttribute("aria-pressed", "false"); playBtn.textContent = "▶ Play"; }
+playBtn.addEventListener("click", () => {
+  if (timer) return stopPlay();
+  playBtn.setAttribute("aria-pressed", "true"); playBtn.textContent = "❚❚ Pause";
+  timer = setInterval(() => show((current + 1) % STAGES.length), 3200);
+});
+window.addEventListener("resize", () => show(current));
+show(0);
+
+/* ───────────────────────── Engine (port of the backend) ───────────────────────── */
+// CPCB breakpoints, same as backend/app/services/aqi_calculator.py.
+// Here a value between two rows (e.g. 30.05) is interpolated in the next row.
+const PM25 = [[0,30,0,50],[30.1,60,51,100],[60.1,90,101,200],[90.1,120,201,300],[120.1,250,301,400],[250.1,500,401,500]];
+const PM10 = [[0,50,0,50],[50.1,100,51,100],[100.1,250,101,200],[250.1,350,201,300],[350.1,430,301,400],[430.1,600,401,500]];
+const BANDS = [[50,"Good","#00B050"],[100,"Satisfactory","#92D050"],[200,"Moderate","#E6C800"],[300,"Poor","#FF7C00"],[400,"Very poor","#FF0000"],[1e9,"Severe","#7030A0"]];
+function subIndex(c, table) {
+  for (const [lo, hi, alo, ahi] of table) {
+    if (c <= hi) { return Math.round((ahi - alo) / (hi - lo) * (Math.max(c, lo) - lo) + alo); }
+  }
+  return 500;
+}
+function band(aqi) { for (let i = 0; i < BANDS.length; i++) if (aqi <= BANDS[i][0]) return i; return 5; }
+
+const TITLES = { SPRAY: "Dust suppression order", TRAFFIC_ADVISORY: "Traffic emission response", FIRE_DISPATCH: "Open-burning response", INDUSTRY_INSPECTION: "Industrial emission inspection", HEALTH_ADVISORY: "Public health advisory" };
+const REVIEW = { LOW: 60, MEDIUM: 30, HIGH: 15, CRITICAL: 10 };
+const SPRAY_MAX_RH = 85;
+function windowOf(h) { return (h >= 7 && h < 10) || (h >= 17 && h < 20) ? "rush_hour" : (h >= 22 || h < 6) ? "night" : "daytime"; }
+function plan(cls, sit) {
+  const S = (r, t) => ({ r, t }); const lvl = sit.level;
+  if (cls === "construction_dust") {
+    const humid = sit.rh >= SPRAY_MAX_RH, steps = [];
+    steps.push(humid ? S("Site manager", `Cover stockpiles and stop dry cutting/grinding. Do not water-spray: RH is ${sit.rh}% (≥ 85%).`) : S("Site manager", "Wet active work faces, haul roads and stockpiles; cover loaded trucks."));
+    if (lvl >= 3 && !humid) steps.push(S("Municipal sanitation", "Send a water sprinkler truck to the zone's access roads."));
+    if (lvl >= 4) steps.push(S("Building authority", "Inspect the site for dust-control compliance; pause demolition/excavation until AQI falls."));
+    if (sit.win === "night") steps.push(S("Enforcement", "Night-time dust: check for unpermitted demolition, excavation or debris dumping."));
+    return ["SPRAY", steps, "Construction dust nearby. Keep windows closed downwind of the site."];
+  }
+  if (cls === "vehicle_combustion") {
+    const steps = [S("Traffic police", "Enforce anti-idling at the nearest junction and clear double parking.")];
+    if (sit.win === "rush_hour") steps.push(S("Traffic control centre", "Lengthen green phases on the congested approach to reduce stop-and-go queues."));
+    if (lvl >= 4) steps.push(S("Transport authority", "Divert heavy goods vehicles away from the corridor until AQI drops below Poor."));
+    return ["TRAFFIC_ADVISORY", steps, "Vehicle exhaust is high on this corridor. Pedestrians and cyclists should use an alternate route or wear an N95 mask."];
+  }
+  if (cls === "waste_burning") {
+    const steps = [S("Municipal sanitation", "Locate and extinguish open waste burning near the node; collect the uncollected waste.")];
+    if (lvl >= 3 || sit.win === "night") steps.push(S("Fire service", "Respond to the burning location; night-time and high-AQI burning is treated as urgent."));
+    if (sit.trend === "rising") steps.push(S("Ward office", "Issue a penalty notice if the burning source is identified."));
+    return ["FIRE_DISPATCH", steps, "Smoke from open burning. Close windows; children, elderly and people with asthma should stay indoors."];
+  }
+  if (cls === "industrial_emissions") {
+    const steps = [S("Environmental regulator", "Log a complaint with the attached time series (PM, MQ-135, MQ-7) for this node.")];
+    if (lvl >= 3 || sit.trend === "rising") steps.push(S("Environmental regulator", "Request a stack-emission inspection of nearby units during this window."));
+    return ["INDUSTRY_INSPECTION", steps, "Industrial emissions detected. Sensitive groups should limit outdoor activity."];
+  }
+  if (cls === "humid_haze") {
+    return ["HEALTH_ADVISORY", [S("Public health office", "Publish a local air-quality advisory; no single source to act on (weather-driven haze).")], `Air quality is ${sit.severity} because of humid haze. Limit prolonged outdoor exertion.`];
+  }
+  return null;
+}
+function priority(sit, action) {
+  let l = sit.level + (sit.trend === "rising" ? 1 : 0);
+  let p = l >= 5 ? "CRITICAL" : l >= 4 ? "HIGH" : l >= 3 ? "MEDIUM" : "LOW";
+  if (action === "HEALTH_ADVISORY") p = (p === "LOW" || p === "MEDIUM") ? "LOW" : "MEDIUM";
+  return p;
+}
+const $ = id => document.getElementById(id);
+const scaleEl = $("scale");
+BANDS.forEach(b => { const d = document.createElement("div"); d.style.background = b[2]; scaleEl.appendChild(d); });
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function run() {
+  const pm25 = +$("pm25").value, pm10 = +$("pm10").value, rh = +$("rh").value;
+  $("pm25o").textContent = pm25; $("pm10o").textContent = pm10; $("rho").textContent = rh;
+  const s25 = subIndex(pm25, PM25), s10 = subIndex(pm10, PM10), aqi = Math.max(s25, s10);
+  const lvl = band(aqi), [_, name, color] = BANDS[lvl];
+  $("aqiNum").textContent = aqi; $("aqiCat").textContent = name;
+  $("ring").style.background = `conic-gradient(${color} ${Math.min(aqi, 500) / 5}%, #eef0f4 0)`;
+  $("aqiCalc").textContent = `PM2.5 sub-index ${s25} · PM10 sub-index ${s10} · AQI = max = ${aqi} (driven by ${s25 >= s10 ? "PM2.5" : "PM10"})`;
+  [...scaleEl.children].forEach((d, i) => d.classList.toggle("on", i === lvl));
+
+  const cls = $("cls").value, hour = +$("hour").value, trend = $("trend").value;
+  const sit = { level: lvl, severity: name, rh, trend, win: windowOf(hour) };
+  const planEl = $("plan");
+  if (aqi < 101) {
+    planEl.innerHTML = `<div class="head"><b>No action</b><span class="prio LOW">WATCH</span></div><p class="small muted" style="margin:8px 0 0">AQI ${aqi} (${name}) is below the action threshold of 101.${trend === "rising" ? " The outlook is rising, so the node is being watched." : ""}</p>`;
+    return;
+  }
+  const res = plan(cls, sit);
+  if (!res) {
+    planEl.innerHTML = `<div class="head"><b>No action</b><span class="prio LOW">NONE</span></div><p class="small muted" style="margin:8px 0 0">${cls === "unknown" ? "The classifier was not confident enough, so it said \"unknown\". SourceSense does not send a team on a guess; the reading stays on the map and in the log." : "Clean air has no source to act on."}</p>`;
+    return;
+  }
+  const [action, steps, advisory] = res, p = priority(sit, action);
+  planEl.innerHTML = `<div class="head"><b>${TITLES[action]}</b><span class="prio ${p}">${p}</span></div>
+    <ol>${steps.map(s => `<li><b>${esc(s.r)}:</b> ${esc(s.t)}</li>`).join("")}</ol>
+    <div class="advisory">📢 ${esc(advisory)}</div>
+    <div class="calc">${trend === "rising" ? "Rising outlook raised the priority one level. " : ""}Review again in ${REVIEW[p]} min · ${sit.win.replace("_", " ")}</div>`;
+}
+["pm25", "pm10", "rh", "cls", "trend", "hour"].forEach(id => $(id).addEventListener("input", run));
+run();
+
+/* ───────────────────────── Judge Q&A ───────────────────────── */
+const QA = [
+  { cat: "Product", q: "How does it work, in one minute?",
+    a: `<p>A low-cost ESP32 node measures PM1, PM2.5 and PM10 (PMS7003), temperature and humidity (DHT22) and three gas sensors (MQ-2, MQ-7, MQ-135) every 5 seconds and sends them to the cloud. The node only senses.</p>
+<p>The cloud then does five things per reading: checks data quality and scores how much it trusts the sensor, adjusts PM for humidity, computes the AQI, classifies the likely source, and projects the next 30 minutes. If AQI is 101 or worse and the source is known, the playbook builds a plan for the responsible body (site manager, sanitation, traffic police, fire service, regulator or public health), with a public advisory, a priority and a review time. Plans are logged and can be pushed to each agency through a webhook. The dashboard shows all of it live over a WebSocket.</p>`,
+    gap: `The full loop runs on one physical node plus simulated nodes. The weak link is the classifier: it has not been validated on real air yet (see the questions on training data and testing).` },
+  { cat: "Product", q: "What are the features?",
+    a: `<ul>
+<li><b>Hardware node</b>: 5 s sampling, encrypted HTTPS upload with a per-device key, 30-minute offline queue, two firmware modes (continuous and bandwidth saver).</li>
+<li><b>Data quality</b>: failed-read, warm-up, glitch and gap flags; a per-node trust score; humidity adjustment.</li>
+<li><b>AQI</b>: CPCB PM2.5 and PM10 sub-indices, category and primary pollutant on every reading, plus a 30-minute AQI outlook.</li>
+<li><b>Source classification</b> with confidence and an honest "unknown" when unsure, a model card that says how the model was validated, and an on-device copy of the model on the ESP32.</li>
+<li><b>Cloud playbook</b>: actions by source, severity, trend, time of day and humidity; per-class webhooks; an actions log.</li>
+<li><b>Map and node health</b>: city map, live/delayed/offline status from server receive time, battery and solar shown only for simulated nodes.</li>
+<li><b>Evidence tools</b>: labelled-session recorder, dataset export, a training script with held-out evaluation, a reference-station comparison and a mitigation box-test recorder.</li>
+<li><b>Simulation</b>: a city of simulated nodes and a judge demo node, always labelled "simulated".</li></ul>`,
+    gap: `Several evidence tools are built but have no data in them yet. A judge will ask "show me the result", and today the answer is "the tool, not the number".` },
+  { cat: "Product", q: "What benefit do we get here?",
+    a: `<p>Today a city AQI map tells you the air is bad. It does not tell you <i>why</i> or <i>who</i> should do something. SourceSense aims to close that gap:</p>
+<ul><li><b>Faster, targeted response</b>: a burning plume goes to sanitation and the fire service; dust goes to the site and the sprinkler truck, not to everyone.</li>
+<li><b>Street-level density</b>: a low-cost node can sit at a junction, a construction site or a dumping spot, where reference stations are too expensive to place.</li>
+<li><b>Accountability</b>: every plan is time-stamped with the data that triggered it, which is the evidence an inspector or a complaint needs.</li>
+<li><b>Fewer false alarms</b>: data checks, a trust score and an abstain rule stop a broken sensor or an unsure model from sending a team.</li></ul>`,
+    gap: `We have not measured any of these benefits in the field (response time, PM reduction, complaint outcomes). They are the design goal, not a result.` },
+
+  { cat: "AQI", q: "How is the AQI calculated?",
+    a: `<p>We use the Indian CPCB National AQI method for particulates:</p>
+<ol><li>Take PM2.5 and PM10 after the data checks and the humidity step.</li>
+<li>Find the breakpoint row each concentration falls in, and interpolate linearly: <code>I = (I_hi − I_lo) / (C_hi − C_lo) × (C − C_lo) + I_lo</code>.</li>
+<li>AQI = the larger of the two sub-indices; that pollutant is the primary pollutant.</li>
+<li>Map the AQI to Good (0–50), Satisfactory (51–100), Moderate (101–200), Poor (201–300), Very Poor (301–400) or Severe (401–500).</li></ol>
+<table class="t"><tr><th>Category</th><th>PM2.5 (µg/m³)</th><th>PM10 (µg/m³)</th></tr>
+<tr><td>Good</td><td>0–30</td><td>0–50</td></tr><tr><td>Satisfactory</td><td>31–60</td><td>51–100</td></tr>
+<tr><td>Moderate</td><td>61–90</td><td>101–250</td></tr><tr><td>Poor</td><td>91–120</td><td>251–350</td></tr>
+<tr><td>Very Poor</td><td>121–250</td><td>351–430</td></tr><tr><td>Severe</td><td>250+</td><td>430+</td></tr></table>
+<p>Gas sensors are not in the AQI: MQ sensors are not calibrated to ppm, so putting them in would make the AQI less honest, not more complete. You can try the calculation above in <a href="#try">Try the engine</a>.</p>`,
+    gap: `Two things to own: (1) The official CPCB AQI uses 24-hour PM averages; ours is computed on each 5-second reading, so it is a "now" indicator, not the official daily AQI. (2) Our nodes are in Dhaka, where the Department of Environment uses its own scale. Switching scales is a table change that we have not built yet.` },
+  { cat: "AQI", q: "How do you correct the readings, and how do you check them against official AQI?",
+    a: `<p><b>Correction</b>, in order: every reading is checked (failed reads, 5-minute warm-up, humidity outside 10–100 %, gaps over 10 minutes); the node's trust score drops for flags and implausible jumps; then PM is adjusted for humidity, because water makes particles swell and laser counters read high in humid air. The humidity constants are stored per node so each node can be calibrated separately.</p>
+<p><b>Checking against official data</b>: the Validation page takes a CSV of hourly PM2.5/PM10 from the nearest reference station, averages our node into the same hours (skipping hours with poor coverage), and reports bias, MAE, RMSE, R² and the regression slope, for both raw and corrected PM, against the EPA performance targets for low-cost PM2.5 sensors.</p>`,
+    gap: `We have not done the co-location yet, so the humidity constants are defaults, not fitted to our sensor. The fix is a few days next to a DoE CAMS station in Dhaka, then fitting the per-node constants from that data.` },
+
+  { cat: "Data & AI", q: "What is the data source?",
+    a: `<ul><li><b>Physical node</b> (node 30): real readings from our own ESP32 with PMS7003, DHT22 and MQ-2/7/135.</li>
+<li><b>Simulated city</b>: about 25 Dhaka locations plus a judge demo node, generated by our simulator to show the network and the playbook at city scale. They are labelled "simulated" everywhere in the UI and never mixed into the physical node's data.</li>
+<li><b>Reference data</b>: uploaded by us from official stations for validation only.</li>
+<li><b>Classifier training data</b>: currently synthetic (next question).</li></ul>
+<p>We do not pull a third-party air-quality API to fill our map.</p>`,
+    gap: `Only one physical node exists. Any city-level claim on the map comes from simulation, and the pitch must say so.` },
+  { cat: "Data & AI", q: "How did you get the classifier's training data?",
+    a: `<p><b>Today:</b> synthetic. For each class we wrote down the expected signature (for example, construction dust: high PM10 and a PM10/PM2.5 ratio of 4–10 with low gas activity; vehicles: fine PM with high MQ-7) and sampled 600 points per class from those ranges. That is why the model card says <code>unvalidated</code> and we claim no accuracy.</p>
+<p><b>The real pipeline, already built:</b></p>
+<ol><li>On the dashboard, "Record labelled session" on the physical node: pick the source, place and distance, record 10–15 minutes. Readings are tagged at the moment they arrive and are never edited.</li>
+<li>Export with <code>/api/v1/classifier/dataset.csv</code>.</li>
+<li><code>train_real.py</code> trims the first and last minute, holds out the last 2 sessions of each class as a locked test set, picks the abstain threshold with session-grouped cross-validation, compares against a majority-class baseline, and reports macro-F1 with a bootstrap 95 % interval over sessions.</li>
+<li><code>--promote</code> refuses to ship a model without that held-out evaluation.</li></ol>
+<p>Target: at least 8 sessions per class, over 3 days and 2 places.</p>`,
+    gap: `No real labelled sessions are recorded yet. Until they are, "AI classification" is a demonstration of the pipeline, not a validated capability. Splitting by session, not by row, is what keeps the score honest.` },
+  { cat: "Data & AI", q: "Why use AI for the classifier? It could be static rules after analysing training data.",
+    a: `<p>Fair challenge, and with today's synthetic data you are right: the forest has learned our hand-written ranges, so a rule table would do the same job.</p>
+<p>The model earns its place only on real data, for three reasons:</p>
+<ul><li><b>Overlap</b>: vehicles and burning both raise MQ-2 and MQ-7; humid haze and combustion both raise fine PM. Real boundaries are curved and depend on several sensors at once, which is where a forest beats a few thresholds.</li>
+<li><b>Drift and site differences</b>: MQ baselines move with temperature, humidity and age. Retraining from new labelled sessions is one script run; re-tuning a rule table by hand is not.</li>
+<li><b>Calibrated doubt</b>: the model gives a probability, which drives the "unknown" abstain and the action fast path (confidence ≥ 50 %). Rules give yes or no.</li></ul>
+<p>Our commitment: on the held-out real sessions we report the forest against a majority baseline, and we will add a simple rule baseline. If rules score the same, we ship rules: simpler is better on a microcontroller.</p>`,
+    gap: `The rule baseline is not coded yet, so today we cannot show that ML beats rules. This is probably the sharpest question a judge can ask us.` },
+  { cat: "Data & AI", q: "MQ gas sensors are cross-sensitive and drift. Why should we trust them?",
+    a: `<p>We do not treat them as gas concentrations. They are relative indicators: averaged, smoothed, and used only as features for the source guess, never in the AQI. The particle sensor carries the AQI.</p>
+<p>The plan is to compute Rs/R0 (sensor resistance relative to clean air) per node, which removes most of the board-to-board offset, and to give heaters their burn-in time before recording sessions.</p>`,
+    gap: `Rs/R0 is not implemented yet; the values sent today are smoothed ADC counts. Training ranges and real counts may not line up, which can push real readings into "unknown".` },
+  { cat: "Data & AI", q: "What if the classifier is wrong and sends the wrong team?",
+    a: `<ul><li>Below 30 % confidence it says "unknown", and unknown never dispatches.</li>
+<li>An action is immediate only when sensor trust and model confidence are both at least 50 %; otherwise the exceedance must hold for 5 minutes.</li>
+<li>Plans go to people, not to machines: each has a review time (10 to 60 minutes by priority), and the cost of a wrong guess is a human check, not a wrong physical action.</li>
+<li>Faults on the physical node cannot trigger actions, and spraying is blocked at RH ≥ 85 %.</li></ul>`,
+    gap: `The 30 % and 50 % thresholds are design values. They should be re-picked from the real held-out evaluation.` },
+
+  { cat: "Testing", q: "Have you tested it?",
+    a: `<p>Yes, at two levels, and we are clear about a third that is not done yet.</p>
+<ul><li><b>Software</b>: 169 automated backend tests pass, run on every push by CI.</li>
+<li><b>Hardware</b>: our ESP32 node has posted real readings to the cloud end to end. Bench testing found a power problem on Wi-Fi start-up; we added reset-reason logging, a power-settle delay, lower Wi-Fi transmit power and a server-clock fallback, and traced the remaining resets to the circuit's power supply.</li>
+<li><b>Field validation</b> (not done yet): co-location with a reference station, labelled source sessions, and a mitigation box test.</li></ul>`,
+    gap: `Software testing is strong; field evidence is missing. Every "how accurate is it?" question lands here.` },
+  { cat: "Testing", q: "How did you test it?",
+    a: `<table class="t"><tr><th>What</th><th>How</th></tr>
+<tr><td>AQI</td><td>Unit tests on breakpoints, boundaries and the max-of-sub-indices rule.</td></tr>
+<tr><td>Data quality</td><td>Unit tests for each flag (failed read, warm-up, glitch, gap) and for missing sensor values.</td></tr>
+<tr><td>Playbook</td><td>Unit tests per class, severity, trend, time window and the humidity spray block.</td></tr>
+<tr><td>Evaluation maths</td><td>Unit tests for the error statistics, decay fit and the training script's session split.</td></tr>
+<tr><td>Full ingestion</td><td>Integration tests post readings through the real API and check stored flags, AQI, class and dispatched actions.</td></tr>
+<tr><td>Security</td><td>Integration tests for device keys and admin-only routes.</td></tr>
+<tr><td>Hardware</td><td>Serial logs, reset-reason prints and a Wi-Fi-only test sketch to separate code faults from power faults.</td></tr></table>
+<p>Run them yourself: <code>cd backend && python -m pytest -q</code>.</p>`,
+    gap: `None of these tests prove field accuracy; they prove the code does what it says.` },
+
+  { cat: "Market", q: "What is the economic analysis?",
+    a: `<p>We have not published a cost model yet, on purpose: we will not show prices we have not paid. What the model will contain:</p>
+<ul><li><b>Node cost</b>: ESP32 board, PMS7003, DHT22, MQ-2, MQ-7, MQ-135, power supply and enclosure, from our purchase receipts. <span class="fill">Team to fill</span></li>
+<li><b>Running cost</b>: data and hosting. The prototype runs on free hosting tiers today.</li>
+<li><b>Data cost lever</b>: at 5 s a node sends 17,280 uploads a day; in bandwidth-saver mode with clean air it sends a heartbeat every 2 minutes, 720 a day, about 96 % fewer.</li>
+<li><b>Comparison</b>: cost per node against a reference station, and the number of SourceSense nodes one station's budget would buy. <span class="fill">Team to fill</span></li></ul>`,
+    gap: `This is the weakest answer on the page. Fill in the bill of materials from receipts (one currency, stated), and do not claim savings from mitigation until a box test measures an effect.` },
+  { cat: "Market", q: "Do you know the current products like this? What is your analysis?",
+    a: `<table class="t"><tr><th>Type</th><th>Examples</th><th>Strength</th><th>What it does not do</th></tr>
+<tr><td>Reference stations</td><td>DoE CAMS (Bangladesh), CPCB CAAQMS (India)</td><td>Regulatory-grade accuracy</td><td>Very costly, so very sparse; report AQI, not source</td></tr>
+<tr><td>Low-cost PM networks</td><td>PurpleAir, IQAir AirVisual Outdoor, Clarity Node-S, Indian makers such as Airveda</td><td>Mature, calibrated PM sensing; public maps; city sensing-as-a-service</td><td>Mostly tell you how bad, not which source, and do not route actions to agencies</td></tr>
+<tr><td>Source apportionment studies</td><td>Filter sampling with lab analysis and receptor models</td><td>Authoritative source shares</td><td>Takes weeks to months, campaign-based, not real time</td></tr></table>
+<p><b>Our reading of the market:</b> measuring PM well at low cost is largely solved by others. The open gap is the step after measurement: a real-time, per-location source hint and a playbook that tells a specific agency what to do. That is where SourceSense competes; we would happily co-locate with or even use another vendor's PM sensor.</p>`,
+    gap: `This comparison is qualitative; we have not benchmarked any of these products ourselves, and some low-cost networks are adding analytics. Check each vendor's current features before the final.` },
+  { cat: "Market", q: "Why is your product better than the others?",
+    a: `<p>Not better at measuring PM: established sensor networks are ahead of us there. Better at the question cities actually need answered next:</p>
+<ul><li><b>Detection to action</b>: source class plus situation becomes a named responder, a task, an advisory and a review time.</li>
+<li><b>Honest by design</b>: data checks, a trust score, an "unknown" answer, a model card that says "unvalidated", and evidence tools built in.</li>
+<li><b>Built for South Asian streets</b>: open waste burning, construction dust and traffic are the classes, humidity is handled explicitly, and the node is cheap enough for ward-level density.</li>
+<li><b>Open and modular</b>: any agency system can receive plans through a webhook.</li></ul>`,
+    gap: `"Better" needs evidence. Until the classifier has a held-out score, say "different and complementary", not "more accurate".` },
+  { cat: "Market", q: "Who acts on the alerts, and who pays?",
+    a: `<p>The intended users are the bodies that already own each source: city corporation sanitation and waste teams, traffic police, the fire service, the environment regulator and public health offices. Today every plan lands in the actions log and can be posted to a webhook per class, which is how an agency's own system would receive it.</p>
+<p>The likely payer is a city or ward authority, or a large construction or industrial site that must prove dust control.</p>`,
+    gap: `No agency has agreed to receive our alerts, and we have no pilot or letter of interest. A single conversation with a ward office before the final would strengthen this answer a lot.` },
+  { cat: "Market", q: "How does it scale to a whole city?",
+    a: `<ul><li>Nodes register with their own device keys; the backend runs on PostgreSQL and serves the map, status and actions for every node.</li>
+<li>The simulator already drives more than 25 nodes through the same API as the real one.</li>
+<li>Bandwidth-saver firmware cuts clean-air uploads by about 96 %, which matters on cellular data.</li>
+<li>Each node is independent: adding a ward is adding nodes, not redesigning anything.</li></ul>`,
+    gap: `No load test has been run, and the demo runs on free hosting tiers that sleep when idle. Hundreds of nodes would need paid hosting and a load test first.` },
+
+  { cat: "Closing", q: "Why should we make you the winner?",
+    a: `<p>Because SourceSense goes one step further than an air-quality map, and it does so honestly.</p>
+<ul><li>It works end to end today: real hardware, a cloud pipeline, a live dashboard, and concrete plans for named agencies.</li>
+<li>It is built for the problem the challenge names, rising urban AQI, at the street level where the sources are.</li>
+<li>Every claim on screen is backed by code a judge can read and 169 tests that run on every push, and every unmeasured result is labelled as unmeasured.</li>
+<li>The path from prototype to evidence is already built: labelled sessions, held-out evaluation, reference comparison and box tests. What remains is collecting data, not building features.</li></ul>`,
+    gap: `The strongest version of this answer shows one real result: a held-out classifier score, a co-location plot, or a measured box test. Even one of the three changes "promising" into "proven".` }
+];
+
+const listEl = $("qaList"), filtersEl = $("filters");
+const cats = ["All", ...new Set(QA.map(x => x.cat))];
+let activeCat = "All";
+QA.forEach((x, i) => {
+  const d = document.createElement("details");
+  d.className = "q"; d.dataset.cat = x.cat;
+  d.innerHTML = `<summary><span class="qn">${i + 1}</span><span class="qt">${x.q}</span><span class="tag">${x.cat}</span>
+    <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="a">${x.a}${x.gap ? `<div class="gap"><b>Weak spot:</b> ${x.gap}</div>` : ""}</div>`;
+  listEl.appendChild(d);
+});
+cats.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "btn"; b.type = "button"; b.textContent = c;
+  b.setAttribute("aria-pressed", c === activeCat ? "true" : "false");
+  b.addEventListener("click", () => { activeCat = c; [...filtersEl.children].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); filter(); });
+  filtersEl.appendChild(b);
+});
+function filter() {
+  const term = $("search").value.trim().toLowerCase(); let shown = 0;
+  [...listEl.children].forEach(d => {
+    const ok = (activeCat === "All" || d.dataset.cat === activeCat) && (!term || d.textContent.toLowerCase().includes(term));
+    d.style.display = ok ? "" : "none"; if (ok) shown++;
+  });
+  $("qaEmpty").style.display = shown ? "none" : "block";
+}
+$("search").addEventListener("input", filter);
+$("strict").addEventListener("change", e => document.body.classList.toggle("strict", e.target.checked));
+$("expandAll").addEventListener("click", () => [...listEl.children].forEach(d => { if (d.style.display !== "none") d.open = true; }));
+$("collapseAll").addEventListener("click", () => [...listEl.children].forEach(d => d.open = false));
+if (location.hash === "#strict") { $("strict").checked = true; document.body.classList.add("strict"); }
+
+/* Highlight the section in view */
+const links = [...document.querySelectorAll("nav.pills a")];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
+}), { rootMargin: "-45% 0px -50% 0px" });
+["how", "try", "status", "qa"].forEach(id => io.observe($(id)));
+</script>
+</body>
+</html>
