@@ -1,0 +1,1178 @@
+timestamp,local_time,session_name,label,pm1_0,pm2_5,pm10,mq2,mq7,mq135,temperature_c,humidity,source_files
+2026-12-09T18:15:54+00:00,2026-12-10 00:15:54,coil_on_haze,waste_burning,78.0,121.0,139.0,44.0,0.0,51.25,23.9,62.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:01+00:00,2026-12-10 00:16:01,coil_on_haze,waste_burning,84.0,129.0,155.0,99.13,0.0,78.69,23.9,62.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:06+00:00,2026-12-10 00:16:06,coil_on_haze,waste_burning,88.0,135.0,160.0,134.84,0.0,95.33,24.0,63.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:11+00:00,2026-12-10 00:16:11,coil_on_haze,waste_burning,91.0,138.0,162.0,156.51,0.0,100.87,24.0,63.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:17+00:00,2026-12-10 00:16:17,coil_on_haze,waste_burning,95.0,141.0,164.0,166.38,0.0,100.09,24.0,63.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:22+00:00,2026-12-10 00:16:22,coil_on_haze,waste_burning,96.0,142.0,165.0,172.16,0.0,96.13,24.0,62.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:27+00:00,2026-12-10 00:16:27,coil_on_haze,waste_burning,96.0,142.0,164.0,174.06,0.0,91.1,24.1,62.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:32+00:00,2026-12-10 00:16:32,coil_on_haze,waste_burning,97.0,142.0,164.0,173.73,0.0,85.82,24.1,61.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:42+00:00,2026-12-10 00:16:42,coil_on_haze,waste_burning,97.0,142.0,165.0,167.74,0.0,75.23,24.2,61.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:47+00:00,2026-12-10 00:16:47,coil_on_haze,waste_burning,97.0,142.0,165.0,163.87,0.0,71.23,24.2,61.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:52+00:00,2026-12-10 00:16:52,coil_on_haze,waste_burning,97.0,143.0,165.0,161.65,0.0,68.24,24.2,62.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:16:57+00:00,2026-12-10 00:16:57,coil_on_haze,waste_burning,99.0,145.0,166.0,159.68,0.0,65.8,24.3,62.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:02+00:00,2026-12-10 00:17:02,coil_on_haze,waste_burning,99.0,145.0,166.0,157.88,0.0,63.98,24.4,62.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:07+00:00,2026-12-10 00:17:07,coil_on_haze,waste_burning,98.0,145.0,166.0,154.91,0.0,61.86,24.4,63.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:12+00:00,2026-12-10 00:17:12,coil_on_haze,waste_burning,98.0,144.0,165.0,151.75,0.0,59.89,24.4,62.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:17+00:00,2026-12-10 00:17:17,coil_on_haze,waste_burning,98.0,143.0,164.0,148.68,0.0,58.36,24.5,62.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:22+00:00,2026-12-10 00:17:22,coil_on_haze,waste_burning,98.0,145.0,166.0,146.26,0.0,57.08,24.6,62.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:32+00:00,2026-12-10 00:17:32,coil_on_haze,waste_burning,100.0,145.0,166.0,138.62,0.0,54.44,24.7,62.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:37+00:00,2026-12-10 00:17:37,coil_on_haze,waste_burning,100.0,145.0,166.0,134.53,0.0,53.26,24.7,62.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:48+00:00,2026-12-10 00:17:48,coil_on_haze,waste_burning,99.0,144.0,166.0,127.45,0.0,51.82,24.9,62.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:17:53+00:00,2026-12-10 00:17:53,coil_on_haze,waste_burning,101.0,146.0,169.0,124.46,0.0,51.12,24.9,61.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:18:09+00:00,2026-12-10 00:18:09,coil_on_haze,waste_burning,99.0,142.0,163.0,114.6,0.0,48.52,25.1,60.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:18:20+00:00,2026-12-10 00:18:20,coil_on_haze,waste_burning,97.0,141.0,160.0,109.75,0.0,46.57,25.2,60.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:18:32+00:00,2026-12-10 00:18:32,coil_on_haze,waste_burning,97.0,142.0,161.0,105.25,0.0,45.74,25.2,60.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:18:37+00:00,2026-12-10 00:18:37,coil_on_haze,waste_burning,98.0,143.0,164.0,102.81,0.0,44.62,25.3,60.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:18:42+00:00,2026-12-10 00:18:42,coil_on_haze,waste_burning,99.0,144.0,164.0,100.67,0.0,43.71,25.4,60.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:18:47+00:00,2026-12-10 00:18:47,coil_on_haze,waste_burning,98.0,144.0,164.0,98.75,0.0,42.85,25.5,59.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:19:03+00:00,2026-12-10 00:19:03,coil_on_haze,waste_burning,100.0,145.0,165.0,93.91,0.0,40.76,25.7,58.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:19:49+00:00,2026-12-10 00:19:49,coil_on_haze,waste_burning,100.0,145.0,164.0,82.25,0.0,37.0,25.7,58.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:19:52+00:00,2026-12-10 00:19:52,coil_on_haze,waste_burning,100.0,145.0,165.0,82.06,0.0,36.88,25.7,58.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:19:53+00:00,2026-12-10 00:19:53,coil_on_haze,waste_burning,100.0,145.0,165.0,81.67,0.0,36.91,26.2,59.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:19:56+00:00,2026-12-10 00:19:56,coil_on_haze,waste_burning,101.0,145.0,165.0,80.32,0.0,36.87,26.2,59.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:19:57+00:00,2026-12-10 00:19:57,coil_on_haze,waste_burning,100.0,145.0,165.0,80.86,0.0,37.09,26.2,59.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:19:59+00:00,2026-12-10 00:19:59,coil_on_haze,waste_burning,100.0,145.0,165.0,81.58,0.0,37.19,26.3,58.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:01+00:00,2026-12-10 00:20:01,coil_on_haze,waste_burning,100.0,145.0,166.0,81.81,0.0,37.39,26.3,59.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:03+00:00,2026-12-10 00:20:03,coil_on_haze,waste_burning,100.0,145.0,166.0,82.11,0.0,37.36,26.3,59.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:05+00:00,2026-12-10 00:20:05,coil_on_haze,waste_burning,100.0,145.0,166.0,82.27,0.0,37.46,26.3,58.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:07+00:00,2026-12-10 00:20:07,coil_on_haze,waste_burning,101.0,145.0,166.0,82.83,0.0,37.65,26.4,58.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:09+00:00,2026-12-10 00:20:09,coil_on_haze,waste_burning,101.0,145.0,167.0,83.0,0.0,38.05,26.4,58.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:11+00:00,2026-12-10 00:20:11,coil_on_haze,waste_burning,101.0,145.0,167.0,83.37,0.0,38.35,26.4,58.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:13+00:00,2026-12-10 00:20:13,coil_on_haze,waste_burning,101.0,145.0,166.0,83.4,0.0,38.39,26.4,58.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:15+00:00,2026-12-10 00:20:15,coil_on_haze,waste_burning,101.0,145.0,165.0,83.62,0.0,38.67,26.5,58.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:17+00:00,2026-12-10 00:20:17,coil_on_haze,waste_burning,101.0,145.0,165.0,83.65,0.0,38.69,26.5,58.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:19+00:00,2026-12-10 00:20:19,coil_on_haze,waste_burning,101.0,145.0,165.0,83.74,0.0,38.7,26.5,58.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:21+00:00,2026-12-10 00:20:21,coil_on_haze,waste_burning,100.0,146.0,167.0,83.62,0.0,38.46,26.5,58.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:23+00:00,2026-12-10 00:20:23,coil_on_haze,waste_burning,101.0,147.0,169.0,83.52,0.0,38.47,26.5,58.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:25+00:00,2026-12-10 00:20:25,coil_on_haze,waste_burning,101.0,148.0,172.0,83.02,0.0,38.17,26.6,58.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:27+00:00,2026-12-10 00:20:27,coil_on_haze,waste_burning,101.0,149.0,173.0,82.7,0.0,38.0,26.6,58.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:29+00:00,2026-12-10 00:20:29,coil_on_haze,waste_burning,101.0,149.0,174.0,82.53,0.0,37.69,26.6,58.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:31+00:00,2026-12-10 00:20:31,coil_on_haze,waste_burning,101.0,150.0,175.0,82.27,0.0,37.52,26.6,57.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:33+00:00,2026-12-10 00:20:33,coil_on_haze,waste_burning,101.0,150.0,175.0,82.33,0.0,37.2,26.7,57.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:35+00:00,2026-12-10 00:20:35,coil_on_haze,waste_burning,101.0,150.0,175.0,82.25,0.0,37.09,26.7,57.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:37+00:00,2026-12-10 00:20:37,coil_on_haze,waste_burning,102.0,150.0,175.0,81.06,0.0,36.57,26.7,57.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:39+00:00,2026-12-10 00:20:39,coil_on_haze,waste_burning,102.0,150.0,175.0,81.42,0.0,36.61,26.7,57.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:41+00:00,2026-12-10 00:20:41,coil_on_haze,waste_burning,102.0,150.0,173.0,81.63,0.0,36.65,26.7,57.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:43+00:00,2026-12-10 00:20:43,coil_on_haze,waste_burning,102.0,149.0,172.0,81.35,0.0,36.8,26.7,57.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:48+00:00,2026-12-10 00:20:48,coil_on_haze,waste_burning,101.0,146.0,167.0,79.88,0.0,36.85,26.8,57.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:50+00:00,2026-12-10 00:20:50,coil_on_haze,waste_burning,101.0,146.0,167.0,78.6,0.0,36.7,26.8,57.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:52+00:00,2026-12-10 00:20:52,coil_on_haze,waste_burning,101.0,146.0,167.0,78.76,0.0,36.84,26.8,57.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:54+00:00,2026-12-10 00:20:54,coil_on_haze,waste_burning,102.0,146.0,167.0,78.7,0.0,37.0,26.8,57.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:56+00:00,2026-12-10 00:20:56,coil_on_haze,waste_burning,102.0,147.0,169.0,78.9,0.0,37.0,26.9,57.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:20:58+00:00,2026-12-10 00:20:58,coil_on_haze,waste_burning,103.0,148.0,171.0,78.74,0.0,37.0,26.9,57.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:00+00:00,2026-12-10 00:21:00,coil_on_haze,waste_burning,103.0,149.0,172.0,78.99,0.0,37.25,26.9,57.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:02+00:00,2026-12-10 00:21:02,coil_on_haze,waste_burning,104.0,149.0,172.0,78.8,0.0,37.38,26.9,56.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:04+00:00,2026-12-10 00:21:04,coil_on_haze,waste_burning,104.0,150.0,173.0,79.48,0.0,37.66,27.0,56.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:06+00:00,2026-12-10 00:21:06,coil_on_haze,waste_burning,104.0,151.0,174.0,80.05,0.0,37.62,27.0,56.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:08+00:00,2026-12-10 00:21:08,coil_on_haze,waste_burning,104.0,151.0,175.0,80.97,0.0,37.65,27.0,56.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:18+00:00,2026-12-10 00:21:18,coil_on_haze,waste_burning,103.0,151.0,174.0,80.79,0.0,37.24,27.0,56.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:20+00:00,2026-12-10 00:21:20,coil_on_haze,waste_burning,103.0,150.0,174.0,81.28,0.0,36.93,27.1,56.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:34+00:00,2026-12-10 00:21:34,coil_on_haze,waste_burning,99.0,147.0,167.0,80.0,0.0,46.5,27.1,56.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:39+00:00,2026-12-10 00:21:39,coil_on_haze,waste_burning,100.0,147.0,166.0,73.75,0.0,43.5,27.1,56.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:44+00:00,2026-12-10 00:21:44,coil_on_haze,waste_burning,99.0,141.0,159.0,66.19,0.0,39.13,27.2,56.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:21:49+00:00,2026-12-10 00:21:49,coil_on_haze,waste_burning,96.0,137.0,155.0,59.2,0.0,34.66,27.2,56.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:22:05+00:00,2026-12-10 00:22:05,coil_on_haze,waste_burning,95.0,136.0,155.0,52.53,0.0,29.8,27.3,56.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:22:07+00:00,2026-12-10 00:22:07,coil_on_haze,waste_burning,95.0,136.0,154.0,47.33,0.0,25.92,27.4,56.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:22:09+00:00,2026-12-10 00:22:09,coil_on_haze,waste_burning,95.0,135.0,154.0,43.69,0.0,22.87,27.4,56.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:22:11+00:00,2026-12-10 00:22:11,coil_on_haze,waste_burning,94.0,135.0,154.0,41.08,0.0,20.34,27.4,56.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:22:13+00:00,2026-12-10 00:22:13,coil_on_haze,waste_burning,94.0,135.0,154.0,39.31,0.0,18.7,27.5,56.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:30+00:00,2026-12-10 00:24:30,box_closing,excluded,102.0,141.0,158.0,32.25,0.0,3.25,29.2,52.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:32+00:00,2026-12-10 00:24:32,box_closing,excluded,103.0,142.0,159.0,31.56,0.0,3.31,29.2,52.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:34+00:00,2026-12-10 00:24:34,box_closing,excluded,103.0,145.0,162.0,31.11,0.0,3.23,29.3,52.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:36+00:00,2026-12-10 00:24:36,box_closing,excluded,103.0,146.0,164.0,31.08,0.0,3.43,29.3,52.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:38+00:00,2026-12-10 00:24:38,box_closing,excluded,103.0,147.0,165.0,30.75,0.0,3.51,29.3,52.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:40+00:00,2026-12-10 00:24:40,box_closing,excluded,103.0,147.0,165.0,30.31,0.0,3.38,29.4,52.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:42+00:00,2026-12-10 00:24:42,box_closing,excluded,103.0,147.0,166.0,30.8,0.0,3.22,29.4,52.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:44+00:00,2026-12-10 00:24:44,box_closing,excluded,103.0,147.0,166.0,31.1,0.0,3.29,29.4,51.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:46+00:00,2026-12-10 00:24:46,box_closing,excluded,102.0,147.0,166.0,31.26,0.0,3.22,29.4,52.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:48+00:00,2026-12-10 00:24:48,box_closing,excluded,102.0,147.0,166.0,31.2,0.0,3.29,29.5,52.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:50+00:00,2026-12-10 00:24:50,box_closing,excluded,102.0,147.0,166.0,31.4,0.0,3.28,29.5,52.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:52+00:00,2026-12-10 00:24:52,box_closing,excluded,102.0,147.0,166.0,31.3,0.0,3.33,29.5,52.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:54+00:00,2026-12-10 00:24:54,box_closing,excluded,101.0,146.0,166.0,31.41,0.0,3.5,29.5,52.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:56+00:00,2026-12-10 00:24:56,box_closing,excluded,100.0,145.0,165.0,31.62,0.0,3.5,29.5,52.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:24:58+00:00,2026-12-10 00:24:58,box_closing,excluded,100.0,144.0,164.0,32.15,0.0,3.63,29.5,52.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:00+00:00,2026-12-10 00:25:00,box_closing,excluded,98.0,142.0,161.0,32.93,0.0,3.78,29.5,52.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:02+00:00,2026-12-10 00:25:02,box_closing,excluded,97.0,140.0,159.0,33.57,0.0,4.02,29.5,52.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:04+00:00,2026-12-10 00:25:04,box_closing,excluded,95.0,137.0,155.0,34.43,0.0,4.21,29.6,53.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:06+00:00,2026-12-10 00:25:06,box_closing,excluded,94.0,134.0,151.0,34.88,0.0,4.34,29.6,53.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:08+00:00,2026-12-10 00:25:08,box_closing,excluded,92.0,131.0,147.0,35.22,0.0,4.44,29.6,53.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:10+00:00,2026-12-10 00:25:10,box_closing,excluded,89.0,128.0,144.0,35.48,0.0,4.58,29.6,53.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:20+00:00,2026-12-10 00:25:20,box_closing,excluded,80.0,116.0,134.0,35.67,0.0,4.62,29.7,53.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:32+00:00,2026-12-10 00:25:32,box_closing,excluded,73.0,106.0,122.0,36.07,0.0,4.41,29.9,54.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:34+00:00,2026-12-10 00:25:34,box_closing,excluded,72.0,105.0,120.0,36.99,0.0,4.55,30.2,55.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:44+00:00,2026-12-10 00:25:44,box_closing,excluded,66.0,94.0,106.0,37.43,0.0,4.42,30.2,55.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:49+00:00,2026-12-10 00:25:49,box_closing,excluded,64.0,91.0,103.0,38.63,0.0,4.75,30.6,55.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:25:58+00:00,2026-12-10 00:25:58,box_closing,excluded,58.0,85.0,96.0,39.16,0.0,4.81,30.7,55.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:08+00:00,2026-12-10 00:26:08,box_closing,excluded,54.0,79.0,87.0,39.75,0.0,4.73,31.0,55.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:11+00:00,2026-12-10 00:26:11,box_closing,excluded,52.0,77.0,85.0,40.37,0.0,4.43,31.3,55.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:12+00:00,2026-12-10 00:26:12,box_closing,excluded,52.0,76.0,85.0,40.84,0.0,4.07,31.3,55.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:14+00:00,2026-12-10 00:26:14,box_closing,excluded,52.0,75.0,83.0,41.19,0.0,3.99,31.4,55.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:16+00:00,2026-12-10 00:26:16,box_closing,excluded,51.0,74.0,82.0,41.65,0.0,3.99,31.5,55.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:18+00:00,2026-12-10 00:26:18,box_closing,excluded,51.0,73.0,81.0,42.11,0.0,3.99,31.6,55.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:20+00:00,2026-12-10 00:26:20,box_closing,excluded,50.0,72.0,80.0,42.46,0.0,3.93,31.6,55.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:22+00:00,2026-12-10 00:26:22,box_closing,excluded,49.0,70.0,79.0,42.72,0.0,3.89,31.7,55.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:24+00:00,2026-12-10 00:26:24,box_closing,excluded,48.0,68.0,78.0,42.98,0.0,3.92,31.8,55.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:26+00:00,2026-12-10 00:26:26,box_closing,excluded,47.0,67.0,77.0,43.48,0.0,4.06,31.8,55.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:28+00:00,2026-12-10 00:26:28,box_closing,excluded,46.0,66.0,76.0,43.67,0.0,4.05,31.9,55.2,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:30+00:00,2026-12-10 00:26:30,box_closing,excluded,46.0,66.0,75.0,43.94,0.0,4.1,32.0,55.1,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:32+00:00,2026-12-10 00:26:32,box_closing,excluded,46.0,64.0,74.0,44.08,0.0,4.07,32.0,55.1,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:34+00:00,2026-12-10 00:26:34,box_closing,excluded,45.0,63.0,74.0,44.12,0.0,4.05,32.1,55.0,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:36+00:00,2026-12-10 00:26:36,box_closing,excluded,44.0,62.0,73.0,44.28,0.0,4.1,32.2,54.9,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:38+00:00,2026-12-10 00:26:38,box_closing,excluded,43.0,62.0,73.0,44.65,0.0,4.2,32.2,54.9,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:40+00:00,2026-12-10 00:26:40,box_closing,excluded,43.0,61.0,72.0,44.86,0.0,4.09,32.3,54.8,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:42+00:00,2026-12-10 00:26:42,box_closing,excluded,42.0,61.0,71.0,45.21,0.0,4.07,32.3,54.8,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:44+00:00,2026-12-10 00:26:44,box_closing,excluded,42.0,60.0,71.0,45.34,0.0,4.11,32.4,54.7,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:46+00:00,2026-12-10 00:26:46,box_closing,excluded,41.0,58.0,69.0,45.51,0.0,4.15,32.5,54.6,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:48+00:00,2026-12-10 00:26:48,box_closing,excluded,40.0,57.0,68.0,45.63,0.0,4.24,32.5,54.5,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:50+00:00,2026-12-10 00:26:50,box_closing,excluded,39.0,55.0,67.0,45.85,0.0,4.24,32.6,54.5,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:52+00:00,2026-12-10 00:26:52,box_closing,excluded,39.0,54.0,66.0,46.07,0.0,4.18,32.7,54.4,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:54+00:00,2026-12-10 00:26:54,box_closing,excluded,38.0,54.0,66.0,46.31,0.0,4.13,32.7,54.3,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:26:56+00:00,2026-12-10 00:26:56,box_closing,excluded,38.0,53.0,65.0,46.42,0.0,4.1,32.8,54.3,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:26:58+00:00,2026-12-10 00:26:58,box_closing,excluded,38.0,53.0,65.0,46.56,0.0,4.08,32.8,54.2,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:00+00:00,2026-12-10 00:27:00,box_closing,excluded,38.0,53.0,65.0,46.67,0.0,4.06,32.9,54.1,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:02+00:00,2026-12-10 00:27:02,box_closing,excluded,38.0,53.0,64.0,46.94,0.0,4.11,33.0,54.1,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:04+00:00,2026-12-10 00:27:04,box_closing,excluded,37.0,53.0,64.0,47.02,0.0,4.14,33.0,54.0,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:06+00:00,2026-12-10 00:27:06,box_closing,excluded,36.0,52.0,64.0,47.01,0.0,4.17,33.1,53.9,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:08+00:00,2026-12-10 00:27:08,box_closing,excluded,36.0,52.0,63.0,47.14,0.0,4.19,33.1,53.9,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:10+00:00,2026-12-10 00:27:10,box_closing,excluded,35.0,51.0,63.0,47.35,0.0,4.14,33.2,53.8,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:12+00:00,2026-12-10 00:27:12,box_closing,excluded,34.0,50.0,62.0,47.58,0.0,4.11,33.3,53.7,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:14+00:00,2026-12-10 00:27:14,box_closing,excluded,34.0,50.0,61.0,47.74,0.0,4.02,33.3,53.6,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:16+00:00,2026-12-10 00:27:16,box_closing,excluded,34.0,50.0,61.0,47.87,0.0,4.08,33.4,53.6,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:18+00:00,2026-12-10 00:27:18,box_closing,excluded,34.0,50.0,60.0,48.09,0.0,4.06,33.4,53.5,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:20+00:00,2026-12-10 00:27:20,box_closing,excluded,34.0,49.0,60.0,48.19,0.0,4.1,33.5,53.4,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:22+00:00,2026-12-10 00:27:22,box_closing,excluded,33.0,48.0,59.0,48.39,0.0,4.14,33.5,53.4,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:24+00:00,2026-12-10 00:27:24,box_closing,excluded,33.0,48.0,58.0,48.42,0.0,4.17,33.6,53.4,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:26+00:00,2026-12-10 00:27:26,box_closing,excluded,33.0,47.0,58.0,48.63,0.0,4.13,33.7,53.2,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:28+00:00,2026-12-10 00:27:28,box_closing,excluded,32.0,47.0,57.0,48.66,0.0,4.09,33.7,53.2,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:30+00:00,2026-12-10 00:27:30,box_closing,excluded,32.0,46.0,57.0,48.74,0.0,4.13,33.8,53.1,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:32+00:00,2026-12-10 00:27:32,box_closing,excluded,31.0,46.0,56.0,48.81,0.0,4.1,33.8,53.0,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:34+00:00,2026-12-10 00:27:34,box_closing,excluded,31.0,46.0,56.0,48.98,0.0,4.01,33.9,53.0,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:36+00:00,2026-12-10 00:27:36,box_closing,excluded,31.0,45.0,55.0,49.11,0.0,4.01,33.9,52.9,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:38+00:00,2026-12-10 00:27:38,box_closing,excluded,31.0,45.0,55.0,49.58,0.0,4.01,34.0,52.8,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:40+00:00,2026-12-10 00:27:40,box_closing,excluded,31.0,44.0,54.0,49.94,0.0,4.38,34.0,52.8,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:43+00:00,2026-12-10 00:27:43,box_closing,excluded,31.0,44.0,54.0,49.89,0.0,4.66,34.1,52.7,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:46+00:00,2026-12-10 00:27:46,box_closing,excluded,30.0,44.0,53.0,49.86,0.0,4.81,34.2,52.6,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:27:47+00:00,2026-12-10 00:27:47,box_closing,excluded,30.0,44.0,53.0,49.64,0.0,4.92,34.2,52.6,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:27:48+00:00,2026-12-10 00:27:48,box_closing,excluded,30.0,44.0,53.0,49.61,0.0,4.88,34.2,52.5,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:27:54+00:00,2026-12-10 00:27:54,box_closing,excluded,29.0,42.0,50.0,49.64,0.0,4.97,34.3,52.4,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:27:56+00:00,2026-12-10 00:27:56,box_closing,excluded,28.0,41.0,49.0,49.61,0.0,4.98,34.4,52.3,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:00+00:00,2026-12-10 00:28:00,box_closing,excluded,28.0,41.0,49.0,49.58,0.0,4.67,34.5,52.2,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:02+00:00,2026-12-10 00:28:02,box_closing,excluded,28.0,41.0,49.0,50.0,0.0,4.63,34.5,52.2,clean.csv; regional haze + waste burn.csv
+2026-12-09T18:28:04+00:00,2026-12-10 00:28:04,box_closing,excluded,28.0,41.0,49.0,50.25,0.0,4.78,34.6,52.0,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:06+00:00,2026-12-10 00:28:06,box_closing,excluded,28.0,41.0,49.0,50.56,0.0,4.78,34.6,52.0,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:17+00:00,2026-12-10 00:28:17,box_closing,excluded,26.0,39.0,46.0,50.48,0.0,4.83,34.7,51.9,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:24+00:00,2026-12-10 00:28:24,box_closing,excluded,25.0,37.0,44.0,50.42,0.0,4.87,34.9,51.6,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:27+00:00,2026-12-10 00:28:27,box_closing,excluded,25.0,36.0,43.0,50.44,0.0,4.78,35.1,51.3,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:29+00:00,2026-12-10 00:28:29,box_closing,excluded,25.0,35.0,42.0,50.4,0.0,4.77,35.2,51.2,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:31+00:00,2026-12-10 00:28:31,box_closing,excluded,25.0,35.0,42.0,50.42,0.0,4.64,35.2,51.2,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:37+00:00,2026-12-10 00:28:37,box_closing,excluded,24.0,34.0,40.0,50.5,0.0,4.61,35.2,51.1,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:39+00:00,2026-12-10 00:28:39,box_closing,excluded,24.0,34.0,40.0,50.88,0.0,4.64,35.2,51.1,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:41+00:00,2026-12-10 00:28:41,box_closing,excluded,24.0,34.0,40.0,50.97,0.0,4.61,35.4,50.9,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:43+00:00,2026-12-10 00:28:43,box_closing,excluded,24.0,34.0,40.0,51.04,0.0,4.71,35.4,50.9,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:45+00:00,2026-12-10 00:28:45,box_closing,excluded,23.0,34.0,40.0,51.09,0.0,4.65,35.5,50.7,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:28:55+00:00,2026-12-10 00:28:55,box_closing,excluded,23.0,33.0,39.0,51.07,0.0,4.12,35.6,50.6,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:01+00:00,2026-12-10 00:29:01,box_closing,excluded,22.0,32.0,37.0,51.61,0.0,4.27,35.8,50.3,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:06+00:00,2026-12-10 00:29:06,box_closing,excluded,22.0,30.0,35.0,51.96,0.0,4.33,35.9,50.1,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:11+00:00,2026-12-10 00:29:11,box_closing,excluded,21.0,30.0,35.0,52.22,0.0,4.37,36.0,50.0,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:16+00:00,2026-12-10 00:29:16,box_closing,excluded,21.0,30.0,35.0,52.54,0.0,4.4,36.1,49.8,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:21+00:00,2026-12-10 00:29:21,box_closing,excluded,20.0,29.0,34.0,52.72,0.0,4.43,36.2,49.7,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:26+00:00,2026-12-10 00:29:26,box_closing,excluded,20.0,28.0,32.0,52.79,0.0,4.38,36.3,49.5,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:31+00:00,2026-12-10 00:29:31,box_closing,excluded,19.0,27.0,32.0,52.84,0.0,4.48,36.4,49.3,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:37+00:00,2026-12-10 00:29:37,box_closing,excluded,19.0,27.0,31.0,53.07,0.0,4.36,36.6,49.2,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:42+00:00,2026-12-10 00:29:42,box_closing,excluded,19.0,27.0,30.0,53.24,0.0,4.39,36.6,49.0,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:47+00:00,2026-12-10 00:29:47,box_closing,excluded,19.0,27.0,30.0,53.43,0.0,4.36,36.7,48.9,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:52+00:00,2026-12-10 00:29:52,box_closing,excluded,18.0,26.0,29.0,53.63,0.0,4.27,36.8,48.7,clean.csv; humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:29:57+00:00,2026-12-10 00:29:57,box_closing,excluded,18.0,25.0,28.0,54.04,0.0,4.26,36.9,48.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:02+00:00,2026-12-10 00:30:02,closed_box,clean,18.0,25.0,28.0,54.34,0.0,4.32,37.0,48.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:08+00:00,2026-12-10 00:30:08,closed_box,clean,18.0,25.0,29.0,53.94,0.0,4.24,37.1,48.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:13+00:00,2026-12-10 00:30:13,closed_box,clean,18.0,25.0,29.0,54.71,0.0,4.24,37.2,48.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:18+00:00,2026-12-10 00:30:18,closed_box,clean,18.0,25.0,29.0,54.72,0.0,4.25,37.3,48.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:23+00:00,2026-12-10 00:30:23,closed_box,clean,18.0,25.0,28.0,55.04,0.0,4.25,37.4,47.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:28+00:00,2026-12-10 00:30:28,closed_box,clean,17.0,25.0,27.0,55.22,0.0,4.18,37.5,47.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:33+00:00,2026-12-10 00:30:33,closed_box,clean,17.0,24.0,27.0,55.41,0.0,4.14,37.6,47.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:38+00:00,2026-12-10 00:30:38,closed_box,clean,17.0,24.0,27.0,55.62,0.0,4.23,37.7,47.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:54+00:00,2026-12-10 00:30:54,closed_box,clean,16.0,23.0,25.0,55.4,0.0,3.8,37.8,47.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:30:58+00:00,2026-12-10 00:30:58,closed_box,clean,16.0,23.0,25.0,55.24,0.0,3.85,38.0,47.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:31:00+00:00,2026-12-10 00:31:00,closed_box,clean,16.0,23.0,25.0,55.68,0.0,3.89,38.1,46.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:31:09+00:00,2026-12-10 00:31:09,closed_box,clean,15.0,23.0,25.0,55.51,0.0,3.98,38.1,46.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:31:19+00:00,2026-12-10 00:31:19,closed_box,clean,14.0,21.0,23.0,55.26,0.0,3.67,38.3,46.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:31:37+00:00,2026-12-10 00:31:37,closed_box,clean,15.0,21.0,22.0,55.38,0.0,3.69,38.4,46.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:31:42+00:00,2026-12-10 00:31:42,closed_box,clean,14.0,20.0,22.0,55.54,0.0,3.83,38.7,46.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:31:47+00:00,2026-12-10 00:31:47,closed_box,clean,14.0,19.0,21.0,56.15,0.0,3.87,38.8,45.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:31:52+00:00,2026-12-10 00:31:52,closed_box,clean,14.0,19.0,21.0,56.61,0.0,3.9,38.8,45.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:32:13+00:00,2026-12-10 00:32:13,closed_box,clean,14.0,19.0,21.0,56.34,0.0,3.37,38.9,45.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:32:19+00:00,2026-12-10 00:32:19,closed_box,clean,14.0,20.0,22.0,56.63,0.0,3.46,39.2,45.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:32:25+00:00,2026-12-10 00:32:25,closed_box,clean,13.0,20.0,22.0,56.91,0.0,3.6,39.3,45.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:32:30+00:00,2026-12-10 00:32:30,closed_box,clean,13.0,19.0,21.0,56.99,0.0,3.7,39.4,45.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:32:35+00:00,2026-12-10 00:32:35,closed_box,clean,13.0,19.0,20.0,57.31,0.0,3.71,39.4,44.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:34:38+00:00,2026-12-10 00:34:38,closed_box,clean,12.0,17.0,18.0,56.98,0.0,3.1,39.5,44.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:34:43+00:00,2026-12-10 00:34:43,closed_box,clean,12.0,16.0,17.0,57.05,0.0,2.7,40.9,42.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:34:48+00:00,2026-12-10 00:34:48,closed_box,clean,12.0,16.0,17.0,57.41,0.0,2.27,40.9,42.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:34:53+00:00,2026-12-10 00:34:53,closed_box,clean,12.0,16.0,18.0,58.31,0.0,2.64,41.0,42.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:34:58+00:00,2026-12-10 00:34:58,closed_box,clean,12.0,16.0,17.0,58.17,0.0,2.36,41.1,42.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:04+00:00,2026-12-10 00:35:04,closed_box,clean,12.0,16.0,17.0,58.31,0.0,2.14,41.1,42.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:09+00:00,2026-12-10 00:35:09,closed_box,clean,12.0,16.0,17.0,59.24,0.0,2.54,41.2,42.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:14+00:00,2026-12-10 00:35:14,closed_box,clean,12.0,16.0,17.0,58.99,0.0,2.28,41.2,42.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:19+00:00,2026-12-10 00:35:19,closed_box,clean,12.0,16.0,17.0,58.62,0.0,2.09,41.3,42.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:28+00:00,2026-12-10 00:35:28,closed_box,clean,12.0,17.0,18.0,58.59,0.0,2.13,41.3,42.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:39+00:00,2026-12-10 00:35:39,closed_box,clean,12.0,17.0,18.0,57.88,0.0,2.16,41.4,42.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:44+00:00,2026-12-10 00:35:44,closed_box,clean,12.0,17.0,18.0,57.53,0.0,1.87,41.5,41.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:50+00:00,2026-12-10 00:35:50,closed_box,clean,12.0,16.0,18.0,58.28,0.0,2.34,41.6,41.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:35:55+00:00,2026-12-10 00:35:55,closed_box,clean,12.0,16.0,17.0,58.89,0.0,2.75,41.6,41.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:00+00:00,2026-12-10 00:36:00,closed_box,clean,12.0,16.0,18.0,59.55,0.0,3.0,41.7,41.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:05+00:00,2026-12-10 00:36:05,closed_box,clean,12.0,17.0,18.0,59.85,0.0,3.19,41.7,41.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:10+00:00,2026-12-10 00:36:10,closed_box,clean,12.0,17.0,18.0,59.82,0.0,3.33,41.8,41.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:15+00:00,2026-12-10 00:36:15,closed_box,clean,12.0,16.0,17.0,59.24,0.0,2.75,41.8,41.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:21+00:00,2026-12-10 00:36:21,closed_box,clean,12.0,17.0,18.0,59.56,0.0,2.87,41.8,41.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:26+00:00,2026-12-10 00:36:26,closed_box,clean,12.0,17.0,18.0,59.85,0.0,3.03,41.9,41.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:31+00:00,2026-12-10 00:36:31,closed_box,clean,13.0,17.0,18.0,59.89,0.0,3.15,42.0,41.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:36+00:00,2026-12-10 00:36:36,closed_box,clean,12.0,17.0,18.0,59.92,0.0,3.17,42.0,41.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:41+00:00,2026-12-10 00:36:41,closed_box,clean,12.0,17.0,18.0,59.88,0.0,3.25,42.0,41.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:46+00:00,2026-12-10 00:36:46,closed_box,clean,12.0,17.0,18.0,59.91,0.0,3.25,42.1,41.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:51+00:00,2026-12-10 00:36:51,closed_box,clean,11.0,17.0,18.0,59.99,0.0,3.25,42.1,41.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:36:57+00:00,2026-12-10 00:36:57,closed_box,clean,11.0,17.0,18.0,59.99,0.0,3.06,42.2,41.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:02+00:00,2026-12-10 00:37:02,closed_box,clean,12.0,17.0,18.0,60.06,0.0,3.24,42.2,40.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:07+00:00,2026-12-10 00:37:07,closed_box,clean,12.0,17.0,18.0,60.17,0.0,3.36,42.2,40.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:12+00:00,2026-12-10 00:37:12,closed_box,clean,12.0,17.0,18.0,60.19,0.0,3.15,42.3,40.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:17+00:00,2026-12-10 00:37:17,closed_box,clean,11.0,17.0,18.0,60.14,0.0,3.24,42.3,40.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:22+00:00,2026-12-10 00:37:22,closed_box,clean,11.0,17.0,18.0,60.11,0.0,3.24,42.4,40.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:27+00:00,2026-12-10 00:37:27,closed_box,clean,12.0,17.0,18.0,59.95,0.0,3.3,42.4,40.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:33+00:00,2026-12-10 00:37:33,closed_box,clean,12.0,17.0,19.0,59.72,0.0,3.1,42.5,40.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:38+00:00,2026-12-10 00:37:38,closed_box,clean,12.0,17.0,19.0,59.85,0.0,3.2,42.5,40.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:43+00:00,2026-12-10 00:37:43,closed_box,clean,12.0,17.0,19.0,59.82,0.0,3.28,42.5,40.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:48+00:00,2026-12-10 00:37:48,closed_box,clean,12.0,17.0,18.0,59.87,0.0,3.27,42.6,40.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:53+00:00,2026-12-10 00:37:53,closed_box,clean,12.0,17.0,18.0,59.96,0.0,3.14,42.6,40.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:37:58+00:00,2026-12-10 00:37:58,closed_box,clean,12.0,17.0,19.0,60.04,0.0,3.17,42.7,40.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:03+00:00,2026-12-10 00:38:03,closed_box,clean,11.0,16.0,18.0,60.03,0.0,3.19,42.7,40.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:09+00:00,2026-12-10 00:38:09,closed_box,clean,11.0,15.0,17.0,60.08,0.0,3.27,42.8,40.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:18+00:00,2026-12-10 00:38:18,closed_box,clean,11.0,16.0,17.0,59.62,0.0,3.07,42.8,40.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:33+00:00,2026-12-10 00:38:33,closed_box,clean,12.0,16.0,17.0,59.16,0.0,2.87,42.8,40.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:38+00:00,2026-12-10 00:38:38,closed_box,clean,11.0,16.0,17.0,59.3,0.0,3.03,42.9,39.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:43+00:00,2026-12-10 00:38:43,closed_box,clean,12.0,17.0,18.0,59.42,0.0,3.14,43.0,39.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:49+00:00,2026-12-10 00:38:49,closed_box,clean,12.0,17.0,18.0,59.56,0.0,3.11,43.0,39.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:54+00:00,2026-12-10 00:38:54,closed_box,clean,12.0,17.0,19.0,59.61,0.0,3.14,43.1,39.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:38:59+00:00,2026-12-10 00:38:59,closed_box,clean,12.0,17.0,19.0,59.71,0.0,2.8,43.1,39.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:39:04+00:00,2026-12-10 00:39:04,closed_box,clean,12.0,17.0,19.0,59.72,0.0,2.91,43.1,39.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:39:09+00:00,2026-12-10 00:39:09,closed_box,clean,12.0,17.0,19.0,59.79,0.0,2.93,43.2,39.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:39:14+00:00,2026-12-10 00:39:14,closed_box,clean,12.0,17.0,19.0,59.78,0.0,2.95,43.2,39.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:39:19+00:00,2026-12-10 00:39:19,closed_box,clean,12.0,17.0,19.0,59.77,0.0,3.02,43.2,39.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:39:25+00:00,2026-12-10 00:39:25,closed_box,clean,12.0,17.0,19.0,59.64,0.0,3.02,43.3,39.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:39:30+00:00,2026-12-10 00:39:30,closed_box,clean,12.0,17.0,19.0,59.67,0.0,3.01,43.3,39.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:39:35+00:00,2026-12-10 00:39:35,closed_box,clean,12.0,17.0,19.0,59.75,0.0,3.07,43.3,39.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:41:35+00:00,2026-12-10 00:41:35,closed_box,clean,12.0,17.0,18.0,59.5,0.0,2.99,43.4,39.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:41:46+00:00,2026-12-10 00:41:46,closed_box,clean,11.0,16.0,17.0,59.38,0.0,3.12,44.1,38.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:03+00:00,2026-12-10 00:42:03,closed_box,clean,12.0,16.0,17.0,59.47,0.0,3.09,44.1,38.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:08+00:00,2026-12-10 00:42:08,closed_box,clean,12.0,17.0,18.0,60.29,0.0,3.19,44.3,38.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:10+00:00,2026-12-10 00:42:10,closed_box,clean,12.0,17.0,19.0,60.34,0.0,2.83,44.4,38.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:12+00:00,2026-12-10 00:42:12,closed_box,clean,12.0,17.0,19.0,60.57,0.0,2.75,44.4,38.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:14+00:00,2026-12-10 00:42:14,closed_box,clean,12.0,17.0,19.0,60.8,0.0,2.62,44.4,38.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:16+00:00,2026-12-10 00:42:16,closed_box,clean,12.0,17.0,18.0,60.98,0.0,2.59,44.5,38.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:18+00:00,2026-12-10 00:42:18,closed_box,clean,11.0,17.0,18.0,61.17,0.0,2.51,44.5,37.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:20+00:00,2026-12-10 00:42:20,closed_box,clean,11.0,17.0,18.0,61.5,0.0,2.44,44.6,37.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:22+00:00,2026-12-10 00:42:22,closed_box,clean,11.0,17.0,18.0,61.38,0.0,2.52,44.6,37.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:24+00:00,2026-12-10 00:42:24,closed_box,clean,11.0,17.0,18.0,61.47,0.0,2.45,44.7,37.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:26+00:00,2026-12-10 00:42:26,closed_box,clean,11.0,17.0,18.0,61.79,0.0,2.34,44.7,37.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:28+00:00,2026-12-10 00:42:28,closed_box,clean,11.0,17.0,18.0,62.03,0.0,2.32,44.7,37.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:30+00:00,2026-12-10 00:42:30,closed_box,clean,11.0,17.0,19.0,62.09,0.0,2.36,44.7,37.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:32+00:00,2026-12-10 00:42:32,closed_box,clean,12.0,17.0,19.0,62.25,0.0,2.4,44.8,37.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:34+00:00,2026-12-10 00:42:34,closed_box,clean,12.0,17.0,19.0,62.25,0.0,2.42,44.8,37.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:36+00:00,2026-12-10 00:42:36,closed_box,clean,12.0,17.0,18.0,62.25,0.0,2.44,44.8,37.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:38+00:00,2026-12-10 00:42:38,closed_box,clean,11.0,16.0,18.0,62.31,0.0,2.39,44.9,37.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:40+00:00,2026-12-10 00:42:40,closed_box,clean,11.0,16.0,18.0,62.48,0.0,2.42,44.9,37.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:42+00:00,2026-12-10 00:42:42,closed_box,clean,11.0,16.0,18.0,62.61,0.0,2.44,44.9,37.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:44+00:00,2026-12-10 00:42:44,closed_box,clean,11.0,16.0,17.0,62.59,0.0,2.52,45.0,37.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:46+00:00,2026-12-10 00:42:46,closed_box,clean,11.0,16.0,17.0,62.63,0.0,2.64,45.0,37.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:48+00:00,2026-12-10 00:42:48,closed_box,clean,11.0,16.0,17.0,62.72,0.0,2.6,45.0,37.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:50+00:00,2026-12-10 00:42:50,closed_box,clean,12.0,16.0,17.0,62.73,0.0,2.58,45.0,37.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:52+00:00,2026-12-10 00:42:52,closed_box,clean,12.0,16.0,17.0,62.67,0.0,2.62,45.1,37.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:54+00:00,2026-12-10 00:42:54,closed_box,clean,11.0,16.0,17.0,62.82,0.0,2.72,45.1,37.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:56+00:00,2026-12-10 00:42:56,closed_box,clean,11.0,16.0,17.0,62.86,0.0,2.79,45.1,37.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:42:58+00:00,2026-12-10 00:42:58,closed_box,clean,11.0,16.0,17.0,62.83,0.0,2.72,45.2,37.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:00+00:00,2026-12-10 00:43:00,closed_box,clean,11.0,15.0,17.0,62.94,0.0,2.79,45.2,37.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:02+00:00,2026-12-10 00:43:02,closed_box,clean,11.0,15.0,17.0,62.83,0.0,2.84,45.2,37.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:04+00:00,2026-12-10 00:43:04,closed_box,clean,11.0,15.0,17.0,63.0,0.0,2.82,45.2,37.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:06+00:00,2026-12-10 00:43:06,closed_box,clean,11.0,15.0,17.0,63.06,0.0,2.93,45.3,37.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:08+00:00,2026-12-10 00:43:08,closed_box,clean,11.0,15.0,17.0,63.17,0.0,2.82,45.3,37.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:10+00:00,2026-12-10 00:43:10,closed_box,clean,11.0,16.0,17.0,63.25,0.0,2.74,45.3,37.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:12+00:00,2026-12-10 00:43:12,closed_box,clean,11.0,15.0,17.0,63.25,0.0,2.68,45.3,37.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:14+00:00,2026-12-10 00:43:14,closed_box,clean,11.0,15.0,17.0,63.31,0.0,2.7,45.4,37.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:16+00:00,2026-12-10 00:43:16,closed_box,clean,10.0,15.0,17.0,63.49,0.0,2.71,45.4,37.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:18+00:00,2026-12-10 00:43:18,closed_box,clean,10.0,15.0,17.0,63.55,0.0,2.72,45.4,37.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:20+00:00,2026-12-10 00:43:20,closed_box,clean,10.0,15.0,16.0,63.6,0.0,2.79,45.4,37.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:22+00:00,2026-12-10 00:43:22,closed_box,clean,10.0,14.0,16.0,63.45,0.0,2.84,45.5,37.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:24+00:00,2026-12-10 00:43:24,closed_box,clean,10.0,14.0,16.0,63.53,0.0,2.82,45.5,37.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:26+00:00,2026-12-10 00:43:26,closed_box,clean,10.0,14.0,16.0,63.64,0.0,2.8,45.5,36.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:28+00:00,2026-12-10 00:43:28,closed_box,clean,10.0,14.0,16.0,63.8,0.0,2.79,45.5,36.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:30+00:00,2026-12-10 00:43:30,closed_box,clean,10.0,15.0,16.0,63.78,0.0,2.78,45.6,36.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:32+00:00,2026-12-10 00:43:32,closed_box,clean,10.0,15.0,16.0,63.78,0.0,2.83,45.6,36.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:34+00:00,2026-12-10 00:43:34,closed_box,clean,10.0,15.0,16.0,63.83,0.0,2.75,45.6,36.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:36+00:00,2026-12-10 00:43:36,closed_box,clean,11.0,15.0,17.0,63.94,0.0,2.81,45.6,36.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:38+00:00,2026-12-10 00:43:38,closed_box,clean,11.0,16.0,18.0,63.89,0.0,2.8,45.6,36.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:40+00:00,2026-12-10 00:43:40,closed_box,clean,11.0,16.0,18.0,63.98,0.0,2.91,45.7,36.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:42+00:00,2026-12-10 00:43:42,closed_box,clean,11.0,16.0,18.0,64.05,0.0,3.0,45.7,36.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:44+00:00,2026-12-10 00:43:44,closed_box,clean,11.0,16.0,18.0,64.04,0.0,2.93,45.7,36.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:46+00:00,2026-12-10 00:43:46,closed_box,clean,11.0,16.0,18.0,64.03,0.0,2.89,45.7,36.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:48+00:00,2026-12-10 00:43:48,closed_box,clean,11.0,16.0,18.0,64.21,0.0,3.04,45.7,36.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:50+00:00,2026-12-10 00:43:50,closed_box,clean,11.0,16.0,18.0,64.34,0.0,3.03,45.7,36.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:52+00:00,2026-12-10 00:43:52,closed_box,clean,11.0,16.0,18.0,64.26,0.0,3.02,45.8,36.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:54+00:00,2026-12-10 00:43:54,closed_box,clean,11.0,16.0,18.0,64.26,0.0,2.95,45.8,36.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:56+00:00,2026-12-10 00:43:56,closed_box,clean,11.0,16.0,18.0,64.38,0.0,3.03,45.8,36.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:43:58+00:00,2026-12-10 00:43:58,closed_box,clean,11.0,16.0,18.0,64.47,0.0,3.02,45.8,36.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:00+00:00,2026-12-10 00:44:00,closed_box,clean,11.0,16.0,18.0,64.29,0.0,2.95,45.9,36.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:02+00:00,2026-12-10 00:44:02,closed_box,clean,11.0,16.0,18.0,64.28,0.0,2.97,45.9,36.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:04+00:00,2026-12-10 00:44:04,closed_box,clean,11.0,16.0,17.0,64.09,0.0,2.97,45.9,36.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:06+00:00,2026-12-10 00:44:06,closed_box,clean,11.0,16.0,17.0,64.0,0.0,2.92,45.9,36.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:08+00:00,2026-12-10 00:44:08,closed_box,clean,11.0,16.0,17.0,63.94,0.0,2.88,45.9,36.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:10+00:00,2026-12-10 00:44:10,closed_box,clean,11.0,15.0,17.0,64.08,0.0,2.91,46.0,36.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:12+00:00,2026-12-10 00:44:12,closed_box,clean,11.0,15.0,17.0,64.0,0.0,2.93,46.0,36.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:14+00:00,2026-12-10 00:44:14,closed_box,clean,11.0,15.0,17.0,63.94,0.0,2.89,46.0,36.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:16+00:00,2026-12-10 00:44:16,closed_box,clean,11.0,15.0,17.0,63.95,0.0,2.91,46.0,36.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:18+00:00,2026-12-10 00:44:18,closed_box,clean,11.0,16.0,18.0,64.09,0.0,2.94,46.0,36.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:20+00:00,2026-12-10 00:44:20,closed_box,clean,11.0,16.0,18.0,64.0,0.0,2.83,46.0,36.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:22+00:00,2026-12-10 00:44:22,closed_box,clean,11.0,16.0,18.0,63.88,0.0,2.74,46.0,36.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:24+00:00,2026-12-10 00:44:24,closed_box,clean,11.0,16.0,18.0,63.78,0.0,2.75,46.1,36.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:26+00:00,2026-12-10 00:44:26,closed_box,clean,11.0,16.0,17.0,63.78,0.0,2.81,46.1,36.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:28+00:00,2026-12-10 00:44:28,closed_box,clean,11.0,16.0,17.0,63.83,0.0,2.79,46.1,36.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:30+00:00,2026-12-10 00:44:30,closed_box,clean,11.0,16.0,17.0,63.81,0.0,2.91,46.1,36.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:32+00:00,2026-12-10 00:44:32,closed_box,clean,11.0,15.0,17.0,63.86,0.0,2.93,46.1,36.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:34+00:00,2026-12-10 00:44:34,closed_box,clean,11.0,15.0,17.0,63.96,0.0,2.95,46.2,36.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:36+00:00,2026-12-10 00:44:36,closed_box,clean,11.0,16.0,17.0,63.97,0.0,2.9,46.2,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:38+00:00,2026-12-10 00:44:38,closed_box,clean,11.0,15.0,17.0,64.04,0.0,2.99,46.2,35.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:40+00:00,2026-12-10 00:44:40,closed_box,clean,11.0,15.0,17.0,64.03,0.0,2.87,46.2,36.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:42+00:00,2026-12-10 00:44:42,closed_box,clean,11.0,15.0,16.0,63.96,0.0,2.96,46.2,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:44+00:00,2026-12-10 00:44:44,closed_box,clean,11.0,15.0,16.0,63.91,0.0,3.16,46.2,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:46+00:00,2026-12-10 00:44:46,closed_box,clean,11.0,15.0,17.0,64.37,0.0,3.49,46.2,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:48+00:00,2026-12-10 00:44:48,closed_box,clean,11.0,15.0,17.0,63.9,0.0,3.93,46.2,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:50+00:00,2026-12-10 00:44:50,closed_box,clean,11.0,15.0,17.0,63.11,0.0,4.26,46.2,36.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:52+00:00,2026-12-10 00:44:52,closed_box,clean,11.0,15.0,16.0,62.46,0.0,4.45,46.2,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:54+00:00,2026-12-10 00:44:54,closed_box,clean,11.0,15.0,16.0,61.41,0.0,4.4,46.2,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:56+00:00,2026-12-10 00:44:56,closed_box,clean,11.0,15.0,16.0,60.12,0.0,4.24,46.2,35.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:44:58+00:00,2026-12-10 00:44:58,closed_box,clean,13.0,26.0,29.0,59.59,0.0,4.18,46.2,35.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:00+00:00,2026-12-10 00:45:00,box_opening,excluded,30.0,44.0,52.0,58.38,0.0,3.7,46.1,35.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:02+00:00,2026-12-10 00:45:02,box_opening,excluded,40.0,63.0,73.0,54.97,0.0,3.02,46.1,35.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:04+00:00,2026-12-10 00:45:04,box_opening,excluded,50.0,86.0,94.0,51.54,0.0,2.27,46.1,35.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:14+00:00,2026-12-10 00:45:14,box_opening,excluded,84.0,121.0,135.0,47.47,0.0,1.7,45.9,33.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:19+00:00,2026-12-10 00:45:19,box_opening,excluded,88.0,130.0,144.0,44.98,0.0,1.34,45.3,33.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:24+00:00,2026-12-10 00:45:24,box_opening,excluded,91.0,133.0,148.0,42.61,0.0,1.07,45.0,34.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:30+00:00,2026-12-10 00:45:30,box_opening,excluded,93.0,134.0,149.0,40.89,0.0,0.86,44.7,34.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:35+00:00,2026-12-10 00:45:35,box_opening,excluded,95.0,136.0,150.0,39.54,0.0,0.65,44.4,34.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:50+00:00,2026-12-10 00:45:50,box_opening,excluded,97.0,140.0,156.0,37.97,0.0,0.48,44.1,34.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:45:55+00:00,2026-12-10 00:45:55,box_opening,excluded,97.0,141.0,157.0,36.98,0.0,0.36,43.1,35.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:00+00:00,2026-12-10 00:46:00,room_air_A,regional_haze,98.0,142.0,158.0,36.3,0.0,0.27,42.9,35.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:02+00:00,2026-12-10 00:46:02,room_air_A,regional_haze,98.0,142.0,158.0,35.91,0.0,0.2,42.9,35.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:04+00:00,2026-12-10 00:46:04,room_air_A,regional_haze,98.0,142.0,158.0,35.12,0.0,0.15,42.6,35.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:13+00:00,2026-12-10 00:46:13,room_air_A,regional_haze,98.0,143.0,161.0,34.53,0.0,0.11,42.3,35.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:15+00:00,2026-12-10 00:46:15,room_air_A,regional_haze,98.0,144.0,161.0,34.4,0.0,0.09,42.3,35.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:17+00:00,2026-12-10 00:46:17,room_air_A,regional_haze,98.0,144.0,161.0,33.98,0.0,0.06,41.8,35.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:19+00:00,2026-12-10 00:46:19,room_air_A,regional_haze,98.0,143.0,160.0,33.99,0.0,0.05,41.6,35.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:21+00:00,2026-12-10 00:46:21,room_air_A,regional_haze,98.0,142.0,157.0,33.62,0.0,0.04,41.4,35.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:23+00:00,2026-12-10 00:46:23,room_air_A,regional_haze,98.0,141.0,157.0,33.27,0.0,0.03,41.3,35.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:25+00:00,2026-12-10 00:46:25,room_air_A,regional_haze,98.0,141.0,157.0,33.14,0.0,0.02,41.2,35.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:27+00:00,2026-12-10 00:46:27,room_air_A,regional_haze,98.0,140.0,157.0,32.86,0.0,0.02,41.0,36.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:29+00:00,2026-12-10 00:46:29,room_air_A,regional_haze,97.0,140.0,157.0,32.89,0.0,0.07,40.9,36.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:31+00:00,2026-12-10 00:46:31,room_air_A,regional_haze,97.0,140.0,157.0,32.73,0.0,0.06,40.8,36.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:33+00:00,2026-12-10 00:46:33,room_air_A,regional_haze,97.0,140.0,158.0,32.74,0.0,0.04,40.6,36.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:35+00:00,2026-12-10 00:46:35,room_air_A,regional_haze,97.0,140.0,158.0,32.8,0.0,0.03,40.5,36.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:37+00:00,2026-12-10 00:46:37,room_air_A,regional_haze,98.0,141.0,158.0,32.66,0.0,0.02,40.4,37.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:39+00:00,2026-12-10 00:46:39,room_air_A,regional_haze,99.0,141.0,158.0,32.75,0.0,0.08,40.3,37.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:41+00:00,2026-12-10 00:46:41,room_air_A,regional_haze,100.0,143.0,159.0,32.62,0.0,0.12,40.2,37.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:43+00:00,2026-12-10 00:46:43,room_air_A,regional_haze,101.0,145.0,161.0,32.28,0.0,0.09,40.1,37.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:45+00:00,2026-12-10 00:46:45,room_air_A,regional_haze,101.0,145.0,161.0,31.96,0.0,0.07,40.0,37.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:47+00:00,2026-12-10 00:46:47,room_air_A,regional_haze,101.0,146.0,162.0,31.78,0.0,0.05,39.9,37.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:49+00:00,2026-12-10 00:46:49,room_air_A,regional_haze,102.0,147.0,163.0,31.65,0.0,0.1,39.7,37.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:51+00:00,2026-12-10 00:46:51,room_air_A,regional_haze,102.0,148.0,165.0,31.55,0.0,0.08,39.7,37.8,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:53+00:00,2026-12-10 00:46:53,room_air_A,regional_haze,103.0,149.0,167.0,31.16,0.0,0.12,39.6,37.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:55+00:00,2026-12-10 00:46:55,room_air_A,regional_haze,105.0,152.0,170.0,30.81,0.0,0.09,39.4,38.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:57+00:00,2026-12-10 00:46:57,room_air_A,regional_haze,105.0,154.0,172.0,30.54,0.0,0.07,39.3,37.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:46:59+00:00,2026-12-10 00:46:59,room_air_A,regional_haze,106.0,155.0,173.0,30.41,0.0,0.05,39.2,37.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:01+00:00,2026-12-10 00:47:01,room_air_A,regional_haze,106.0,155.0,173.0,30.18,0.0,0.04,39.1,37.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:03+00:00,2026-12-10 00:47:03,room_air_A,regional_haze,107.0,155.0,173.0,29.95,0.0,0.03,39.0,37.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:05+00:00,2026-12-10 00:47:05,room_air_A,regional_haze,107.0,156.0,174.0,29.84,0.0,0.02,38.9,37.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:07+00:00,2026-12-10 00:47:07,room_air_A,regional_haze,107.0,156.0,174.0,29.63,0.0,0.02,38.8,38.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:09+00:00,2026-12-10 00:47:09,room_air_A,regional_haze,107.0,156.0,174.0,29.53,0.0,0.01,38.7,38.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:11+00:00,2026-12-10 00:47:11,room_air_A,regional_haze,107.0,156.0,174.0,29.34,0.0,0.01,38.6,38.1,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:13+00:00,2026-12-10 00:47:13,room_air_A,regional_haze,107.0,157.0,175.0,29.32,0.0,0.01,38.5,38.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:15+00:00,2026-12-10 00:47:15,room_air_A,regional_haze,108.0,157.0,175.0,29.3,0.0,0.01,38.5,37.9,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:47:17+00:00,2026-12-10 00:47:17,room_air_A,regional_haze,108.0,157.0,175.0,29.1,0.0,0.0,38.4,37.9,regional haze + waste burn.csv
+2026-12-09T18:47:19+00:00,2026-12-10 00:47:19,room_air_A,regional_haze,108.0,157.0,175.0,28.89,0.0,0.0,38.3,38.2,regional haze + waste burn.csv
+2026-12-09T18:47:21+00:00,2026-12-10 00:47:21,room_air_A,regional_haze,108.0,156.0,175.0,28.79,0.0,0.0,38.2,38.4,regional haze + waste burn.csv
+2026-12-09T18:47:23+00:00,2026-12-10 00:47:23,room_air_A,regional_haze,108.0,156.0,175.0,28.59,0.0,0.0,38.2,38.4,regional haze + waste burn.csv
+2026-12-09T18:47:25+00:00,2026-12-10 00:47:25,room_air_A,regional_haze,109.0,156.0,175.0,28.57,0.0,0.0,38.1,38.4,regional haze + waste burn.csv
+2026-12-09T18:47:27+00:00,2026-12-10 00:47:27,room_air_A,regional_haze,109.0,156.0,174.0,28.49,0.0,0.0,38.0,38.3,regional haze + waste burn.csv
+2026-12-09T18:47:29+00:00,2026-12-10 00:47:29,room_air_A,regional_haze,108.0,156.0,175.0,28.68,0.0,0.0,38.0,38.3,regional haze + waste burn.csv
+2026-12-09T18:47:31+00:00,2026-12-10 00:47:31,room_air_A,regional_haze,108.0,156.0,175.0,28.88,0.0,0.0,37.9,38.3,regional haze + waste burn.csv
+2026-12-09T18:47:33+00:00,2026-12-10 00:47:33,room_air_A,regional_haze,107.0,156.0,175.0,29.04,0.0,0.0,37.8,38.4,regional haze + waste burn.csv
+2026-12-09T18:47:35+00:00,2026-12-10 00:47:35,room_air_A,regional_haze,106.0,155.0,175.0,28.97,0.0,0.0,37.7,38.5,regional haze + waste burn.csv
+2026-12-09T18:47:37+00:00,2026-12-10 00:47:37,room_air_A,regional_haze,106.0,154.0,174.0,28.85,0.0,0.0,37.6,38.5,regional haze + waste burn.csv
+2026-12-09T18:47:42+00:00,2026-12-10 00:47:42,room_air_A,regional_haze,106.0,154.0,173.0,28.45,0.0,0.0,37.6,38.5,regional haze + waste burn.csv
+2026-12-09T18:47:44+00:00,2026-12-10 00:47:44,room_air_A,regional_haze,106.0,154.0,173.0,28.4,0.0,0.0,37.3,38.6,regional haze + waste burn.csv
+2026-12-09T18:47:46+00:00,2026-12-10 00:47:46,room_air_A,regional_haze,107.0,155.0,174.0,28.61,0.0,0.0,37.3,38.6,regional haze + waste burn.csv
+2026-12-09T18:47:48+00:00,2026-12-10 00:47:48,room_air_A,regional_haze,108.0,155.0,174.0,28.71,0.0,0.0,37.2,38.7,regional haze + waste burn.csv
+2026-12-09T18:47:55+00:00,2026-12-10 00:47:55,room_air_A,regional_haze,108.0,155.0,175.0,28.47,0.0,0.0,37.1,38.8,regional haze + waste burn.csv
+2026-12-09T18:47:57+00:00,2026-12-10 00:47:57,room_air_A,regional_haze,108.0,156.0,175.0,28.6,0.0,0.0,36.9,38.9,regional haze + waste burn.csv
+2026-12-09T18:47:59+00:00,2026-12-10 00:47:59,room_air_A,regional_haze,108.0,156.0,175.0,28.58,0.0,0.0,36.9,39.0,regional haze + waste burn.csv
+2026-12-09T18:48:01+00:00,2026-12-10 00:48:01,room_air_A,regional_haze,108.0,156.0,175.0,28.49,0.0,0.0,36.8,39.0,regional haze + waste burn.csv
+2026-12-09T18:48:03+00:00,2026-12-10 00:48:03,room_air_A,regional_haze,108.0,156.0,175.0,28.62,0.0,0.0,36.7,39.1,regional haze + waste burn.csv
+2026-12-09T18:48:05+00:00,2026-12-10 00:48:05,room_air_A,regional_haze,107.0,155.0,175.0,28.72,0.0,0.0,36.6,39.1,regional haze + waste burn.csv
+2026-12-09T18:48:07+00:00,2026-12-10 00:48:07,room_air_A,regional_haze,106.0,154.0,174.0,28.79,0.0,0.0,36.6,39.2,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:09+00:00,2026-12-10 00:48:09,room_air_A,regional_haze,106.0,154.0,174.0,28.84,0.0,0.0,36.5,39.3,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:11+00:00,2026-12-10 00:48:11,room_air_A,regional_haze,106.0,154.0,173.0,29.13,0.0,0.0,36.5,39.4,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:13+00:00,2026-12-10 00:48:13,room_air_A,regional_haze,105.0,154.0,173.0,29.41,0.0,0.0,36.4,39.5,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:15+00:00,2026-12-10 00:48:15,room_air_A,regional_haze,105.0,154.0,173.0,29.37,0.0,0.0,36.3,39.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:17+00:00,2026-12-10 00:48:17,room_air_A,regional_haze,105.0,154.0,173.0,29.4,0.0,0.0,36.3,39.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:19+00:00,2026-12-10 00:48:19,room_air_A,regional_haze,105.0,154.0,173.0,29.43,0.0,0.0,36.2,39.7,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:29+00:00,2026-12-10 00:48:29,powder_puff_1,construction_dust,160.0,272.0,315.0,29.88,0.0,0.0,36.2,39.6,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:39+00:00,2026-12-10 00:48:39,powder_puff_1,construction_dust,175.0,259.0,298.0,33.41,0.0,0.0,35.9,40.0,humid haze + dust .csv; regional haze + waste burn.csv
+2026-12-09T18:48:44+00:00,2026-12-10 00:48:44,powder_puff_1,construction_dust,189.0,355.0,436.0,37.68,0.0,0.13,35.6,41.4,humid haze + dust .csv
+2026-12-09T18:48:49+00:00,2026-12-10 00:48:49,powder_puff_1,construction_dust,230.0,443.0,571.0,40.2,0.0,0.16,35.5,41.7,humid haze + dust .csv
+2026-12-09T18:49:08+00:00,2026-12-10 00:49:08,powder_puff_1,construction_dust,327.0,1142.0,1794.0,54.78,0.0,2.05,35.3,41.7,humid haze + dust .csv
+2026-12-09T18:49:18+00:00,2026-12-10 00:49:18,powder_puff_1,construction_dust,342.0,1548.0,2669.0,73.96,0.0,3.79,34.8,42.2,humid haze + dust .csv
+2026-12-09T18:49:24+00:00,2026-12-10 00:49:24,powder_puff_1,construction_dust,401.0,1610.0,2942.0,93.9,0.0,5.97,34.6,42.6,humid haze + dust .csv
+2026-12-09T18:49:26+00:00,2026-12-10 00:49:26,powder_puff_1,construction_dust,407.0,1612.0,2842.0,110.74,0.0,7.54,34.6,42.6,humid haze + dust .csv
+2026-12-09T18:49:28+00:00,2026-12-10 00:49:28,powder_puff_1,construction_dust,409.0,1534.0,2597.0,126.56,0.0,8.84,34.5,42.8,humid haze + dust .csv
+2026-12-09T18:49:36+00:00,2026-12-10 00:49:36,powder_puff_1,construction_dust,407.0,1266.0,1925.0,136.17,0.0,10.44,34.4,42.9,humid haze + dust .csv
+2026-12-09T18:49:38+00:00,2026-12-10 00:49:38,powder_puff_1,construction_dust,402.0,1237.0,1900.0,143.69,0.0,12.02,34.2,43.2,humid haze + dust .csv
+2026-12-09T18:49:40+00:00,2026-12-10 00:49:40,powder_puff_1,construction_dust,396.0,1181.0,1782.0,150.14,0.0,13.52,34.2,43.2,humid haze + dust .csv
+2026-12-09T18:49:42+00:00,2026-12-10 00:49:42,powder_puff_1,construction_dust,390.0,1122.0,1707.0,156.61,0.0,14.76,34.2,43.3,humid haze + dust .csv
+2026-12-09T18:49:44+00:00,2026-12-10 00:49:44,powder_puff_1,construction_dust,384.0,1098.0,1637.0,165.52,0.0,15.95,34.1,43.4,humid haze + dust .csv
+2026-12-09T18:49:46+00:00,2026-12-10 00:49:46,powder_puff_1,construction_dust,380.0,1076.0,1608.0,173.2,0.0,17.02,34.1,43.4,humid haze + dust .csv
+2026-12-09T18:49:48+00:00,2026-12-10 00:49:48,powder_puff_1,construction_dust,377.0,1073.0,1603.0,177.71,0.0,18.14,34.1,43.4,humid haze + dust .csv
+2026-12-09T18:49:50+00:00,2026-12-10 00:49:50,powder_puff_1,construction_dust,374.0,1071.0,1599.0,180.97,0.0,19.29,34.0,43.4,humid haze + dust .csv
+2026-12-09T18:49:52+00:00,2026-12-10 00:49:52,powder_puff_1,construction_dust,371.0,1160.0,1785.0,184.98,0.0,20.72,34.0,43.4,humid haze + dust .csv
+2026-12-09T18:49:57+00:00,2026-12-10 00:49:57,powder_puff_1,construction_dust,372.0,1248.0,2020.0,185.92,0.0,22.23,34.0,43.5,humid haze + dust .csv
+2026-12-09T18:49:59+00:00,2026-12-10 00:49:59,powder_puff_1,construction_dust,375.0,1251.0,2025.0,186.88,0.0,23.61,33.9,43.8,humid haze + dust .csv
+2026-12-09T18:50:01+00:00,2026-12-10 00:50:01,powder_puff_1,construction_dust,378.0,1252.0,2025.0,188.03,0.0,24.64,33.8,43.8,humid haze + dust .csv
+2026-12-09T18:50:03+00:00,2026-12-10 00:50:03,powder_puff_1,construction_dust,379.0,1252.0,2023.0,188.59,0.0,25.8,33.8,43.9,humid haze + dust .csv
+2026-12-09T18:50:05+00:00,2026-12-10 00:50:05,powder_puff_1,construction_dust,379.0,1252.0,2019.0,190.44,0.0,26.91,33.7,43.9,humid haze + dust .csv
+2026-12-09T18:50:07+00:00,2026-12-10 00:50:07,powder_puff_1,construction_dust,379.0,1250.0,2015.0,192.27,0.0,27.62,33.7,43.9,humid haze + dust .csv
+2026-12-09T18:50:09+00:00,2026-12-10 00:50:09,powder_puff_1,construction_dust,378.0,1248.0,2106.0,192.89,0.0,28.53,33.7,43.7,humid haze + dust .csv
+2026-12-09T18:50:11+00:00,2026-12-10 00:50:11,powder_puff_1,construction_dust,378.0,1372.0,2366.0,191.73,0.0,29.21,33.7,43.7,humid haze + dust .csv
+2026-12-09T18:50:13+00:00,2026-12-10 00:50:13,powder_puff_1,construction_dust,376.0,1438.0,2463.0,190.42,0.0,29.47,33.6,43.7,humid haze + dust .csv
+2026-12-09T18:50:15+00:00,2026-12-10 00:50:15,powder_puff_1,construction_dust,376.0,1500.0,2787.0,189.32,0.0,30.1,33.6,43.6,humid haze + dust .csv
+2026-12-09T18:50:17+00:00,2026-12-10 00:50:17,powder_puff_1,construction_dust,377.0,1509.0,2812.0,188.24,0.0,30.7,33.6,43.5,humid haze + dust .csv
+2026-12-09T18:50:19+00:00,2026-12-10 00:50:19,powder_puff_1,construction_dust,380.0,1509.0,2704.0,183.74,0.0,30.46,33.6,43.4,humid haze + dust .csv
+2026-12-09T18:50:21+00:00,2026-12-10 00:50:21,powder_puff_1,construction_dust,381.0,1348.0,2343.0,177.68,0.0,30.03,33.5,43.2,humid haze + dust .csv
+2026-12-09T18:50:23+00:00,2026-12-10 00:50:23,powder_puff_1,construction_dust,382.0,1181.0,1936.0,170.76,0.0,29.03,33.5,43.2,humid haze + dust .csv
+2026-12-09T18:50:25+00:00,2026-12-10 00:50:25,powder_puff_1,construction_dust,376.0,1046.0,1609.0,163.88,0.0,27.83,33.5,43.1,humid haze + dust .csv
+2026-12-09T18:50:27+00:00,2026-12-10 00:50:27,powder_puff_1,construction_dust,366.0,1000.0,1506.0,156.79,0.0,26.37,33.5,43.1,humid haze + dust .csv
+2026-12-09T18:50:29+00:00,2026-12-10 00:50:29,powder_puff_1,construction_dust,363.0,998.0,1499.0,148.84,0.0,24.97,33.5,43.0,humid haze + dust .csv
+2026-12-09T18:50:31+00:00,2026-12-10 00:50:31,powder_puff_1,construction_dust,362.0,997.0,1497.0,141.82,0.0,23.73,33.4,42.8,humid haze + dust .csv
+2026-12-09T18:50:33+00:00,2026-12-10 00:50:33,powder_puff_1,construction_dust,361.0,1007.0,1503.0,135.3,0.0,22.79,33.4,42.8,humid haze + dust .csv
+2026-12-09T18:50:35+00:00,2026-12-10 00:50:35,powder_puff_1,construction_dust,361.0,1012.0,1511.0,130.48,0.0,21.91,33.3,42.8,humid haze + dust .csv
+2026-12-09T18:50:37+00:00,2026-12-10 00:50:37,powder_puff_1,construction_dust,360.0,1010.0,1512.0,127.79,0.0,21.06,33.3,42.9,humid haze + dust .csv
+2026-12-09T18:50:39+00:00,2026-12-10 00:50:39,powder_puff_1,construction_dust,356.0,925.0,1373.0,125.41,0.0,20.42,33.3,42.9,humid haze + dust .csv
+2026-12-09T18:50:41+00:00,2026-12-10 00:50:41,powder_puff_1,construction_dust,349.0,839.0,1216.0,122.49,0.0,19.5,33.3,42.9,humid haze + dust .csv
+2026-12-09T18:50:43+00:00,2026-12-10 00:50:43,powder_puff_1,construction_dust,324.0,756.0,1066.0,119.75,0.0,18.69,33.3,42.9,humid haze + dust .csv
+2026-12-09T18:50:45+00:00,2026-12-10 00:50:45,powder_puff_1,construction_dust,317.0,723.0,1012.0,117.06,0.0,17.7,33.3,42.9,humid haze + dust .csv
+2026-12-09T18:50:47+00:00,2026-12-10 00:50:47,powder_puff_1,construction_dust,309.0,705.0,964.0,113.67,0.0,16.78,33.2,42.9,humid haze + dust .csv
+2026-12-09T18:50:49+00:00,2026-12-10 00:50:49,powder_puff_1,construction_dust,303.0,686.0,945.0,110.56,0.0,16.15,33.2,42.8,humid haze + dust .csv
+2026-12-09T18:50:51+00:00,2026-12-10 00:50:51,powder_puff_1,construction_dust,299.0,669.0,894.0,109.05,0.0,15.42,33.2,42.9,humid haze + dust .csv
+2026-12-09T18:50:53+00:00,2026-12-10 00:50:53,powder_puff_1,construction_dust,295.0,631.0,811.0,107.47,0.0,14.75,33.2,42.9,humid haze + dust .csv
+2026-12-09T18:50:55+00:00,2026-12-10 00:50:55,powder_puff_1,construction_dust,288.0,596.0,800.0,105.36,0.0,14.19,33.1,42.9,humid haze + dust .csv
+2026-12-09T18:50:57+00:00,2026-12-10 00:50:57,powder_puff_1,construction_dust,281.0,584.0,780.0,102.83,0.0,13.64,33.1,42.8,humid haze + dust .csv
+2026-12-09T18:50:59+00:00,2026-12-10 00:50:59,powder_puff_1,construction_dust,276.0,574.0,764.0,100.5,0.0,13.23,33.1,42.9,humid haze + dust .csv
+2026-12-09T18:51:01+00:00,2026-12-10 00:51:01,powder_puff_1,construction_dust,273.0,542.0,720.0,98.62,0.0,12.92,33.1,42.9,humid haze + dust .csv
+2026-12-09T18:51:03+00:00,2026-12-10 00:51:03,powder_puff_1,construction_dust,267.0,517.0,645.0,98.65,0.0,12.82,33.1,42.9,humid haze + dust .csv
+2026-12-09T18:51:05+00:00,2026-12-10 00:51:05,powder_puff_1,construction_dust,257.0,485.0,636.0,99.49,0.0,12.68,33.1,42.9,humid haze + dust .csv
+2026-12-09T18:51:07+00:00,2026-12-10 00:51:07,powder_puff_1,construction_dust,255.0,482.0,631.0,100.68,0.0,12.76,33.0,43.0,humid haze + dust .csv
+2026-12-09T18:51:09+00:00,2026-12-10 00:51:09,powder_puff_1,construction_dust,254.0,481.0,628.0,102.64,0.0,13.07,33.0,43.1,humid haze + dust .csv
+2026-12-09T18:51:11+00:00,2026-12-10 00:51:11,powder_puff_1,construction_dust,254.0,480.0,627.0,103.73,0.0,12.99,33.0,43.1,humid haze + dust .csv
+2026-12-09T18:51:13+00:00,2026-12-10 00:51:13,powder_puff_1,construction_dust,254.0,485.0,628.0,102.61,0.0,12.8,33.0,43.1,humid haze + dust .csv
+2026-12-09T18:51:15+00:00,2026-12-10 00:51:15,powder_puff_1,construction_dust,255.0,486.0,629.0,100.33,0.0,12.48,33.0,43.0,humid haze + dust .csv
+2026-12-09T18:51:17+00:00,2026-12-10 00:51:17,powder_puff_1,construction_dust,256.0,488.0,630.0,98.44,0.0,12.23,32.9,43.0,humid haze + dust .csv
+2026-12-09T18:51:19+00:00,2026-12-10 00:51:19,powder_puff_1,construction_dust,256.0,489.0,630.0,96.14,0.0,11.74,32.9,43.0,humid haze + dust .csv
+2026-12-09T18:51:21+00:00,2026-12-10 00:51:21,powder_puff_1,construction_dust,256.0,489.0,630.0,93.35,0.0,11.49,32.9,43.0,humid haze + dust .csv
+2026-12-09T18:51:23+00:00,2026-12-10 00:51:23,powder_puff_1,construction_dust,256.0,488.0,626.0,90.39,0.0,11.18,32.9,43.1,humid haze + dust .csv
+2026-12-09T18:51:25+00:00,2026-12-10 00:51:25,powder_puff_1,construction_dust,254.0,486.0,621.0,87.73,0.0,10.95,32.9,43.1,humid haze + dust .csv
+2026-12-09T18:51:27+00:00,2026-12-10 00:51:27,powder_puff_1,construction_dust,252.0,482.0,614.0,84.55,0.0,10.71,32.8,43.1,humid haze + dust .csv
+2026-12-09T18:51:29+00:00,2026-12-10 00:51:29,powder_puff_1,construction_dust,249.0,476.0,606.0,81.97,0.0,10.41,32.8,43.1,humid haze + dust .csv
+2026-12-09T18:51:31+00:00,2026-12-10 00:51:31,powder_puff_1,construction_dust,248.0,472.0,600.0,80.42,0.0,10.06,32.8,43.1,humid haze + dust .csv
+2026-12-09T18:51:33+00:00,2026-12-10 00:51:33,powder_puff_1,construction_dust,249.0,501.0,637.0,80.06,0.0,9.85,32.8,43.1,humid haze + dust .csv
+2026-12-09T18:51:35+00:00,2026-12-10 00:51:35,powder_puff_1,construction_dust,267.0,581.0,752.0,79.67,0.0,9.77,32.8,43.2,humid haze + dust .csv
+2026-12-09T18:51:37+00:00,2026-12-10 00:51:37,powder_puff_1,construction_dust,286.0,663.0,881.0,79.0,0.0,9.7,32.8,43.2,humid haze + dust .csv
+2026-12-09T18:51:39+00:00,2026-12-10 00:51:39,powder_puff_1,construction_dust,292.0,700.0,983.0,78.88,0.0,9.52,32.7,43.2,humid haze + dust .csv
+2026-12-09T18:51:41+00:00,2026-12-10 00:51:41,powder_puff_1,construction_dust,302.0,732.0,990.0,78.91,0.0,9.46,32.7,43.2,humid haze + dust .csv
+2026-12-09T18:51:43+00:00,2026-12-10 00:51:43,powder_puff_1,construction_dust,311.0,734.0,995.0,79.24,0.0,9.34,32.7,43.2,humid haze + dust .csv
+2026-12-09T18:51:45+00:00,2026-12-10 00:51:45,powder_puff_1,construction_dust,312.0,735.0,996.0,79.43,0.0,9.13,32.7,43.2,humid haze + dust .csv
+2026-12-09T18:51:47+00:00,2026-12-10 00:51:47,powder_puff_1,construction_dust,313.0,732.0,992.0,79.2,0.0,9.04,32.7,43.2,humid haze + dust .csv
+2026-12-09T18:51:49+00:00,2026-12-10 00:51:49,powder_puff_1,construction_dust,314.0,719.0,948.0,78.77,0.0,8.84,32.6,43.2,humid haze + dust .csv
+2026-12-09T18:51:51+00:00,2026-12-10 00:51:51,powder_puff_1,construction_dust,314.0,716.0,937.0,78.27,0.0,8.82,32.6,43.3,humid haze + dust .csv
+2026-12-09T18:51:53+00:00,2026-12-10 00:51:53,powder_puff_1,construction_dust,316.0,715.0,936.0,77.89,0.0,8.61,32.6,43.3,humid haze + dust .csv
+2026-12-09T18:51:55+00:00,2026-12-10 00:51:55,powder_puff_1,construction_dust,319.0,718.0,942.0,78.23,0.0,8.83,32.6,43.3,humid haze + dust .csv
+2026-12-09T18:51:57+00:00,2026-12-10 00:51:57,powder_puff_1,construction_dust,323.0,727.0,967.0,79.61,0.0,9.0,32.6,43.4,humid haze + dust .csv
+2026-12-09T18:51:59+00:00,2026-12-10 00:51:59,powder_puff_1,construction_dust,324.0,729.0,970.0,81.02,0.0,9.19,32.6,43.5,humid haze + dust .csv
+2026-12-09T18:52:01+00:00,2026-12-10 00:52:01,powder_puff_1,construction_dust,325.0,730.0,972.0,81.83,0.0,9.33,32.6,43.5,humid haze + dust .csv
+2026-12-09T18:52:03+00:00,2026-12-10 00:52:03,powder_puff_1,construction_dust,323.0,687.0,884.0,81.87,0.0,9.56,32.6,43.5,humid haze + dust .csv
+2026-12-09T18:52:05+00:00,2026-12-10 00:52:05,powder_puff_1,construction_dust,316.0,654.0,845.0,81.34,0.0,9.67,32.6,43.5,humid haze + dust .csv
+2026-12-09T18:52:07+00:00,2026-12-10 00:52:07,powder_puff_1,construction_dust,309.0,620.0,796.0,80.82,0.0,9.69,32.5,43.6,humid haze + dust .csv
+2026-12-09T18:52:09+00:00,2026-12-10 00:52:09,powder_puff_1,construction_dust,304.0,606.0,776.0,80.99,0.0,9.58,32.5,43.6,humid haze + dust .csv
+2026-12-09T18:52:11+00:00,2026-12-10 00:52:11,powder_puff_1,construction_dust,302.0,594.0,758.0,79.93,0.0,9.37,32.5,43.6,humid haze + dust .csv
+2026-12-09T18:52:13+00:00,2026-12-10 00:52:13,powder_puff_1,construction_dust,297.0,588.0,750.0,78.76,0.0,9.22,32.5,43.6,humid haze + dust .csv
+2026-12-09T18:52:15+00:00,2026-12-10 00:52:15,powder_puff_1,construction_dust,296.0,587.0,748.0,77.63,0.0,9.04,32.5,43.6,humid haze + dust .csv
+2026-12-09T18:52:17+00:00,2026-12-10 00:52:17,powder_puff_1,construction_dust,296.0,587.0,748.0,76.66,0.0,8.9,32.5,43.6,humid haze + dust .csv
+2026-12-09T18:52:19+00:00,2026-12-10 00:52:19,powder_puff_1,construction_dust,297.0,594.0,792.0,75.56,0.0,8.8,32.5,43.6,humid haze + dust .csv
+2026-12-09T18:52:21+00:00,2026-12-10 00:52:21,powder_puff_1,construction_dust,301.0,626.0,806.0,75.67,0.0,8.66,32.5,43.7,humid haze + dust .csv
+2026-12-09T18:52:23+00:00,2026-12-10 00:52:23,powder_puff_1,construction_dust,306.0,634.0,819.0,76.75,0.0,8.56,32.4,43.7,humid haze + dust .csv
+2026-12-09T18:52:25+00:00,2026-12-10 00:52:25,powder_puff_1,construction_dust,307.0,636.0,823.0,80.25,0.0,8.67,32.4,43.7,humid haze + dust .csv
+2026-12-09T18:52:27+00:00,2026-12-10 00:52:27,powder_puff_1,construction_dust,308.0,637.0,822.0,85.69,0.0,8.82,32.4,43.8,humid haze + dust .csv
+2026-12-09T18:52:29+00:00,2026-12-10 00:52:29,powder_puff_1,construction_dust,308.0,632.0,817.0,89.2,0.0,8.92,32.4,43.8,humid haze + dust .csv
+2026-12-09T18:52:31+00:00,2026-12-10 00:52:31,powder_puff_1,construction_dust,305.0,618.0,775.0,89.9,0.0,8.94,32.4,43.8,humid haze + dust .csv
+2026-12-09T18:52:33+00:00,2026-12-10 00:52:33,powder_puff_1,construction_dust,301.0,601.0,757.0,89.61,0.0,9.08,32.4,43.8,humid haze + dust .csv
+2026-12-09T18:52:35+00:00,2026-12-10 00:52:35,powder_puff_1,construction_dust,295.0,583.0,737.0,89.02,0.0,9.0,32.4,43.8,humid haze + dust .csv
+2026-12-09T18:52:37+00:00,2026-12-10 00:52:37,powder_puff_1,construction_dust,290.0,567.0,717.0,88.14,0.0,8.87,32.4,43.9,humid haze + dust .csv
+2026-12-09T18:52:39+00:00,2026-12-10 00:52:39,powder_puff_1,construction_dust,285.0,554.0,700.0,86.86,0.0,8.66,32.3,43.8,humid haze + dust .csv
+2026-12-09T18:52:41+00:00,2026-12-10 00:52:41,powder_puff_1,construction_dust,281.0,545.0,689.0,84.96,0.0,8.55,32.3,43.8,humid haze + dust .csv
+2026-12-09T18:52:43+00:00,2026-12-10 00:52:43,powder_puff_1,construction_dust,278.0,538.0,681.0,83.47,0.0,8.29,32.3,43.8,humid haze + dust .csv
+2026-12-09T18:52:45+00:00,2026-12-10 00:52:45,powder_puff_1,construction_dust,278.0,535.0,677.0,82.91,0.0,8.22,32.3,43.9,humid haze + dust .csv
+2026-12-09T18:52:47+00:00,2026-12-10 00:52:47,powder_puff_1,construction_dust,277.0,534.0,676.0,82.62,0.0,8.35,32.3,43.9,humid haze + dust .csv
+2026-12-09T18:52:49+00:00,2026-12-10 00:52:49,powder_puff_1,construction_dust,277.0,534.0,673.0,82.09,0.0,8.58,32.3,43.9,humid haze + dust .csv
+2026-12-09T18:52:51+00:00,2026-12-10 00:52:51,powder_puff_1,construction_dust,277.0,531.0,670.0,81.57,0.0,8.81,32.3,44.0,humid haze + dust .csv
+2026-12-09T18:52:53+00:00,2026-12-10 00:52:53,powder_puff_1,construction_dust,276.0,528.0,666.0,80.36,0.0,9.11,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:52:55+00:00,2026-12-10 00:52:55,powder_puff_1,construction_dust,275.0,525.0,661.0,78.09,0.0,9.33,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:52:57+00:00,2026-12-10 00:52:57,powder_puff_1,construction_dust,273.0,520.0,653.0,75.56,0.0,9.31,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:52:59+00:00,2026-12-10 00:52:59,powder_puff_1,construction_dust,272.0,516.0,647.0,73.61,0.0,9.42,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:53:01+00:00,2026-12-10 00:53:01,powder_puff_1,construction_dust,272.0,515.0,645.0,71.27,0.0,9.13,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:53:03+00:00,2026-12-10 00:53:03,powder_puff_1,construction_dust,271.0,514.0,643.0,69.77,0.0,8.97,32.2,44.2,humid haze + dust .csv
+2026-12-09T18:53:05+00:00,2026-12-10 00:53:05,powder_puff_1,construction_dust,270.0,510.0,637.0,68.7,0.0,8.79,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:53:07+00:00,2026-12-10 00:53:07,powder_puff_1,construction_dust,269.0,506.0,631.0,67.84,0.0,8.59,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:53:09+00:00,2026-12-10 00:53:09,powder_puff_1,construction_dust,266.0,499.0,623.0,68.38,0.0,8.51,32.2,44.1,humid haze + dust .csv
+2026-12-09T18:53:11+00:00,2026-12-10 00:53:11,powder_puff_1,construction_dust,262.0,487.0,590.0,68.66,0.0,8.57,32.2,44.2,humid haze + dust .csv
+2026-12-09T18:53:13+00:00,2026-12-10 00:53:13,powder_puff_1,construction_dust,256.0,472.0,576.0,68.62,0.0,8.49,32.2,44.2,humid haze + dust .csv
+2026-12-09T18:53:15+00:00,2026-12-10 00:53:15,powder_puff_1,construction_dust,255.0,464.0,563.0,68.34,0.0,8.49,32.1,44.2,humid haze + dust .csv
+2026-12-09T18:53:17+00:00,2026-12-10 00:53:17,powder_puff_1,construction_dust,254.0,461.0,555.0,68.69,0.0,8.31,32.1,44.2,humid haze + dust .csv
+2026-12-09T18:53:19+00:00,2026-12-10 00:53:19,powder_puff_1,construction_dust,254.0,459.0,554.0,69.96,0.0,8.29,32.1,44.3,humid haze + dust .csv
+2026-12-09T18:53:21+00:00,2026-12-10 00:53:21,powder_puff_1,construction_dust,254.0,458.0,553.0,71.47,0.0,8.34,32.1,44.3,humid haze + dust .csv
+2026-12-09T18:53:23+00:00,2026-12-10 00:53:23,powder_puff_1,construction_dust,254.0,459.0,558.0,72.54,0.0,8.38,32.1,44.3,humid haze + dust .csv
+2026-12-09T18:53:25+00:00,2026-12-10 00:53:25,powder_puff_1,construction_dust,258.0,490.0,593.0,73.9,0.0,8.79,32.1,44.4,humid haze + dust .csv
+2026-12-09T18:53:27+00:00,2026-12-10 00:53:27,powder_puff_1,construction_dust,265.0,517.0,631.0,75.43,0.0,9.09,32.1,44.4,humid haze + dust .csv
+2026-12-09T18:53:29+00:00,2026-12-10 00:53:29,powder_puff_1,construction_dust,272.0,526.0,664.0,76.32,0.0,9.38,32.1,44.4,humid haze + dust .csv
+2026-12-09T18:53:31+00:00,2026-12-10 00:53:31,powder_puff_1,construction_dust,274.0,528.0,666.0,75.93,0.0,9.54,32.1,44.4,humid haze + dust .csv
+2026-12-09T18:53:33+00:00,2026-12-10 00:53:33,powder_puff_1,construction_dust,275.0,529.0,667.0,74.95,0.0,9.53,32.0,44.5,humid haze + dust .csv
+2026-12-09T18:53:35+00:00,2026-12-10 00:53:35,powder_puff_1,construction_dust,275.0,529.0,666.0,73.77,0.0,9.46,32.0,44.5,humid haze + dust .csv
+2026-12-09T18:53:37+00:00,2026-12-10 00:53:37,powder_puff_1,construction_dust,276.0,528.0,662.0,72.52,0.0,9.34,32.0,44.6,humid haze + dust .csv
+2026-12-09T18:53:39+00:00,2026-12-10 00:53:39,powder_puff_1,construction_dust,276.0,525.0,657.0,71.39,0.0,9.26,32.0,44.6,humid haze + dust .csv
+2026-12-09T18:53:41+00:00,2026-12-10 00:53:41,powder_puff_1,construction_dust,277.0,523.0,653.0,70.1,0.0,9.19,32.0,44.6,humid haze + dust .csv
+2026-12-09T18:53:43+00:00,2026-12-10 00:53:43,powder_puff_1,construction_dust,277.0,520.0,649.0,68.64,0.0,9.02,32.0,44.6,humid haze + dust .csv
+2026-12-09T18:53:45+00:00,2026-12-10 00:53:45,powder_puff_1,construction_dust,277.0,519.0,649.0,67.48,0.0,8.89,32.0,44.6,humid haze + dust .csv
+2026-12-09T18:53:47+00:00,2026-12-10 00:53:47,powder_puff_1,construction_dust,278.0,519.0,648.0,66.92,0.0,8.79,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:53:49+00:00,2026-12-10 00:53:49,powder_puff_1,construction_dust,278.0,518.0,647.0,66.82,0.0,8.97,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:53:54+00:00,2026-12-10 00:53:54,powder_puff_1,construction_dust,274.0,509.0,634.0,66.11,0.0,8.98,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:53:56+00:00,2026-12-10 00:53:56,powder_puff_1,construction_dust,271.0,501.0,621.0,65.08,0.0,8.86,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:53:58+00:00,2026-12-10 00:53:58,powder_puff_1,construction_dust,266.0,488.0,603.0,64.06,0.0,8.58,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:54:00+00:00,2026-12-10 00:54:00,powder_puff_1,construction_dust,264.0,480.0,593.0,62.74,0.0,8.25,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:54:02+00:00,2026-12-10 00:54:02,powder_puff_1,construction_dust,263.0,478.0,590.0,61.3,0.0,7.94,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:54:04+00:00,2026-12-10 00:54:04,powder_puff_1,construction_dust,262.0,477.0,589.0,59.79,0.0,7.64,32.0,44.6,humid haze + dust .csv
+2026-12-09T18:54:06+00:00,2026-12-10 00:54:06,powder_puff_1,construction_dust,262.0,477.0,589.0,58.72,0.0,7.48,31.9,44.7,humid haze + dust .csv
+2026-12-09T18:54:08+00:00,2026-12-10 00:54:08,powder_puff_1,construction_dust,262.0,476.0,589.0,57.79,0.0,7.23,32.0,44.7,humid haze + dust .csv
+2026-12-09T18:54:10+00:00,2026-12-10 00:54:10,powder_puff_1,construction_dust,262.0,476.0,590.0,57.53,0.0,7.05,31.9,44.7,humid haze + dust .csv
+2026-12-09T18:54:12+00:00,2026-12-10 00:54:12,powder_puff_1,construction_dust,262.0,476.0,591.0,57.21,0.0,6.91,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:14+00:00,2026-12-10 00:54:14,powder_puff_1,construction_dust,262.0,476.0,591.0,56.66,0.0,6.81,31.9,44.7,humid haze + dust .csv
+2026-12-09T18:54:16+00:00,2026-12-10 00:54:16,powder_puff_1,construction_dust,262.0,476.0,592.0,55.8,0.0,6.67,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:18+00:00,2026-12-10 00:54:18,powder_puff_1,construction_dust,261.0,476.0,592.0,54.98,0.0,6.63,31.9,44.7,humid haze + dust .csv
+2026-12-09T18:54:20+00:00,2026-12-10 00:54:20,powder_puff_1,construction_dust,259.0,476.0,592.0,54.23,0.0,6.53,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:22+00:00,2026-12-10 00:54:22,powder_puff_1,construction_dust,258.0,473.0,588.0,53.68,0.0,6.4,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:24+00:00,2026-12-10 00:54:24,powder_puff_1,construction_dust,256.0,466.0,578.0,53.13,0.0,6.3,31.9,44.7,humid haze + dust .csv
+2026-12-09T18:54:26+00:00,2026-12-10 00:54:26,powder_puff_1,construction_dust,253.0,456.0,549.0,52.66,0.0,6.29,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:28+00:00,2026-12-10 00:54:28,powder_puff_1,construction_dust,249.0,443.0,536.0,52.43,0.0,6.15,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:30+00:00,2026-12-10 00:54:30,powder_puff_1,construction_dust,245.0,431.0,522.0,52.45,0.0,6.11,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:32+00:00,2026-12-10 00:54:32,powder_puff_1,construction_dust,242.0,429.0,513.0,52.71,0.0,6.09,31.9,44.8,humid haze + dust .csv
+2026-12-09T18:54:34+00:00,2026-12-10 00:54:34,powder_puff_1,construction_dust,240.0,424.0,507.0,52.91,0.0,6.06,31.9,44.9,humid haze + dust .csv
+2026-12-09T18:54:36+00:00,2026-12-10 00:54:36,powder_puff_1,construction_dust,237.0,416.0,500.0,53.24,0.0,6.05,31.9,44.9,humid haze + dust .csv
+2026-12-09T18:54:38+00:00,2026-12-10 00:54:38,powder_puff_1,construction_dust,233.0,407.0,490.0,53.37,0.0,5.85,31.9,44.9,humid haze + dust .csv
+2026-12-09T18:54:40+00:00,2026-12-10 00:54:40,powder_puff_1,construction_dust,229.0,398.0,480.0,53.59,0.0,5.82,31.9,44.9,humid haze + dust .csv
+2026-12-09T18:54:42+00:00,2026-12-10 00:54:42,powder_puff_1,construction_dust,228.0,391.0,470.0,53.63,0.0,5.68,31.9,44.9,humid haze + dust .csv
+2026-12-09T18:54:44+00:00,2026-12-10 00:54:44,powder_puff_1,construction_dust,228.0,385.0,463.0,53.6,0.0,5.76,31.8,44.9,humid haze + dust .csv
+2026-12-09T18:54:46+00:00,2026-12-10 00:54:46,powder_puff_1,construction_dust,226.0,381.0,457.0,53.45,0.0,5.7,31.8,45.0,humid haze + dust .csv
+2026-12-09T18:54:48+00:00,2026-12-10 00:54:48,powder_puff_1,construction_dust,224.0,376.0,451.0,53.15,0.0,5.71,31.8,45.0,humid haze + dust .csv
+2026-12-09T18:54:50+00:00,2026-12-10 00:54:50,powder_puff_1,construction_dust,223.0,370.0,443.0,52.86,0.0,5.66,31.8,45.0,humid haze + dust .csv
+2026-12-09T18:54:52+00:00,2026-12-10 00:54:52,powder_puff_1,construction_dust,221.0,364.0,435.0,52.71,0.0,5.68,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:54:54+00:00,2026-12-10 00:54:54,powder_puff_1,construction_dust,220.0,361.0,430.0,52.66,0.0,5.64,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:54:56+00:00,2026-12-10 00:54:56,powder_puff_1,construction_dust,220.0,360.0,429.0,52.87,0.0,5.6,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:54:58+00:00,2026-12-10 00:54:58,powder_puff_1,construction_dust,220.0,359.0,428.0,53.15,0.0,5.51,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:00+00:00,2026-12-10 00:55:00,powder_puff_1,construction_dust,220.0,359.0,428.0,53.74,0.0,5.45,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:02+00:00,2026-12-10 00:55:02,powder_puff_1,construction_dust,221.0,361.0,431.0,54.18,0.0,5.4,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:04+00:00,2026-12-10 00:55:04,powder_puff_1,construction_dust,222.0,365.0,438.0,54.76,0.0,5.36,31.8,45.0,humid haze + dust .csv
+2026-12-09T18:55:06+00:00,2026-12-10 00:55:06,powder_puff_1,construction_dust,225.0,372.0,447.0,55.38,0.0,5.27,31.8,45.0,humid haze + dust .csv
+2026-12-09T18:55:08+00:00,2026-12-10 00:55:08,powder_puff_1,construction_dust,228.0,378.0,455.0,55.72,0.0,5.27,31.8,45.0,humid haze + dust .csv
+2026-12-09T18:55:10+00:00,2026-12-10 00:55:10,powder_puff_1,construction_dust,230.0,383.0,460.0,56.17,0.0,5.2,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:12+00:00,2026-12-10 00:55:12,powder_puff_1,construction_dust,232.0,387.0,465.0,56.69,0.0,5.21,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:14+00:00,2026-12-10 00:55:14,powder_puff_1,construction_dust,232.0,388.0,469.0,57.39,0.0,5.22,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:16+00:00,2026-12-10 00:55:16,powder_puff_1,construction_dust,233.0,390.0,472.0,57.92,0.0,5.35,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:18+00:00,2026-12-10 00:55:18,powder_puff_1,construction_dust,236.0,395.0,478.0,58.56,0.0,5.45,31.7,45.1,humid haze + dust .csv
+2026-12-09T18:55:20+00:00,2026-12-10 00:55:20,powder_puff_1,construction_dust,239.0,401.0,485.0,59.67,0.0,5.65,31.7,45.1,humid haze + dust .csv
+2026-12-09T18:55:22+00:00,2026-12-10 00:55:22,powder_puff_1,construction_dust,242.0,402.0,486.0,61.57,0.0,5.93,31.8,45.1,humid haze + dust .csv
+2026-12-09T18:55:24+00:00,2026-12-10 00:55:24,powder_puff_1,construction_dust,242.0,402.0,486.0,63.99,0.0,6.19,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:26+00:00,2026-12-10 00:55:26,powder_puff_1,construction_dust,242.0,399.0,481.0,66.74,0.0,6.52,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:28+00:00,2026-12-10 00:55:28,powder_puff_1,construction_dust,242.0,398.0,479.0,69.37,0.0,6.7,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:55:30+00:00,2026-12-10 00:55:30,powder_puff_1,construction_dust,242.0,397.0,478.0,71.71,0.0,7.09,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:32+00:00,2026-12-10 00:55:32,powder_puff_1,construction_dust,245.0,400.0,479.0,73.91,0.0,7.32,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:34+00:00,2026-12-10 00:55:34,powder_puff_1,construction_dust,249.0,402.0,480.0,75.68,0.0,7.68,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:36+00:00,2026-12-10 00:55:36,powder_puff_1,construction_dust,254.0,409.0,483.0,77.57,0.0,8.01,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:38+00:00,2026-12-10 00:55:38,powder_puff_1,construction_dust,256.0,411.0,485.0,79.31,0.0,8.44,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:40+00:00,2026-12-10 00:55:40,powder_puff_1,construction_dust,257.0,412.0,485.0,81.29,0.0,8.83,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:42+00:00,2026-12-10 00:55:42,powder_puff_1,construction_dust,255.0,406.0,479.0,82.47,0.0,9.12,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:44+00:00,2026-12-10 00:55:44,powder_puff_1,construction_dust,249.0,395.0,465.0,82.98,0.0,9.34,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:46+00:00,2026-12-10 00:55:46,powder_puff_1,construction_dust,243.0,387.0,456.0,83.11,0.0,9.51,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:55:48+00:00,2026-12-10 00:55:48,powder_puff_1,construction_dust,240.0,382.0,449.0,82.83,0.0,9.76,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:55:50+00:00,2026-12-10 00:55:50,powder_puff_1,construction_dust,239.0,380.0,447.0,82.31,0.0,9.75,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:55:52+00:00,2026-12-10 00:55:52,powder_puff_1,construction_dust,239.0,380.0,446.0,81.48,0.0,9.75,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:55:54+00:00,2026-12-10 00:55:54,powder_puff_1,construction_dust,238.0,379.0,445.0,80.74,0.0,9.63,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:55:56+00:00,2026-12-10 00:55:56,powder_puff_1,construction_dust,238.0,379.0,446.0,80.18,0.0,9.66,31.7,45.2,humid haze + dust .csv
+2026-12-09T18:55:58+00:00,2026-12-10 00:55:58,powder_puff_1,construction_dust,238.0,382.0,452.0,80.01,0.0,9.62,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:56:00+00:00,2026-12-10 00:56:00,powder_puff_1,construction_dust,238.0,383.0,453.0,79.63,0.0,9.65,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:56:02+00:00,2026-12-10 00:56:02,powder_puff_1,construction_dust,238.0,383.0,454.0,79.04,0.0,9.55,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:56:04+00:00,2026-12-10 00:56:04,powder_puff_1,construction_dust,235.0,383.0,454.0,78.4,0.0,9.48,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:06+00:00,2026-12-10 00:56:06,powder_puff_1,construction_dust,230.0,378.0,450.0,77.86,0.0,9.42,31.7,45.3,humid haze + dust .csv
+2026-12-09T18:56:08+00:00,2026-12-10 00:56:08,powder_puff_1,construction_dust,226.0,372.0,443.0,77.4,0.0,9.5,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:10+00:00,2026-12-10 00:56:10,powder_puff_1,construction_dust,221.0,365.0,436.0,76.92,0.0,9.5,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:12+00:00,2026-12-10 00:56:12,powder_puff_1,construction_dust,217.0,358.0,429.0,75.94,0.0,9.38,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:14+00:00,2026-12-10 00:56:14,powder_puff_1,construction_dust,214.0,352.0,423.0,74.89,0.0,9.28,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:16+00:00,2026-12-10 00:56:16,powder_puff_1,construction_dust,212.0,351.0,418.0,73.67,0.0,9.02,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:18+00:00,2026-12-10 00:56:18,powder_puff_1,construction_dust,209.0,350.0,413.0,72.38,0.0,8.83,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:20+00:00,2026-12-10 00:56:20,powder_puff_1,construction_dust,208.0,347.0,411.0,71.1,0.0,8.44,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:22+00:00,2026-12-10 00:56:22,powder_puff_1,construction_dust,207.0,343.0,406.0,69.51,0.0,8.26,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:24+00:00,2026-12-10 00:56:24,powder_puff_1,construction_dust,206.0,342.0,405.0,67.94,0.0,8.01,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:26+00:00,2026-12-10 00:56:26,powder_puff_1,construction_dust,205.0,341.0,404.0,66.46,0.0,7.82,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:28+00:00,2026-12-10 00:56:28,powder_puff_1,construction_dust,205.0,341.0,404.0,64.97,0.0,7.49,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:30+00:00,2026-12-10 00:56:30,powder_puff_1,construction_dust,205.0,341.0,404.0,63.73,0.0,7.37,31.6,45.4,humid haze + dust .csv
+2026-12-09T18:56:32+00:00,2026-12-10 00:56:32,powder_puff_1,construction_dust,206.0,343.0,408.0,62.61,0.0,7.15,31.6,45.3,humid haze + dust .csv
+2026-12-09T18:56:34+00:00,2026-12-10 00:56:34,powder_puff_1,construction_dust,207.0,345.0,411.0,61.89,0.0,7.05,31.6,45.4,humid haze + dust .csv
+2026-12-09T18:56:36+00:00,2026-12-10 00:56:36,powder_puff_1,construction_dust,208.0,346.0,412.0,61.36,0.0,6.85,31.6,45.4,humid haze + dust .csv
+2026-12-09T18:56:38+00:00,2026-12-10 00:56:38,powder_puff_1,construction_dust,208.0,346.0,412.0,60.96,0.0,6.7,31.6,45.4,humid haze + dust .csv
+2026-12-09T18:56:40+00:00,2026-12-10 00:56:40,powder_puff_1,construction_dust,207.0,343.0,410.0,60.97,0.0,6.65,31.6,45.4,humid haze + dust .csv
+2026-12-09T18:56:42+00:00,2026-12-10 00:56:42,powder_puff_1,construction_dust,206.0,340.0,406.0,60.85,0.0,6.68,31.6,45.5,humid haze + dust .csv
+2026-12-09T18:56:44+00:00,2026-12-10 00:56:44,powder_puff_1,construction_dust,206.0,340.0,404.0,61.01,0.0,6.63,31.6,45.5,humid haze + dust .csv
+2026-12-09T18:56:46+00:00,2026-12-10 00:56:46,powder_puff_1,construction_dust,206.0,339.0,404.0,60.95,0.0,6.6,31.6,45.5,humid haze + dust .csv
+2026-12-09T18:56:48+00:00,2026-12-10 00:56:48,powder_puff_1,construction_dust,205.0,338.0,402.0,60.9,0.0,6.51,31.6,45.5,humid haze + dust .csv
+2026-12-09T18:56:50+00:00,2026-12-10 00:56:50,powder_puff_1,construction_dust,203.0,335.0,398.0,60.61,0.0,6.32,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:56:52+00:00,2026-12-10 00:56:52,powder_puff_1,construction_dust,202.0,330.0,392.0,60.52,0.0,6.3,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:56:54+00:00,2026-12-10 00:56:54,powder_puff_1,construction_dust,202.0,329.0,390.0,60.52,0.0,6.35,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:56:56+00:00,2026-12-10 00:56:56,powder_puff_1,construction_dust,202.0,329.0,390.0,60.7,0.0,6.58,31.5,45.6,humid haze + dust .csv
+2026-12-09T18:56:58+00:00,2026-12-10 00:56:58,powder_puff_1,construction_dust,202.0,348.0,414.0,61.15,0.0,6.56,31.5,45.6,humid haze + dust .csv
+2026-12-09T18:57:00+00:00,2026-12-10 00:57:00,powder_puff_1,construction_dust,222.0,388.0,465.0,62.74,0.0,6.67,31.5,45.6,humid haze + dust .csv
+2026-12-09T18:57:02+00:00,2026-12-10 00:57:02,powder_puff_1,construction_dust,242.0,421.0,519.0,65.74,0.0,6.94,31.5,45.6,humid haze + dust .csv
+2026-12-09T18:57:04+00:00,2026-12-10 00:57:04,powder_puff_1,construction_dust,259.0,487.0,592.0,69.74,0.0,7.45,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:06+00:00,2026-12-10 00:57:06,powder_puff_1,construction_dust,300.0,553.0,673.0,73.74,0.0,8.09,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:08+00:00,2026-12-10 00:57:08,powder_puff_1,construction_dust,321.0,582.0,709.0,77.68,0.0,8.88,31.5,45.8,humid haze + dust .csv
+2026-12-09T18:57:10+00:00,2026-12-10 00:57:10,powder_puff_1,construction_dust,327.0,614.0,751.0,80.83,0.0,9.54,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:12+00:00,2026-12-10 00:57:12,powder_puff_1,construction_dust,334.0,618.0,755.0,83.56,0.0,10.21,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:14+00:00,2026-12-10 00:57:14,powder_puff_1,construction_dust,335.0,617.0,754.0,85.79,0.0,10.66,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:16+00:00,2026-12-10 00:57:16,powder_puff_1,construction_dust,335.0,561.0,679.0,87.91,0.0,10.93,31.5,45.8,humid haze + dust .csv
+2026-12-09T18:57:18+00:00,2026-12-10 00:57:18,powder_puff_1,construction_dust,312.0,510.0,609.0,90.99,0.0,11.26,31.5,45.8,humid haze + dust .csv
+2026-12-09T18:57:20+00:00,2026-12-10 00:57:20,powder_puff_1,construction_dust,305.0,503.0,581.0,92.99,0.0,11.51,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:22+00:00,2026-12-10 00:57:22,powder_puff_1,construction_dust,303.0,500.0,579.0,94.31,0.0,11.76,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:24+00:00,2026-12-10 00:57:24,powder_puff_1,construction_dust,304.0,555.0,665.0,95.11,0.0,11.88,31.5,45.7,humid haze + dust .csv
+2026-12-09T18:57:26+00:00,2026-12-10 00:57:26,powder_puff_1,construction_dust,307.0,621.0,761.0,96.27,0.0,12.04,31.5,45.6,humid haze + dust .csv
+2026-12-09T18:57:28+00:00,2026-12-10 00:57:28,powder_puff_1,construction_dust,330.0,653.0,800.0,98.26,0.0,12.28,31.5,45.6,humid haze + dust .csv
+2026-12-09T18:57:30+00:00,2026-12-10 00:57:30,powder_puff_1,construction_dust,336.0,658.0,811.0,100.7,0.0,12.77,31.5,45.6,humid haze + dust .csv
+2026-12-09T18:57:32+00:00,2026-12-10 00:57:32,powder_puff_1,construction_dust,338.0,659.0,813.0,103.09,0.0,13.26,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:57:34+00:00,2026-12-10 00:57:34,powder_puff_1,construction_dust,339.0,625.0,771.0,105.13,0.0,13.76,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:57:36+00:00,2026-12-10 00:57:36,powder_puff_1,construction_dust,338.0,568.0,695.0,106.34,0.0,14.2,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:57:38+00:00,2026-12-10 00:57:38,powder_puff_1,construction_dust,315.0,530.0,628.0,106.82,0.0,14.52,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:57:40+00:00,2026-12-10 00:57:40,powder_puff_1,construction_dust,292.0,473.0,564.0,106.8,0.0,14.83,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:57:42+00:00,2026-12-10 00:57:42,powder_puff_1,construction_dust,270.0,448.0,509.0,106.23,0.0,15.06,31.5,45.4,humid haze + dust .csv
+2026-12-09T18:57:44+00:00,2026-12-10 00:57:44,powder_puff_1,construction_dust,251.0,397.0,477.0,105.05,0.0,15.11,31.5,45.4,humid haze + dust .csv
+2026-12-09T18:57:46+00:00,2026-12-10 00:57:46,powder_puff_1,construction_dust,245.0,375.0,451.0,103.41,0.0,15.08,31.5,45.4,humid haze + dust .csv
+2026-12-09T18:57:48+00:00,2026-12-10 00:57:48,powder_puff_1,construction_dust,236.0,367.0,438.0,101.68,0.0,14.94,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:57:50+00:00,2026-12-10 00:57:50,powder_puff_1,construction_dust,231.0,361.0,424.0,99.76,0.0,14.7,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:57:52+00:00,2026-12-10 00:57:52,powder_puff_1,construction_dust,229.0,359.0,414.0,97.82,0.0,14.09,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:58:00+00:00,2026-12-10 00:58:00,powder_puff_1,construction_dust,211.0,324.0,377.0,94.49,0.0,13.82,31.5,45.5,humid haze + dust .csv
+2026-12-09T18:58:02+00:00,2026-12-10 00:58:02,powder_puff_1,construction_dust,204.0,314.0,365.0,91.81,0.0,13.49,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:04+00:00,2026-12-10 00:58:04,powder_puff_1,construction_dust,196.0,303.0,353.0,89.67,0.0,13.18,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:06+00:00,2026-12-10 00:58:06,powder_puff_1,construction_dust,190.0,297.0,346.0,87.81,0.0,12.95,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:08+00:00,2026-12-10 00:58:08,powder_puff_1,construction_dust,185.0,295.0,344.0,86.23,0.0,12.77,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:10+00:00,2026-12-10 00:58:10,powder_puff_1,construction_dust,182.0,290.0,342.0,84.93,0.0,12.45,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:12+00:00,2026-12-10 00:58:12,powder_puff_1,construction_dust,179.0,284.0,334.0,83.69,0.0,12.28,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:14+00:00,2026-12-10 00:58:14,powder_puff_1,construction_dust,176.0,279.0,328.0,82.58,0.0,12.08,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:16+00:00,2026-12-10 00:58:16,powder_puff_1,construction_dust,175.0,276.0,323.0,81.56,0.0,11.94,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:18+00:00,2026-12-10 00:58:18,powder_puff_1,construction_dust,175.0,275.0,323.0,80.86,0.0,11.77,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:20+00:00,2026-12-10 00:58:20,powder_puff_1,construction_dust,189.0,295.0,344.0,80.64,0.0,11.64,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:22+00:00,2026-12-10 00:58:22,powder_puff_1,construction_dust,207.0,314.0,365.0,80.55,0.0,11.48,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:24+00:00,2026-12-10 00:58:24,powder_puff_1,construction_dust,210.0,321.0,372.0,80.35,0.0,11.36,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:26+00:00,2026-12-10 00:58:26,powder_puff_1,construction_dust,212.0,323.0,374.0,80.01,0.0,11.08,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:28+00:00,2026-12-10 00:58:28,powder_puff_1,construction_dust,212.0,323.0,375.0,79.51,0.0,11.06,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:30+00:00,2026-12-10 00:58:30,powder_puff_1,construction_dust,212.0,322.0,374.0,79.01,0.0,11.05,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:32+00:00,2026-12-10 00:58:32,powder_puff_1,construction_dust,208.0,316.0,366.0,78.25,0.0,10.91,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:34+00:00,2026-12-10 00:58:34,powder_puff_1,construction_dust,201.0,306.0,343.0,77.44,0.0,10.74,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:36+00:00,2026-12-10 00:58:36,powder_puff_1,construction_dust,194.0,295.0,334.0,76.52,0.0,10.56,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:38+00:00,2026-12-10 00:58:38,powder_puff_1,construction_dust,188.0,287.0,326.0,75.7,0.0,10.36,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:40+00:00,2026-12-10 00:58:40,powder_puff_1,construction_dust,186.0,286.0,325.0,74.96,0.0,10.2,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:42+00:00,2026-12-10 00:58:42,powder_puff_1,construction_dust,186.0,314.0,362.0,75.41,0.0,10.22,31.4,45.7,humid haze + dust .csv
+2026-12-09T18:58:44+00:00,2026-12-10 00:58:44,powder_puff_1,construction_dust,234.0,396.0,468.0,77.74,0.0,10.41,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:46+00:00,2026-12-10 00:58:46,powder_puff_1,construction_dust,278.0,490.0,586.0,80.87,0.0,10.68,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:48+00:00,2026-12-10 00:58:48,powder_puff_1,construction_dust,317.0,573.0,692.0,84.09,0.0,11.08,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:50+00:00,2026-12-10 00:58:50,powder_puff_1,construction_dust,339.0,614.0,744.0,87.32,0.0,11.49,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:52+00:00,2026-12-10 00:58:52,powder_puff_1,construction_dust,344.0,618.0,748.0,90.3,0.0,11.93,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:54+00:00,2026-12-10 00:58:54,powder_puff_1,construction_dust,346.0,619.0,748.0,92.66,0.0,12.51,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:56+00:00,2026-12-10 00:58:56,powder_puff_1,construction_dust,347.0,619.0,748.0,94.56,0.0,12.76,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:58:58+00:00,2026-12-10 00:58:58,powder_puff_1,construction_dust,354.0,622.0,748.0,95.55,0.0,13.07,31.4,45.8,humid haze + dust .csv
+2026-12-09T18:59:00+00:00,2026-12-10 00:59:00,powder_puff_1,construction_dust,361.0,688.0,783.0,96.1,0.0,13.24,31.4,45.9,humid haze + dust .csv
+2026-12-09T18:59:02+00:00,2026-12-10 00:59:02,powder_puff_1,construction_dust,371.0,729.0,869.0,96.51,0.0,13.37,31.3,45.9,humid haze + dust .csv
+2026-12-09T18:59:04+00:00,2026-12-10 00:59:04,powder_puff_1,construction_dust,381.0,762.0,907.0,97.07,0.0,13.53,31.3,46.0,humid haze + dust .csv
+2026-12-09T18:59:06+00:00,2026-12-10 00:59:06,powder_puff_1,construction_dust,391.0,800.0,958.0,97.61,0.0,13.77,31.3,46.0,humid haze + dust .csv
+2026-12-09T19:03:54+00:00,2026-12-10 01:03:54,powder_puff_2,construction_dust,430.0,2023.0,4362.0,277.09,0.0,60.97,29.3,47.8,humid haze + dust .csv
+2026-12-09T19:03:59+00:00,2026-12-10 01:03:59,powder_puff_2,construction_dust,441.0,2044.0,4482.0,289.13,0.0,63.36,29.3,47.7,humid haze + dust .csv
+2026-12-09T19:05:06+00:00,2026-12-10 01:05:06,powder_puff_2,construction_dust,331.0,1478.0,2625.0,292.81,0.0,65.22,29.7,47.6,humid haze + dust .csv
+2026-12-09T19:05:11+00:00,2026-12-10 01:05:11,powder_puff_2,construction_dust,317.0,1441.0,2776.0,280.67,0.0,63.98,29.7,47.4,humid haze + dust .csv
+2026-12-09T19:05:16+00:00,2026-12-10 01:05:16,powder_puff_2,construction_dust,360.0,1570.0,3512.0,284.32,0.0,63.3,29.8,47.5,humid haze + dust .csv
+2026-12-09T19:05:22+00:00,2026-12-10 01:05:22,powder_puff_2,construction_dust,368.0,1589.0,3694.0,290.05,0.0,63.6,29.8,47.3,humid haze + dust .csv
+2026-12-09T19:05:27+00:00,2026-12-10 01:05:27,powder_puff_2,construction_dust,370.0,1577.0,3574.0,286.97,0.0,62.32,29.8,47.3,humid haze + dust .csv
+2026-12-09T19:05:32+00:00,2026-12-10 01:05:32,powder_puff_2,construction_dust,382.0,1636.0,4116.0,256.17,0.0,57.8,29.8,47.3,humid haze + dust .csv
+2026-12-09T19:05:37+00:00,2026-12-10 01:05:37,powder_puff_2,construction_dust,354.0,1253.0,3391.0,216.81,0.0,51.85,29.8,46.9,humid haze + dust .csv
+2026-12-09T19:05:45+00:00,2026-12-10 01:05:45,powder_puff_2,construction_dust,145.0,335.0,537.0,181.36,0.0,45.83,29.8,47.6,humid haze + dust .csv
+2026-12-09T19:05:47+00:00,2026-12-10 01:05:47,powder_puff_2,construction_dust,143.0,288.0,424.0,153.58,0.0,40.81,29.6,48.8,humid haze + dust .csv
+2026-12-09T19:05:49+00:00,2026-12-10 01:05:49,powder_puff_2,construction_dust,142.0,286.0,399.0,131.62,0.0,36.48,29.6,48.8,humid haze + dust .csv
+2026-12-09T19:05:51+00:00,2026-12-10 01:05:51,powder_puff_2,construction_dust,156.0,286.0,398.0,114.22,0.0,32.61,29.6,48.8,humid haze + dust .csv
+2026-12-09T19:06:01+00:00,2026-12-10 01:06:01,powder_puff_2,construction_dust,242.0,349.0,426.0,98.66,0.0,28.71,29.6,48.3,humid haze + dust .csv
+2026-12-09T19:08:04+00:00,2026-12-10 01:08:04,powder_puff_2,construction_dust,358.0,727.0,905.0,85.0,0.0,22.97,29.5,48.0,humid haze + dust .csv
+2026-12-09T19:08:06+00:00,2026-12-10 01:08:06,powder_puff_2,construction_dust,367.0,742.0,922.0,74.12,0.0,18.6,29.4,48.2,humid haze + dust .csv
+2026-12-09T19:08:09+00:00,2026-12-10 01:08:09,powder_puff_2,construction_dust,374.0,750.0,929.0,65.66,0.0,15.33,29.4,48.2,humid haze + dust .csv
+2026-12-09T19:08:10+00:00,2026-12-10 01:08:10,powder_puff_2,construction_dust,379.0,752.0,930.0,59.18,0.0,12.68,29.4,48.2,humid haze + dust .csv
+2026-12-09T19:08:12+00:00,2026-12-10 01:08:12,powder_puff_2,construction_dust,380.0,752.0,931.0,54.57,0.0,10.82,29.4,48.1,humid haze + dust .csv
+2026-12-09T19:08:14+00:00,2026-12-10 01:08:14,powder_puff_2,construction_dust,380.0,751.0,923.0,51.24,0.0,9.31,29.4,48.1,humid haze + dust .csv
+2026-12-09T19:08:16+00:00,2026-12-10 01:08:16,powder_puff_2,construction_dust,380.0,738.0,903.0,48.43,0.0,8.23,29.4,48.1,humid haze + dust .csv
+2026-12-09T19:08:18+00:00,2026-12-10 01:08:18,powder_puff_2,construction_dust,379.0,721.0,878.0,46.14,0.0,7.36,29.4,48.0,humid haze + dust .csv
+2026-12-09T19:08:21+00:00,2026-12-10 01:08:21,powder_puff_2,construction_dust,379.0,719.0,874.0,43.98,0.0,6.71,29.4,48.0,humid haze + dust .csv
+2026-12-09T19:08:23+00:00,2026-12-10 01:08:23,powder_puff_2,construction_dust,378.0,716.0,870.0,42.42,0.0,6.22,29.4,48.0,humid haze + dust .csv
+2026-12-09T19:08:24+00:00,2026-12-10 01:08:24,powder_puff_2,construction_dust,377.0,711.0,867.0,41.44,0.0,5.79,29.4,48.1,humid haze + dust .csv
+2026-12-09T19:08:26+00:00,2026-12-10 01:08:26,powder_puff_2,construction_dust,375.0,703.0,853.0,40.71,0.0,5.53,29.5,48.0,humid haze + dust .csv
+2026-12-09T19:08:28+00:00,2026-12-10 01:08:28,powder_puff_2,construction_dust,371.0,691.0,805.0,40.59,0.0,5.33,29.5,48.0,humid haze + dust .csv
+2026-12-09T19:08:30+00:00,2026-12-10 01:08:30,powder_puff_2,construction_dust,365.0,654.0,761.0,40.51,0.0,5.19,29.5,48.0,humid haze + dust .csv
+2026-12-09T19:08:32+00:00,2026-12-10 01:08:32,powder_puff_2,construction_dust,357.0,620.0,718.0,40.5,0.0,5.08,29.5,48.0,humid haze + dust .csv
+2026-12-09T19:08:34+00:00,2026-12-10 01:08:34,powder_puff_2,construction_dust,349.0,605.0,705.0,40.69,0.0,5.06,29.5,47.9,humid haze + dust .csv
+2026-12-09T19:08:36+00:00,2026-12-10 01:08:36,powder_puff_2,construction_dust,345.0,594.0,693.0,40.77,0.0,4.86,29.5,48.0,humid haze + dust .csv
+2026-12-09T19:08:38+00:00,2026-12-10 01:08:38,powder_puff_2,construction_dust,344.0,592.0,691.0,41.2,0.0,4.96,29.5,48.0,humid haze + dust .csv
+2026-12-09T19:08:40+00:00,2026-12-10 01:08:40,powder_puff_2,construction_dust,344.0,591.0,690.0,40.9,0.0,4.84,29.5,47.9,humid haze + dust .csv
+2026-12-09T19:08:42+00:00,2026-12-10 01:08:42,powder_puff_2,construction_dust,346.0,594.0,697.0,40.68,0.0,4.88,29.5,47.9,humid haze + dust .csv
+2026-12-09T19:08:44+00:00,2026-12-10 01:08:44,powder_puff_2,construction_dust,350.0,606.0,715.0,40.26,0.0,4.72,29.5,47.9,humid haze + dust .csv
+2026-12-09T19:08:46+00:00,2026-12-10 01:08:46,powder_puff_2,construction_dust,353.0,614.0,727.0,39.82,0.0,4.67,29.5,47.9,humid haze + dust .csv
+2026-12-09T19:08:48+00:00,2026-12-10 01:08:48,powder_puff_2,construction_dust,354.0,617.0,731.0,39.61,0.0,4.63,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:08:50+00:00,2026-12-10 01:08:50,powder_puff_2,construction_dust,354.0,618.0,733.0,39.65,0.0,4.53,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:08:52+00:00,2026-12-10 01:08:52,powder_puff_2,construction_dust,354.0,620.0,734.0,39.86,0.0,4.4,29.6,47.8,humid haze + dust .csv
+2026-12-09T19:08:54+00:00,2026-12-10 01:08:54,powder_puff_2,construction_dust,354.0,621.0,736.0,40.58,0.0,4.42,29.6,47.8,humid haze + dust .csv
+2026-12-09T19:08:56+00:00,2026-12-10 01:08:56,powder_puff_2,construction_dust,354.0,626.0,742.0,41.37,0.0,4.38,29.6,47.8,humid haze + dust .csv
+2026-12-09T19:08:58+00:00,2026-12-10 01:08:58,powder_puff_2,construction_dust,356.0,658.0,782.0,41.91,0.0,4.35,29.6,47.8,humid haze + dust .csv
+2026-12-09T19:09:00+00:00,2026-12-10 01:09:00,powder_puff_2,construction_dust,360.0,690.0,826.0,41.74,0.0,4.26,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:02+00:00,2026-12-10 01:09:02,powder_puff_2,construction_dust,365.0,700.0,872.0,41.62,0.0,4.2,29.6,47.8,humid haze + dust .csv
+2026-12-09T19:09:04+00:00,2026-12-10 01:09:04,powder_puff_2,construction_dust,371.0,736.0,886.0,41.09,0.0,4.08,29.6,47.8,humid haze + dust .csv
+2026-12-09T19:09:06+00:00,2026-12-10 01:09:06,powder_puff_2,construction_dust,376.0,744.0,900.0,40.32,0.0,4.0,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:08+00:00,2026-12-10 01:09:08,powder_puff_2,construction_dust,377.0,746.0,904.0,40.18,0.0,4.0,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:10+00:00,2026-12-10 01:09:10,powder_puff_2,construction_dust,378.0,745.0,904.0,40.51,0.0,3.81,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:12+00:00,2026-12-10 01:09:12,powder_puff_2,construction_dust,378.0,743.0,902.0,41.32,0.0,3.86,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:14+00:00,2026-12-10 01:09:14,powder_puff_2,construction_dust,378.0,735.0,892.0,41.68,0.0,3.83,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:16+00:00,2026-12-10 01:09:16,powder_puff_2,construction_dust,378.0,724.0,876.0,42.13,0.0,3.94,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:19+00:00,2026-12-10 01:09:19,powder_puff_2,construction_dust,377.0,712.0,853.0,42.35,0.0,3.95,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:20+00:00,2026-12-10 01:09:20,powder_puff_2,construction_dust,377.0,710.0,852.0,43.2,0.0,3.96,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:22+00:00,2026-12-10 01:09:22,powder_puff_2,construction_dust,377.0,710.0,851.0,43.46,0.0,4.04,29.6,47.9,humid haze + dust .csv
+2026-12-09T19:09:24+00:00,2026-12-10 01:09:24,powder_puff_2,construction_dust,378.0,711.0,852.0,42.78,0.0,4.03,29.6,48.0,humid haze + dust .csv
+2026-12-09T19:09:26+00:00,2026-12-10 01:09:26,powder_puff_2,construction_dust,378.0,716.0,859.0,41.9,0.0,3.96,29.6,48.0,humid haze + dust .csv
+2026-12-09T19:09:28+00:00,2026-12-10 01:09:28,powder_puff_2,construction_dust,378.0,716.0,860.0,41.43,0.0,4.09,29.7,48.1,humid haze + dust .csv
+2026-12-09T19:09:30+00:00,2026-12-10 01:09:30,powder_puff_2,construction_dust,376.0,713.0,858.0,41.57,0.0,4.07,29.7,48.1,humid haze + dust .csv
+2026-12-09T19:09:32+00:00,2026-12-10 01:09:32,powder_puff_2,construction_dust,372.0,705.0,849.0,41.68,0.0,3.99,29.7,48.1,humid haze + dust .csv
+2026-12-09T19:09:34+00:00,2026-12-10 01:09:34,powder_puff_2,construction_dust,372.0,704.0,846.0,42.07,0.0,3.74,29.7,48.0,humid haze + dust .csv
+2026-12-09T19:09:36+00:00,2026-12-10 01:09:36,powder_puff_2,construction_dust,372.0,703.0,845.0,42.18,0.0,3.81,29.7,48.1,humid haze + dust .csv
+2026-12-09T19:09:38+00:00,2026-12-10 01:09:38,powder_puff_2,construction_dust,372.0,708.0,853.0,42.32,0.0,3.79,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:09:40+00:00,2026-12-10 01:09:40,powder_puff_2,construction_dust,374.0,716.0,866.0,42.55,0.0,3.84,29.8,47.9,humid haze + dust .csv
+2026-12-09T19:09:42+00:00,2026-12-10 01:09:42,powder_puff_2,construction_dust,374.0,717.0,869.0,43.04,0.0,3.82,29.8,47.9,humid haze + dust .csv
+2026-12-09T19:09:44+00:00,2026-12-10 01:09:44,powder_puff_2,construction_dust,375.0,718.0,869.0,43.09,0.0,4.05,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:09:46+00:00,2026-12-10 01:09:46,powder_puff_2,construction_dust,373.0,651.0,788.0,42.88,0.0,4.16,29.8,48.5,humid haze + dust .csv
+2026-12-09T19:09:56+00:00,2026-12-10 01:09:56,powder_puff_2,construction_dust,258.0,393.0,441.0,41.35,0.0,4.0,29.8,48.6,humid haze + dust .csv
+2026-12-09T19:10:01+00:00,2026-12-10 01:10:01,powder_settling,excluded,231.0,346.0,395.0,40.45,0.0,3.75,29.9,48.2,humid haze + dust .csv
+2026-12-09T19:10:07+00:00,2026-12-10 01:10:07,powder_settling,excluded,218.0,323.0,369.0,39.77,0.0,3.5,29.8,48.1,humid haze + dust .csv
+2026-12-09T19:10:12+00:00,2026-12-10 01:10:12,powder_settling,excluded,211.0,312.0,359.0,38.77,0.0,3.44,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:10:17+00:00,2026-12-10 01:10:17,powder_settling,excluded,210.0,311.0,357.0,38.26,0.0,3.2,29.8,48.1,humid haze + dust .csv
+2026-12-09T19:10:22+00:00,2026-12-10 01:10:22,powder_settling,excluded,208.0,310.0,355.0,38.07,0.0,2.96,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:10:27+00:00,2026-12-10 01:10:27,powder_settling,excluded,207.0,310.0,354.0,37.68,0.0,2.85,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:10:42+00:00,2026-12-10 01:10:42,powder_settling,excluded,197.0,293.0,337.0,36.82,0.0,2.51,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:10:48+00:00,2026-12-10 01:10:48,powder_settling,excluded,197.0,293.0,336.0,36.87,0.0,2.38,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:10:53+00:00,2026-12-10 01:10:53,powder_settling,excluded,197.0,293.0,335.0,36.84,0.0,2.29,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:10:58+00:00,2026-12-10 01:10:58,powder_settling,excluded,194.0,291.0,332.0,36.57,0.0,1.9,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:11:03+00:00,2026-12-10 01:11:03,powder_settling,excluded,191.0,288.0,329.0,36.61,0.0,1.8,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:11:21+00:00,2026-12-10 01:11:21,powder_settling,excluded,186.0,281.0,323.0,36.33,0.0,1.73,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:13:24+00:00,2026-12-10 01:13:24,powder_settling,excluded,121.0,178.0,203.0,32.75,0.0,1.3,29.8,48.0,humid haze + dust .csv
+2026-12-09T19:13:30+00:00,2026-12-10 01:13:30,powder_settling,excluded,121.0,178.0,204.0,30.19,0.0,1.1,29.1,48.2,humid haze + dust .csv
+2026-12-09T19:13:36+00:00,2026-12-10 01:13:36,powder_settling,excluded,121.0,178.0,206.0,28.58,0.0,0.82,29.0,48.3,humid haze + dust .csv
+2026-12-09T19:13:41+00:00,2026-12-10 01:13:41,powder_settling,excluded,121.0,178.0,206.0,27.31,0.0,0.62,28.9,48.7,humid haze + dust .csv
+2026-12-09T19:13:46+00:00,2026-12-10 01:13:46,powder_settling,excluded,122.0,181.0,208.0,26.29,0.0,0.46,28.8,48.4,humid haze + dust .csv
+2026-12-09T19:13:51+00:00,2026-12-10 01:13:51,powder_settling,excluded,122.0,182.0,209.0,26.72,0.0,0.35,28.8,48.5,humid haze + dust .csv
+2026-12-09T19:13:56+00:00,2026-12-10 01:13:56,powder_settling,excluded,122.0,183.0,209.0,25.42,0.0,0.26,28.7,49.1,humid haze + dust .csv
+2026-12-09T19:14:01+00:00,2026-12-10 01:14:01,powder_settling,excluded,122.0,182.0,210.0,24.31,0.0,0.2,28.6,48.3,humid haze + dust .csv
+2026-12-09T19:14:06+00:00,2026-12-10 01:14:06,powder_settling,excluded,122.0,182.0,212.0,23.55,0.0,0.15,28.6,48.5,humid haze + dust .csv
+2026-12-09T19:14:12+00:00,2026-12-10 01:14:12,powder_settling,excluded,122.0,183.0,212.0,23.47,0.0,0.17,28.5,48.4,humid haze + dust .csv
+2026-12-09T19:14:17+00:00,2026-12-10 01:14:17,powder_settling,excluded,121.0,183.0,212.0,23.98,0.0,0.13,28.5,49.1,humid haze + dust .csv
+2026-12-09T19:14:22+00:00,2026-12-10 01:14:22,powder_settling,excluded,121.0,181.0,212.0,24.17,0.0,0.16,28.4,49.3,humid haze + dust .csv
+2026-12-09T19:14:27+00:00,2026-12-10 01:14:27,powder_settling,excluded,121.0,182.0,214.0,24.69,0.0,0.12,28.3,49.0,humid haze + dust .csv
+2026-12-09T19:14:32+00:00,2026-12-10 01:14:32,powder_settling,excluded,122.0,182.0,214.0,24.08,0.0,0.09,28.3,49.3,humid haze + dust .csv
+2026-12-09T19:14:37+00:00,2026-12-10 01:14:37,powder_settling,excluded,122.0,181.0,212.0,23.62,0.0,0.07,28.2,48.9,humid haze + dust .csv
+2026-12-09T19:14:42+00:00,2026-12-10 01:14:42,powder_settling,excluded,122.0,181.0,210.0,22.9,0.0,0.05,28.2,49.2,humid haze + dust .csv
+2026-12-09T19:14:48+00:00,2026-12-10 01:14:48,powder_settling,excluded,121.0,180.0,207.0,22.18,0.0,0.04,28.1,48.7,humid haze + dust .csv
+2026-12-09T19:16:51+00:00,2026-12-10 01:16:51,powder_settling,excluded,231.0,363.0,416.0,25.51,0.0,0.09,28.0,48.9,humid haze + dust .csv
+2026-12-09T19:16:53+00:00,2026-12-10 01:16:53,powder_settling,excluded,232.0,366.0,418.0,28.32,0.0,0.44,26.7,53.3,humid haze + dust .csv
+2026-12-09T19:16:55+00:00,2026-12-10 01:16:55,powder_settling,excluded,233.0,366.0,419.0,30.36,0.0,0.64,26.7,53.3,humid haze + dust .csv
+2026-12-09T19:17:01+00:00,2026-12-10 01:17:01,powder_settling,excluded,234.0,363.0,419.0,31.84,0.0,1.11,26.7,53.2,humid haze + dust .csv
+2026-12-09T19:17:03+00:00,2026-12-10 01:17:03,powder_settling,excluded,234.0,361.0,417.0,34.88,0.0,1.64,26.7,53.2,humid haze + dust .csv
+2026-12-09T19:17:05+00:00,2026-12-10 01:17:05,powder_settling,excluded,234.0,359.0,416.0,38.03,0.0,2.05,26.8,53.5,humid haze + dust .csv
+2026-12-09T19:17:07+00:00,2026-12-10 01:17:07,powder_settling,excluded,235.0,358.0,416.0,40.46,0.0,2.35,26.8,55.2,humid haze + dust .csv
+2026-12-09T19:17:10+00:00,2026-12-10 01:17:10,powder_settling,excluded,235.0,358.0,415.0,42.03,0.0,2.51,26.9,55.3,humid haze + dust .csv
+2026-12-09T19:17:12+00:00,2026-12-10 01:17:12,powder_settling,excluded,235.0,358.0,415.0,42.28,0.0,2.63,26.9,55.3,humid haze + dust .csv
+2026-12-09T19:17:13+00:00,2026-12-10 01:17:13,powder_settling,excluded,235.0,358.0,415.0,42.71,0.0,2.72,26.9,55.2,humid haze + dust .csv
+2026-12-09T19:17:15+00:00,2026-12-10 01:17:15,powder_settling,excluded,235.0,358.0,414.0,43.22,0.0,2.86,26.9,55.2,humid haze + dust .csv
+2026-12-09T19:17:17+00:00,2026-12-10 01:17:17,powder_settling,excluded,234.0,357.0,413.0,43.66,0.0,3.14,27.0,54.6,humid haze + dust .csv
+2026-12-09T19:17:19+00:00,2026-12-10 01:17:19,powder_settling,excluded,233.0,356.0,411.0,43.87,0.0,3.29,27.0,54.6,humid haze + dust .csv
+2026-12-09T19:17:21+00:00,2026-12-10 01:17:21,powder_settling,excluded,231.0,354.0,409.0,43.97,0.0,3.28,27.0,54.7,humid haze + dust .csv
+2026-12-09T19:17:35+00:00,2026-12-10 01:17:35,powder_settling,excluded,227.0,346.0,398.0,46.29,0.0,3.52,27.1,54.3,humid haze + dust .csv
+2026-12-09T19:17:37+00:00,2026-12-10 01:17:37,powder_settling,excluded,226.0,344.0,395.0,47.9,0.0,3.83,27.3,55.7,humid haze + dust .csv
+2026-12-09T19:17:39+00:00,2026-12-10 01:17:39,powder_settling,excluded,225.0,342.0,392.0,48.68,0.0,3.94,27.3,55.6,humid haze + dust .csv
+2026-12-09T19:17:41+00:00,2026-12-10 01:17:41,powder_settling,excluded,224.0,340.0,389.0,48.95,0.0,4.01,27.3,55.0,humid haze + dust .csv
+2026-12-09T19:17:43+00:00,2026-12-10 01:17:43,powder_settling,excluded,222.0,337.0,386.0,49.08,0.0,4.07,27.4,54.7,humid haze + dust .csv
+2026-12-09T19:17:45+00:00,2026-12-10 01:17:45,powder_settling,excluded,220.0,335.0,384.0,48.75,0.0,4.05,27.4,54.6,humid haze + dust .csv
+2026-12-09T19:17:47+00:00,2026-12-10 01:17:47,powder_settling,excluded,219.0,333.0,382.0,48.75,0.0,3.98,27.4,54.5,humid haze + dust .csv
+2026-12-09T19:17:49+00:00,2026-12-10 01:17:49,powder_settling,excluded,218.0,331.0,380.0,48.94,0.0,4.3,27.4,54.5,humid haze + dust .csv
+2026-12-09T19:17:51+00:00,2026-12-10 01:17:51,powder_settling,excluded,217.0,329.0,377.0,51.58,0.0,4.97,27.5,54.6,humid haze + dust .csv
+2026-12-09T19:18:38+00:00,2026-12-10 01:18:38,room_air_B,regional_haze,205.0,308.0,353.0,57.46,0.0,6.82,28.1,57.6,regional haze.csv
+2026-12-09T19:18:43+00:00,2026-12-10 01:18:43,room_air_B,regional_haze,205.0,309.0,354.0,53.47,0.0,5.99,28.1,56.3,regional haze.csv
+2026-12-09T19:20:43+00:00,2026-12-10 01:20:43,room_air_B,regional_haze,205.0,307.0,352.0,55.6,0.0,5.93,28.2,55.1,regional haze.csv
+2026-12-09T19:20:45+00:00,2026-12-10 01:20:45,room_air_B,regional_haze,206.0,310.0,356.0,58.08,0.0,5.82,29.1,55.2,regional haze.csv
+2026-12-09T19:20:47+00:00,2026-12-10 01:20:47,room_air_B,regional_haze,206.0,312.0,357.0,59.56,0.0,5.99,29.1,55.1,regional haze.csv
+2026-12-09T19:20:49+00:00,2026-12-10 01:20:49,room_air_B,regional_haze,206.0,313.0,357.0,61.42,0.0,6.31,29.1,55.2,regional haze.csv
+2026-12-09T19:20:51+00:00,2026-12-10 01:20:51,room_air_B,regional_haze,206.0,313.0,358.0,63.69,0.0,6.73,29.1,55.6,regional haze.csv
+2026-12-09T19:20:53+00:00,2026-12-10 01:20:53,room_air_B,regional_haze,206.0,314.0,360.0,66.02,0.0,7.05,29.1,55.7,regional haze.csv
+2026-12-09T19:20:55+00:00,2026-12-10 01:20:55,room_air_B,regional_haze,206.0,314.0,362.0,66.95,0.0,7.16,29.2,55.9,regional haze.csv
+2026-12-09T19:20:57+00:00,2026-12-10 01:20:57,room_air_B,regional_haze,206.0,315.0,363.0,66.53,0.0,6.93,29.2,55.7,regional haze.csv
+2026-12-09T19:20:59+00:00,2026-12-10 01:20:59,room_air_B,regional_haze,207.0,315.0,363.0,66.77,0.0,6.95,29.2,55.7,regional haze.csv
+2026-12-09T19:21:01+00:00,2026-12-10 01:21:01,room_air_B,regional_haze,207.0,315.0,363.0,66.83,0.0,6.77,29.2,55.3,regional haze.csv
+2026-12-09T19:21:03+00:00,2026-12-10 01:21:03,room_air_B,regional_haze,207.0,315.0,362.0,66.56,0.0,6.71,29.2,55.4,regional haze.csv
+2026-12-09T19:21:05+00:00,2026-12-10 01:21:05,room_air_B,regional_haze,208.0,315.0,360.0,66.29,0.0,6.78,29.2,55.4,regional haze.csv
+2026-12-09T19:21:07+00:00,2026-12-10 01:21:07,room_air_B,regional_haze,208.0,314.0,359.0,66.47,0.0,6.9,29.2,55.4,regional haze.csv
+2026-12-09T19:21:09+00:00,2026-12-10 01:21:09,room_air_B,regional_haze,208.0,314.0,359.0,66.85,0.0,7.11,29.2,55.4,regional haze.csv
+2026-12-09T19:21:11+00:00,2026-12-10 01:21:11,room_air_B,regional_haze,208.0,314.0,359.0,67.26,0.0,7.27,29.3,55.5,regional haze.csv
+2026-12-09T19:21:13+00:00,2026-12-10 01:21:13,room_air_B,regional_haze,209.0,314.0,359.0,66.57,0.0,6.89,29.3,55.5,regional haze.csv
+2026-12-09T19:21:15+00:00,2026-12-10 01:21:15,room_air_B,regional_haze,210.0,315.0,360.0,64.87,0.0,6.29,29.3,55.2,regional haze.csv
+2026-12-09T19:21:17+00:00,2026-12-10 01:21:17,room_air_B,regional_haze,212.0,318.0,363.0,64.03,0.0,6.34,29.3,54.4,regional haze.csv
+2026-12-09T19:21:19+00:00,2026-12-10 01:21:19,room_air_B,regional_haze,214.0,319.0,364.0,64.14,0.0,6.38,29.3,54.6,regional haze.csv
+2026-12-09T19:21:21+00:00,2026-12-10 01:21:21,room_air_B,regional_haze,214.0,320.0,365.0,64.8,0.0,6.6,29.3,54.9,regional haze.csv
+2026-12-09T19:21:23+00:00,2026-12-10 01:21:23,room_air_B,regional_haze,214.0,321.0,367.0,65.41,0.0,6.76,29.3,55.1,regional haze.csv
+2026-12-09T19:21:25+00:00,2026-12-10 01:21:25,room_air_B,regional_haze,214.0,323.0,369.0,65.68,0.0,6.88,29.3,55.1,regional haze.csv
+2026-12-09T19:21:27+00:00,2026-12-10 01:21:27,room_air_B,regional_haze,215.0,324.0,371.0,66.76,0.0,7.1,29.3,54.9,regional haze.csv
+2026-12-09T19:21:29+00:00,2026-12-10 01:21:29,room_air_B,regional_haze,215.0,326.0,374.0,67.38,0.0,7.26,29.3,55.2,regional haze.csv
+2026-12-09T19:21:31+00:00,2026-12-10 01:21:31,room_air_B,regional_haze,215.0,327.0,374.0,67.54,0.0,7.2,29.4,55.4,regional haze.csv
+2026-12-09T19:21:33+00:00,2026-12-10 01:21:33,room_air_B,regional_haze,215.0,327.0,374.0,67.84,0.0,7.34,29.4,55.4,regional haze.csv
+2026-12-09T19:21:35+00:00,2026-12-10 01:21:35,room_air_B,regional_haze,215.0,327.0,374.0,67.57,0.0,7.44,29.4,55.3,regional haze.csv
+2026-12-09T19:21:37+00:00,2026-12-10 01:21:37,room_air_B,regional_haze,216.0,327.0,373.0,67.24,0.0,7.39,29.4,55.3,regional haze.csv
+2026-12-09T19:21:39+00:00,2026-12-10 01:21:39,room_air_B,regional_haze,216.0,326.0,373.0,66.49,0.0,7.23,29.4,55.5,regional haze.csv
+2026-12-09T19:21:41+00:00,2026-12-10 01:21:41,room_air_B,regional_haze,215.0,326.0,373.0,64.43,0.0,7.05,29.4,55.3,regional haze.csv
+2026-12-09T19:21:43+00:00,2026-12-10 01:21:43,room_air_B,regional_haze,214.0,325.0,373.0,62.32,0.0,6.66,29.4,55.0,regional haze.csv
+2026-12-09T19:21:45+00:00,2026-12-10 01:21:45,room_air_B,regional_haze,213.0,325.0,373.0,61.68,0.0,6.25,29.4,54.7,regional haze.csv
+2026-12-09T19:21:47+00:00,2026-12-10 01:21:47,room_air_B,regional_haze,212.0,325.0,372.0,62.82,0.0,6.5,29.4,54.6,regional haze.csv
+2026-12-09T19:21:49+00:00,2026-12-10 01:21:49,room_air_B,regional_haze,212.0,324.0,372.0,63.8,0.0,6.56,29.4,54.8,regional haze.csv
+2026-12-09T19:21:51+00:00,2026-12-10 01:21:51,room_air_B,regional_haze,212.0,324.0,371.0,64.35,0.0,6.61,29.4,54.8,regional haze.csv
+2026-12-09T19:21:53+00:00,2026-12-10 01:21:53,room_air_B,regional_haze,212.0,324.0,371.0,64.64,0.0,6.52,29.4,54.8,regional haze.csv
+2026-12-09T19:21:55+00:00,2026-12-10 01:21:55,room_air_B,regional_haze,212.0,324.0,371.0,64.6,0.0,6.64,29.5,54.6,regional haze.csv
+2026-12-09T19:21:57+00:00,2026-12-10 01:21:57,room_air_B,regional_haze,211.0,323.0,370.0,64.77,0.0,6.67,29.5,54.2,regional haze.csv
+2026-12-09T19:21:59+00:00,2026-12-10 01:21:59,room_air_B,regional_haze,211.0,323.0,370.0,64.01,0.0,6.56,29.5,53.9,regional haze.csv
+2026-12-09T19:22:01+00:00,2026-12-10 01:22:01,room_air_B,regional_haze,211.0,323.0,369.0,63.13,0.0,6.3,29.5,53.7,regional haze.csv
+2026-12-09T19:22:03+00:00,2026-12-10 01:22:03,room_air_B,regional_haze,211.0,322.0,368.0,62.23,0.0,5.97,29.5,53.2,regional haze.csv
+2026-12-09T19:22:05+00:00,2026-12-10 01:22:05,room_air_B,regional_haze,211.0,321.0,366.0,61.67,0.0,5.85,29.5,52.8,regional haze.csv
+2026-12-09T19:22:07+00:00,2026-12-10 01:22:07,room_air_B,regional_haze,211.0,320.0,365.0,62.06,0.0,6.08,29.5,52.8,regional haze.csv
+2026-12-09T19:22:09+00:00,2026-12-10 01:22:09,room_air_B,regional_haze,211.0,319.0,365.0,62.36,0.0,5.93,29.5,52.7,regional haze.csv
+2026-12-09T19:22:11+00:00,2026-12-10 01:22:11,room_air_B,regional_haze,211.0,319.0,364.0,62.58,0.0,5.95,29.6,53.4,regional haze.csv
+2026-12-09T19:22:13+00:00,2026-12-10 01:22:13,room_air_B,regional_haze,211.0,319.0,364.0,64.12,0.0,6.34,29.6,53.8,regional haze.csv
+2026-12-09T19:22:15+00:00,2026-12-10 01:22:15,room_air_B,regional_haze,210.0,318.0,363.0,64.72,0.0,6.63,29.6,54.3,regional haze.csv
+2026-12-09T19:22:17+00:00,2026-12-10 01:22:17,room_air_B,regional_haze,210.0,317.0,363.0,65.35,0.0,6.97,29.6,54.3,regional haze.csv
+2026-12-09T19:22:19+00:00,2026-12-10 01:22:19,room_air_B,regional_haze,210.0,317.0,363.0,65.45,0.0,6.85,29.6,54.2,regional haze.csv
+2026-12-09T19:22:21+00:00,2026-12-10 01:22:21,room_air_B,regional_haze,210.0,317.0,363.0,64.9,0.0,7.14,29.6,54.2,regional haze.csv
+2026-12-09T19:22:23+00:00,2026-12-10 01:22:23,room_air_B,regional_haze,210.0,316.0,363.0,63.74,0.0,7.04,29.7,53.9,regional haze.csv
+2026-12-09T19:22:25+00:00,2026-12-10 01:22:25,room_air_B,regional_haze,210.0,316.0,362.0,62.74,0.0,7.47,29.7,53.8,regional haze.csv
+2026-12-09T19:22:27+00:00,2026-12-10 01:22:27,room_air_B,regional_haze,210.0,316.0,362.0,62.81,0.0,7.35,29.7,53.5,regional haze.csv
+2026-12-09T19:22:29+00:00,2026-12-10 01:22:29,room_air_B,regional_haze,210.0,315.0,360.0,63.54,0.0,7.51,29.7,53.0,regional haze.csv
+2026-12-09T19:22:31+00:00,2026-12-10 01:22:31,room_air_B,regional_haze,209.0,314.0,359.0,63.47,0.0,7.7,29.8,53.0,regional haze.csv
+2026-12-09T19:22:33+00:00,2026-12-10 01:22:33,room_air_B,regional_haze,208.0,313.0,359.0,62.6,0.0,7.4,29.8,53.6,regional haze.csv
+2026-12-09T19:22:35+00:00,2026-12-10 01:22:35,room_air_B,regional_haze,207.0,312.0,357.0,63.26,0.0,7.36,29.8,53.6,regional haze.csv
+2026-12-09T19:22:37+00:00,2026-12-10 01:22:37,room_air_B,regional_haze,207.0,311.0,356.0,63.57,0.0,7.58,29.8,53.7,regional haze.csv
+2026-12-09T19:22:39+00:00,2026-12-10 01:22:39,room_air_B,regional_haze,207.0,310.0,354.0,64.24,0.0,7.5,29.9,54.2,regional haze.csv
+2026-12-09T19:22:41+00:00,2026-12-10 01:22:41,room_air_B,regional_haze,207.0,309.0,353.0,65.06,0.0,7.63,29.9,54.2,regional haze.csv
+2026-12-09T19:22:43+00:00,2026-12-10 01:22:43,room_air_B,regional_haze,206.0,309.0,353.0,63.79,0.0,7.34,29.9,53.7,regional haze.csv
+2026-12-09T19:22:45+00:00,2026-12-10 01:22:45,room_air_B,regional_haze,207.0,309.0,353.0,61.53,0.0,6.95,29.9,53.4,regional haze.csv
+2026-12-09T19:22:47+00:00,2026-12-10 01:22:47,room_air_B,regional_haze,207.0,309.0,353.0,59.15,0.0,6.33,29.9,52.8,regional haze.csv
+2026-12-09T19:22:49+00:00,2026-12-10 01:22:49,room_air_B,regional_haze,207.0,310.0,354.0,57.17,0.0,5.81,29.9,52.3,regional haze.csv
+2026-12-09T19:22:51+00:00,2026-12-10 01:22:51,room_air_B,regional_haze,208.0,311.0,355.0,55.76,0.0,5.48,29.9,51.9,regional haze.csv
+2026-12-09T19:22:53+00:00,2026-12-10 01:22:53,room_air_B,regional_haze,209.0,312.0,356.0,54.75,0.0,5.11,30.0,51.6,regional haze.csv
+2026-12-09T19:22:55+00:00,2026-12-10 01:22:55,room_air_B,regional_haze,209.0,313.0,358.0,55.25,0.0,5.15,30.0,51.6,regional haze.csv
+2026-12-09T19:22:57+00:00,2026-12-10 01:22:57,room_air_B,regional_haze,210.0,314.0,359.0,55.94,0.0,4.92,30.0,51.7,regional haze.csv
+2026-12-09T19:22:59+00:00,2026-12-10 01:22:59,room_air_B,regional_haze,211.0,315.0,360.0,55.52,0.0,4.75,30.0,51.9,regional haze.csv
+2026-12-09T19:23:01+00:00,2026-12-10 01:23:01,room_air_B,regional_haze,212.0,316.0,361.0,54.64,0.0,4.5,30.0,52.5,regional haze.csv
+2026-12-09T19:23:03+00:00,2026-12-10 01:23:03,room_air_B,regional_haze,213.0,317.0,363.0,54.42,0.0,4.57,30.0,52.1,regional haze.csv
+2026-12-09T19:23:05+00:00,2026-12-10 01:23:05,room_air_B,regional_haze,214.0,319.0,364.0,53.31,0.0,4.55,30.1,52.6,regional haze.csv
+2026-12-09T19:23:07+00:00,2026-12-10 01:23:07,room_air_B,regional_haze,214.0,320.0,366.0,52.11,0.0,3.97,30.1,52.8,regional haze.csv
+2026-12-09T19:23:12+00:00,2026-12-10 01:23:12,room_air_B,regional_haze,213.0,321.0,366.0,50.52,0.0,3.92,30.1,52.6,regional haze.csv
+2026-12-09T19:23:14+00:00,2026-12-10 01:23:14,room_air_B,regional_haze,212.0,320.0,366.0,50.08,0.0,4.0,30.1,52.6,regional haze.csv
+2026-12-09T19:23:16+00:00,2026-12-10 01:23:16,room_air_B,regional_haze,210.0,319.0,366.0,49.68,0.0,4.06,30.1,51.1,regional haze.csv
+2026-12-09T19:23:18+00:00,2026-12-10 01:23:18,room_air_B,regional_haze,209.0,319.0,366.0,50.01,0.0,4.3,30.1,51.3,regional haze.csv
+2026-12-09T19:23:20+00:00,2026-12-10 01:23:20,room_air_B,regional_haze,209.0,319.0,365.0,50.63,0.0,4.41,30.1,51.1,regional haze.csv
+2026-12-09T19:23:22+00:00,2026-12-10 01:23:22,room_air_B,regional_haze,209.0,318.0,365.0,51.48,0.0,4.62,30.1,50.7,regional haze.csv
+2026-12-09T19:23:24+00:00,2026-12-10 01:23:24,room_air_B,regional_haze,209.0,318.0,365.0,51.11,0.0,4.9,30.1,50.5,regional haze.csv
+2026-12-09T19:23:26+00:00,2026-12-10 01:23:26,room_air_B,regional_haze,209.0,316.0,365.0,50.33,0.0,4.61,30.1,50.6,regional haze.csv
+2026-12-09T19:23:28+00:00,2026-12-10 01:23:28,room_air_B,regional_haze,209.0,315.0,364.0,50.5,0.0,4.4,30.2,50.3,regional haze.csv
+2026-12-09T19:23:30+00:00,2026-12-10 01:23:30,room_air_B,regional_haze,209.0,315.0,364.0,51.19,0.0,4.3,30.2,50.3,regional haze.csv
+2026-12-09T19:23:32+00:00,2026-12-10 01:23:32,room_air_B,regional_haze,209.0,315.0,364.0,52.39,0.0,4.22,30.2,51.6,regional haze.csv
+2026-12-09T19:23:34+00:00,2026-12-10 01:23:34,room_air_B,regional_haze,209.0,315.0,364.0,52.73,0.0,3.86,30.2,52.7,regional haze.csv
+2026-12-09T19:23:36+00:00,2026-12-10 01:23:36,room_air_B,regional_haze,209.0,315.0,364.0,52.67,0.0,3.7,30.2,51.8,regional haze.csv
+2026-12-09T19:23:38+00:00,2026-12-10 01:23:38,room_air_B,regional_haze,209.0,316.0,364.0,52.69,0.0,3.53,30.2,51.4,regional haze.csv
+2026-12-09T19:23:40+00:00,2026-12-10 01:23:40,room_air_B,regional_haze,209.0,316.0,365.0,52.89,0.0,3.71,30.2,51.0,regional haze.csv
+2026-12-09T19:23:42+00:00,2026-12-10 01:23:42,room_air_B,regional_haze,209.0,316.0,364.0,53.23,0.0,3.78,30.2,51.4,regional haze.csv
+2026-12-09T19:23:44+00:00,2026-12-10 01:23:44,room_air_B,regional_haze,209.0,315.0,362.0,53.3,0.0,4.09,30.2,51.7,regional haze.csv
+2026-12-09T19:23:46+00:00,2026-12-10 01:23:46,room_air_B,regional_haze,208.0,315.0,362.0,53.22,0.0,4.19,30.2,52.0,regional haze.csv
+2026-12-09T19:23:48+00:00,2026-12-10 01:23:48,room_air_B,regional_haze,208.0,315.0,362.0,52.73,0.0,4.33,30.2,52.3,regional haze.csv
+2026-12-09T19:23:50+00:00,2026-12-10 01:23:50,room_air_B,regional_haze,208.0,315.0,362.0,51.17,0.0,4.25,30.2,52.5,regional haze.csv
+2026-12-09T19:23:52+00:00,2026-12-10 01:23:52,room_air_B,regional_haze,209.0,316.0,363.0,51.0,0.0,4.25,30.2,52.3,regional haze.csv
+2026-12-09T19:23:54+00:00,2026-12-10 01:23:54,room_air_B,regional_haze,210.0,317.0,363.0,51.07,0.0,4.0,30.2,52.2,regional haze.csv
+2026-12-09T19:23:56+00:00,2026-12-10 01:23:56,room_air_B,regional_haze,210.0,317.0,363.0,52.8,0.0,4.19,30.3,52.0,regional haze.csv
+2026-12-09T19:23:58+00:00,2026-12-10 01:23:58,room_air_B,regional_haze,210.0,318.0,363.0,53.29,0.0,4.2,30.3,52.2,regional haze.csv
+2026-12-09T19:24:00+00:00,2026-12-10 01:24:00,room_air_B,regional_haze,210.0,319.0,363.0,52.72,0.0,3.96,30.3,51.5,regional haze.csv
+2026-12-09T19:24:02+00:00,2026-12-10 01:24:02,room_air_B,regional_haze,211.0,320.0,364.0,51.79,0.0,3.72,30.3,51.5,regional haze.csv
+2026-12-09T19:24:12+00:00,2026-12-10 01:24:12,room_air_B,regional_haze,212.0,322.0,366.0,53.34,0.0,4.29,30.3,51.0,regional haze.csv
+2026-12-09T19:24:16+00:00,2026-12-10 01:24:16,room_air_B,regional_haze,212.0,323.0,369.0,56.5,0.0,5.41,30.2,52.1,regional haze.csv
+2026-12-09T19:24:21+00:00,2026-12-10 01:24:21,room_air_B,regional_haze,213.0,323.0,370.0,59.25,0.0,6.37,30.2,53.5,regional haze.csv
+2026-12-09T19:24:23+00:00,2026-12-10 01:24:23,room_air_B,regional_haze,214.0,324.0,371.0,60.88,0.0,6.65,30.3,54.3,regional haze.csv
+2026-12-09T19:24:25+00:00,2026-12-10 01:24:25,room_air_B,regional_haze,214.0,323.0,371.0,61.41,0.0,6.74,30.3,54.3,regional haze.csv
+2026-12-09T19:24:27+00:00,2026-12-10 01:24:27,room_air_B,regional_haze,215.0,323.0,371.0,61.87,0.0,6.8,30.3,53.7,regional haze.csv
+2026-12-09T19:24:29+00:00,2026-12-10 01:24:29,room_air_B,regional_haze,216.0,323.0,371.0,61.9,0.0,6.67,30.3,53.4,regional haze.csv
+2026-12-09T19:24:31+00:00,2026-12-10 01:24:31,room_air_B,regional_haze,216.0,323.0,370.0,61.68,0.0,6.69,30.3,53.5,regional haze.csv
+2026-12-09T19:24:33+00:00,2026-12-10 01:24:33,room_air_B,regional_haze,216.0,323.0,370.0,60.94,0.0,6.51,30.3,53.3,regional haze.csv
+2026-12-09T19:24:35+00:00,2026-12-10 01:24:35,room_air_B,regional_haze,216.0,324.0,371.0,59.65,0.0,6.2,30.3,53.0,regional haze.csv
+2026-12-09T19:24:40+00:00,2026-12-10 01:24:40,room_air_B,regional_haze,216.0,325.0,371.0,57.48,0.0,5.9,30.3,52.4,regional haze.csv
+2026-12-09T19:24:42+00:00,2026-12-10 01:24:42,room_air_B,regional_haze,216.0,325.0,371.0,55.68,0.0,5.61,30.3,51.9,regional haze.csv
+2026-12-09T19:24:44+00:00,2026-12-10 01:24:44,room_air_B,regional_haze,215.0,324.0,371.0,54.38,0.0,5.21,30.3,51.6,regional haze.csv
+2026-12-09T19:24:46+00:00,2026-12-10 01:24:46,room_air_B,regional_haze,214.0,324.0,371.0,53.35,0.0,4.91,30.3,51.6,regional haze.csv
+2026-12-09T19:24:48+00:00,2026-12-10 01:24:48,room_air_B,regional_haze,214.0,324.0,370.0,51.89,0.0,4.62,30.4,51.4,regional haze.csv
+2026-12-09T19:24:50+00:00,2026-12-10 01:24:50,room_air_B,regional_haze,214.0,324.0,369.0,49.92,0.0,4.34,30.3,51.3,regional haze.csv
+2026-12-09T19:24:52+00:00,2026-12-10 01:24:52,room_air_B,regional_haze,214.0,323.0,368.0,48.25,0.0,4.13,30.3,51.1,regional haze.csv
+2026-12-09T19:25:02+00:00,2026-12-10 01:25:02,room_air_B,regional_haze,216.0,325.0,370.0,50.5,0.0,4.85,30.4,50.7,regional haze.csv
+2026-12-09T19:25:07+00:00,2026-12-10 01:25:07,room_air_B,regional_haze,217.0,327.0,370.0,53.56,0.0,5.51,30.4,53.2,regional haze.csv
+2026-12-09T19:25:13+00:00,2026-12-10 01:25:13,room_air_B,regional_haze,217.0,330.0,374.0,54.3,0.0,6.01,30.4,53.2,regional haze.csv
+2026-12-09T19:25:15+00:00,2026-12-10 01:25:15,room_air_B,regional_haze,218.0,332.0,376.0,55.6,0.0,6.19,30.4,52.8,regional haze.csv
+2026-12-09T19:25:17+00:00,2026-12-10 01:25:17,room_air_B,regional_haze,218.0,334.0,379.0,56.45,0.0,6.21,30.4,52.7,regional haze.csv
+2026-12-09T19:25:19+00:00,2026-12-10 01:25:19,room_air_B,regional_haze,219.0,335.0,379.0,57.4,0.0,6.47,30.4,52.5,regional haze.csv
+2026-12-09T19:25:21+00:00,2026-12-10 01:25:21,room_air_B,regional_haze,219.0,335.0,379.0,57.74,0.0,6.54,30.4,52.7,regional haze.csv
+2026-12-09T19:25:23+00:00,2026-12-10 01:25:23,room_air_B,regional_haze,219.0,335.0,379.0,58.55,0.0,6.9,30.4,52.7,regional haze.csv
+2026-12-09T19:25:33+00:00,2026-12-10 01:25:33,room_air_B,regional_haze,219.0,332.0,379.0,59.35,0.0,7.18,30.5,52.9,regional haze.csv
+2026-12-09T19:25:35+00:00,2026-12-10 01:25:35,room_air_B,regional_haze,218.0,332.0,379.0,60.64,0.0,7.51,30.5,53.4,regional haze.csv
+2026-12-09T19:25:37+00:00,2026-12-10 01:25:37,room_air_B,regional_haze,218.0,332.0,378.0,60.67,0.0,7.44,30.5,53.4,regional haze.csv
+2026-12-09T19:25:39+00:00,2026-12-10 01:25:39,room_air_B,regional_haze,218.0,332.0,378.0,60.19,0.0,7.27,30.5,53.2,regional haze.csv
+2026-12-09T19:25:41+00:00,2026-12-10 01:25:41,room_air_B,regional_haze,218.0,332.0,378.0,59.02,0.0,6.95,30.5,52.4,regional haze.csv
+2026-12-09T19:25:43+00:00,2026-12-10 01:25:43,room_air_B,regional_haze,218.0,331.0,378.0,57.7,0.0,6.53,30.6,51.7,regional haze.csv
+2026-12-09T19:25:45+00:00,2026-12-10 01:25:45,room_air_B,regional_haze,219.0,331.0,377.0,56.65,0.0,6.08,30.6,51.2,regional haze.csv
+2026-12-09T19:25:47+00:00,2026-12-10 01:25:47,room_air_B,regional_haze,219.0,331.0,375.0,55.05,0.0,5.69,30.6,50.7,regional haze.csv
+2026-12-09T19:25:49+00:00,2026-12-10 01:25:49,room_air_B,regional_haze,219.0,330.0,375.0,53.97,0.0,5.27,30.6,50.2,regional haze.csv
+2026-12-09T19:25:51+00:00,2026-12-10 01:25:51,room_air_B,regional_haze,219.0,330.0,374.0,52.61,0.0,4.89,30.6,49.8,regional haze.csv
+2026-12-09T19:25:53+00:00,2026-12-10 01:25:53,room_air_B,regional_haze,219.0,330.0,375.0,52.52,0.0,4.54,30.6,49.6,regional haze.csv
+2026-12-09T19:25:55+00:00,2026-12-10 01:25:55,room_air_B,regional_haze,219.0,331.0,376.0,51.7,0.0,4.22,30.6,49.5,regional haze.csv
+2026-12-09T19:25:57+00:00,2026-12-10 01:25:57,room_air_B,regional_haze,220.0,331.0,377.0,51.28,0.0,4.23,30.6,49.5,regional haze.csv
+2026-12-09T19:25:59+00:00,2026-12-10 01:25:59,room_air_B,regional_haze,220.0,331.0,377.0,51.46,0.0,4.36,30.6,49.5,regional haze.csv
+2026-12-09T19:26:01+00:00,2026-12-10 01:26:01,room_air_B,regional_haze,220.0,331.0,376.0,52.03,0.0,4.58,30.6,50.3,regional haze.csv
+2026-12-09T19:26:03+00:00,2026-12-10 01:26:03,room_air_B,regional_haze,219.0,330.0,375.0,52.71,0.0,4.68,30.6,50.8,regional haze.csv
+2026-12-09T19:26:05+00:00,2026-12-10 01:26:05,room_air_B,regional_haze,219.0,330.0,375.0,53.59,0.0,4.89,30.6,50.8,regional haze.csv
+2026-12-09T19:26:07+00:00,2026-12-10 01:26:07,room_air_B,regional_haze,219.0,330.0,375.0,54.01,0.0,5.04,30.6,50.9,regional haze.csv
+2026-12-09T19:26:09+00:00,2026-12-10 01:26:09,room_air_B,regional_haze,219.0,331.0,375.0,53.88,0.0,5.16,30.6,51.1,regional haze.csv
+2026-12-09T19:26:11+00:00,2026-12-10 01:26:11,room_air_B,regional_haze,219.0,331.0,376.0,53.29,0.0,4.74,30.6,50.7,regional haze.csv
+2026-12-09T19:26:13+00:00,2026-12-10 01:26:13,room_air_B,regional_haze,219.0,331.0,375.0,52.34,0.0,4.56,30.6,50.2,regional haze.csv
+2026-12-09T19:26:15+00:00,2026-12-10 01:26:15,room_air_B,regional_haze,218.0,331.0,375.0,54.75,0.0,5.1,30.6,50.0,regional haze.csv
+2026-12-09T19:26:17+00:00,2026-12-10 01:26:17,room_air_B,regional_haze,218.0,331.0,374.0,57.19,0.0,5.52,30.6,50.7,regional haze.csv
+2026-12-09T19:26:19+00:00,2026-12-10 01:26:19,room_air_B,regional_haze,218.0,330.0,374.0,59.96,0.0,6.14,30.6,52.6,regional haze.csv
+2026-12-09T19:26:21+00:00,2026-12-10 01:26:21,room_air_B,regional_haze,219.0,331.0,374.0,61.72,0.0,6.67,30.7,53.1,regional haze.csv
+2026-12-09T19:26:23+00:00,2026-12-10 01:26:23,room_air_B,regional_haze,219.0,333.0,375.0,61.66,0.0,6.25,30.7,52.9,regional haze.csv
+2026-12-09T19:26:25+00:00,2026-12-10 01:26:25,room_air_B,regional_haze,219.0,334.0,377.0,60.06,0.0,5.75,30.7,52.4,regional haze.csv
+2026-12-09T19:26:27+00:00,2026-12-10 01:26:27,room_air_B,regional_haze,220.0,335.0,379.0,58.92,0.0,5.44,30.7,51.9,regional haze.csv
+2026-12-09T19:26:29+00:00,2026-12-10 01:26:29,room_air_B,regional_haze,220.0,336.0,382.0,57.56,0.0,5.14,30.7,51.5,regional haze.csv
+2026-12-09T19:26:31+00:00,2026-12-10 01:26:31,room_air_B,regional_haze,221.0,338.0,384.0,55.92,0.0,4.92,30.7,51.5,regional haze.csv
+2026-12-09T19:26:33+00:00,2026-12-10 01:26:33,room_air_B,regional_haze,221.0,339.0,385.0,55.01,0.0,4.81,30.7,50.8,regional haze.csv
+2026-12-09T19:26:35+00:00,2026-12-10 01:26:35,room_air_B,regional_haze,222.0,339.0,385.0,53.44,0.0,4.55,30.7,49.9,regional haze.csv
+2026-12-09T19:26:37+00:00,2026-12-10 01:26:37,room_air_B,regional_haze,222.0,340.0,385.0,54.33,0.0,4.85,30.7,49.6,regional haze.csv
+2026-12-09T19:26:39+00:00,2026-12-10 01:26:39,room_air_B,regional_haze,223.0,340.0,385.0,55.37,0.0,5.14,30.7,50.4,regional haze.csv
+2026-12-09T19:26:41+00:00,2026-12-10 01:26:41,room_air_B,regional_haze,222.0,339.0,385.0,55.97,0.0,5.41,30.7,50.7,regional haze.csv
+2026-12-09T19:26:43+00:00,2026-12-10 01:26:43,room_air_B,regional_haze,222.0,338.0,384.0,56.79,0.0,6.0,30.7,50.9,regional haze.csv
+2026-12-09T19:26:45+00:00,2026-12-10 01:26:45,room_air_B,regional_haze,221.0,336.0,382.0,57.22,0.0,5.94,30.7,52.2,regional haze.csv
+2026-12-09T19:26:47+00:00,2026-12-10 01:26:47,room_air_B,regional_haze,221.0,336.0,381.0,60.22,0.0,6.14,30.7,51.3,regional haze.csv
+2026-12-09T19:26:49+00:00,2026-12-10 01:26:49,room_air_B,regional_haze,221.0,336.0,380.0,62.29,0.0,6.48,30.7,51.7,regional haze.csv
+2026-12-09T19:26:51+00:00,2026-12-10 01:26:51,room_air_B,regional_haze,221.0,335.0,379.0,63.16,0.0,6.67,30.7,52.8,regional haze.csv
+2026-12-09T19:26:53+00:00,2026-12-10 01:26:53,room_air_B,regional_haze,221.0,335.0,379.0,63.18,0.0,6.5,30.7,52.6,regional haze.csv
+2026-12-09T19:26:55+00:00,2026-12-10 01:26:55,room_air_B,regional_haze,221.0,335.0,379.0,63.32,0.0,6.69,30.7,52.2,regional haze.csv
+2026-12-09T19:26:57+00:00,2026-12-10 01:26:57,room_air_B,regional_haze,223.0,337.0,380.0,62.55,0.0,6.58,30.8,52.3,regional haze.csv
+2026-12-09T19:26:59+00:00,2026-12-10 01:26:59,room_air_B,regional_haze,224.0,340.0,383.0,62.48,0.0,6.44,30.7,52.2,regional haze.csv
+2026-12-09T19:27:01+00:00,2026-12-10 01:27:01,room_air_B,regional_haze,225.0,340.0,385.0,62.23,0.0,6.39,30.7,52.0,regional haze.csv
+2026-12-09T19:27:03+00:00,2026-12-10 01:27:03,room_air_B,regional_haze,225.0,341.0,386.0,62.43,0.0,6.42,30.7,52.3,regional haze.csv
+2026-12-09T19:27:05+00:00,2026-12-10 01:27:05,room_air_B,regional_haze,225.0,342.0,386.0,62.38,0.0,6.44,30.7,52.5,regional haze.csv
+2026-12-09T19:27:07+00:00,2026-12-10 01:27:07,room_air_B,regional_haze,226.0,342.0,388.0,62.97,0.0,6.45,30.8,52.6,regional haze.csv
+2026-12-09T19:27:09+00:00,2026-12-10 01:27:09,room_air_B,regional_haze,227.0,342.0,388.0,63.73,0.0,6.78,30.8,52.7,regional haze.csv
+2026-12-09T19:27:11+00:00,2026-12-10 01:27:11,room_air_B,regional_haze,227.0,343.0,389.0,65.92,0.0,7.02,30.8,52.8,regional haze.csv
+2026-12-09T19:27:13+00:00,2026-12-10 01:27:13,room_air_B,regional_haze,227.0,343.0,389.0,66.75,0.0,7.27,30.8,53.1,regional haze.csv
+2026-12-09T19:27:15+00:00,2026-12-10 01:27:15,room_air_B,regional_haze,227.0,343.0,389.0,68.32,0.0,7.32,30.8,53.0,regional haze.csv
+2026-12-09T19:27:17+00:00,2026-12-10 01:27:17,room_air_B,regional_haze,227.0,343.0,389.0,69.99,0.0,7.62,30.8,52.9,regional haze.csv
+2026-12-09T19:27:19+00:00,2026-12-10 01:27:19,room_air_B,regional_haze,227.0,344.0,390.0,70.68,0.0,7.59,30.8,53.0,regional haze.csv
+2026-12-09T19:27:21+00:00,2026-12-10 01:27:21,room_air_B,regional_haze,227.0,344.0,390.0,70.82,0.0,7.82,30.8,53.2,regional haze.csv
+2026-12-09T19:27:23+00:00,2026-12-10 01:27:23,room_air_B,regional_haze,227.0,344.0,391.0,70.87,0.0,7.86,30.8,53.2,regional haze.csv
+2026-12-09T19:27:25+00:00,2026-12-10 01:27:25,room_air_B,regional_haze,227.0,344.0,392.0,69.34,0.0,8.08,30.8,53.9,regional haze.csv
+2026-12-09T19:27:27+00:00,2026-12-10 01:27:27,room_air_B,regional_haze,227.0,345.0,394.0,66.82,0.0,8.31,30.8,53.7,regional haze.csv
+2026-12-09T19:27:29+00:00,2026-12-10 01:27:29,room_air_B,regional_haze,227.0,347.0,396.0,66.86,0.0,8.3,30.8,53.3,regional haze.csv
+2026-12-09T19:27:31+00:00,2026-12-10 01:27:31,room_air_B,regional_haze,229.0,351.0,400.0,67.4,0.0,8.47,30.8,53.3,regional haze.csv
+2026-12-09T19:27:33+00:00,2026-12-10 01:27:33,room_air_B,regional_haze,229.0,354.0,404.0,67.48,0.0,8.54,30.9,53.2,regional haze.csv
+2026-12-09T19:27:35+00:00,2026-12-10 01:27:35,room_air_B,regional_haze,230.0,357.0,406.0,66.61,0.0,8.59,30.9,53.2,regional haze.csv
+2026-12-09T19:27:37+00:00,2026-12-10 01:27:37,room_air_B,regional_haze,231.0,358.0,407.0,66.02,0.0,8.32,30.9,52.7,regional haze.csv
+2026-12-09T19:27:39+00:00,2026-12-10 01:27:39,room_air_B,regional_haze,231.0,358.0,407.0,64.64,0.0,7.99,30.9,52.7,regional haze.csv
+2026-12-09T19:27:41+00:00,2026-12-10 01:27:41,room_air_B,regional_haze,231.0,358.0,407.0,63.54,0.0,7.62,30.9,52.7,regional haze.csv
+2026-12-09T19:27:43+00:00,2026-12-10 01:27:43,room_air_B,regional_haze,231.0,358.0,407.0,62.85,0.0,7.4,30.9,52.4,regional haze.csv
+2026-12-09T19:27:45+00:00,2026-12-10 01:27:45,room_air_B,regional_haze,231.0,359.0,408.0,62.63,0.0,7.36,30.9,52.6,regional haze.csv
+2026-12-09T19:27:47+00:00,2026-12-10 01:27:47,room_air_B,regional_haze,231.0,359.0,407.0,61.85,0.0,7.08,30.9,52.5,regional haze.csv
+2026-12-09T19:27:49+00:00,2026-12-10 01:27:49,room_air_B,regional_haze,230.0,357.0,405.0,60.83,0.0,6.88,30.9,52.4,regional haze.csv
+2026-12-09T19:27:51+00:00,2026-12-10 01:27:51,room_air_B,regional_haze,229.0,354.0,401.0,60.81,0.0,6.78,30.9,52.3,regional haze.csv
+2026-12-09T19:27:53+00:00,2026-12-10 01:27:53,room_air_B,regional_haze,228.0,352.0,399.0,60.79,0.0,6.77,30.9,52.4,regional haze.csv
+2026-12-09T19:27:55+00:00,2026-12-10 01:27:55,room_air_B,regional_haze,228.0,352.0,399.0,63.72,0.0,7.14,30.9,52.4,regional haze.csv
+2026-12-09T19:27:57+00:00,2026-12-10 01:27:57,room_air_B,regional_haze,228.0,352.0,399.0,64.04,0.0,7.11,30.9,52.7,regional haze.csv
+2026-12-09T19:27:59+00:00,2026-12-10 01:27:59,room_air_B,regional_haze,228.0,352.0,400.0,62.59,0.0,6.64,30.9,53.0,regional haze.csv
+2026-12-09T19:28:01+00:00,2026-12-10 01:28:01,room_air_B,regional_haze,228.0,352.0,401.0,60.57,0.0,6.23,30.9,52.3,regional haze.csv
+2026-12-09T19:28:03+00:00,2026-12-10 01:28:03,room_air_B,regional_haze,228.0,353.0,401.0,60.99,0.0,5.92,30.9,51.4,regional haze.csv
+2026-12-09T19:28:05+00:00,2026-12-10 01:28:05,room_air_B,regional_haze,228.0,352.0,401.0,59.49,0.0,5.19,31.0,51.0,regional haze.csv
+2026-12-09T19:28:07+00:00,2026-12-10 01:28:07,room_air_B,regional_haze,228.0,351.0,401.0,57.93,0.0,4.83,31.0,50.9,regional haze.csv
+2026-12-09T19:28:09+00:00,2026-12-10 01:28:09,room_air_B,regional_haze,227.0,350.0,399.0,57.39,0.0,4.81,31.0,50.6,regional haze.csv
+2026-12-09T19:28:11+00:00,2026-12-10 01:28:11,room_air_B,regional_haze,227.0,348.0,398.0,56.73,0.0,5.42,31.0,50.6,regional haze.csv
+2026-12-09T19:28:13+00:00,2026-12-10 01:28:13,room_air_B,regional_haze,227.0,348.0,398.0,56.55,0.0,5.57,31.0,51.9,regional haze.csv
+2026-12-09T19:28:15+00:00,2026-12-10 01:28:15,room_air_B,regional_haze,227.0,348.0,398.0,56.47,0.0,5.55,31.0,51.9,regional haze.csv
+2026-12-09T19:28:17+00:00,2026-12-10 01:28:17,room_air_B,regional_haze,227.0,347.0,397.0,56.98,0.0,5.66,31.0,51.5,regional haze.csv
+2026-12-09T19:28:19+00:00,2026-12-10 01:28:19,room_air_B,regional_haze,227.0,347.0,397.0,56.3,0.0,5.43,31.0,51.1,regional haze.csv
+2026-12-09T19:28:21+00:00,2026-12-10 01:28:21,room_air_B,regional_haze,227.0,346.0,397.0,55.91,0.0,5.39,31.0,51.0,regional haze.csv
+2026-12-09T19:28:23+00:00,2026-12-10 01:28:23,room_air_B,regional_haze,227.0,345.0,397.0,55.56,0.0,5.42,31.0,50.6,regional haze.csv
+2026-12-09T19:28:25+00:00,2026-12-10 01:28:25,room_air_B,regional_haze,227.0,344.0,397.0,55.61,0.0,5.56,31.1,50.6,regional haze.csv
+2026-12-09T19:28:27+00:00,2026-12-10 01:28:27,room_air_B,regional_haze,226.0,343.0,396.0,56.77,0.0,5.86,31.1,50.7,regional haze.csv
+2026-12-09T19:28:29+00:00,2026-12-10 01:28:29,room_air_B,regional_haze,225.0,342.0,395.0,57.57,0.0,6.02,31.1,51.0,regional haze.csv
+2026-12-09T19:28:31+00:00,2026-12-10 01:28:31,room_air_B,regional_haze,225.0,342.0,395.0,58.31,0.0,6.2,31.1,51.5,regional haze.csv
+2026-12-09T19:28:33+00:00,2026-12-10 01:28:33,room_air_B,regional_haze,225.0,341.0,394.0,58.48,0.0,6.34,31.1,51.4,regional haze.csv
+2026-12-09T19:28:35+00:00,2026-12-10 01:28:35,room_air_B,regional_haze,225.0,340.0,393.0,59.05,0.0,6.57,31.1,51.4,regional haze.csv
+2026-12-09T19:28:37+00:00,2026-12-10 01:28:37,room_air_B,regional_haze,225.0,339.0,391.0,58.91,0.0,6.74,31.1,51.5,regional haze.csv
+2026-12-09T19:28:39+00:00,2026-12-10 01:28:39,room_air_B,regional_haze,225.0,339.0,389.0,60.87,0.0,7.05,31.2,51.7,regional haze.csv
+2026-12-09T19:28:41+00:00,2026-12-10 01:28:41,room_air_B,regional_haze,225.0,338.0,386.0,62.65,0.0,7.29,31.2,51.9,regional haze.csv
+2026-12-09T19:28:43+00:00,2026-12-10 01:28:43,room_air_B,regional_haze,224.0,337.0,386.0,64.8,0.0,7.59,31.2,52.3,regional haze.csv
+2026-12-09T19:28:45+00:00,2026-12-10 01:28:45,room_air_B,regional_haze,223.0,337.0,385.0,65.79,0.0,7.76,31.2,52.4,regional haze.csv
+2026-12-09T19:28:47+00:00,2026-12-10 01:28:47,room_air_B,regional_haze,222.0,337.0,385.0,68.53,0.0,8.32,31.2,52.8,regional haze.csv
+2026-12-09T19:28:49+00:00,2026-12-10 01:28:49,room_air_B,regional_haze,222.0,337.0,385.0,71.65,0.0,8.68,31.2,52.9,regional haze.csv
+2026-12-09T19:28:51+00:00,2026-12-10 01:28:51,room_air_B,regional_haze,222.0,337.0,387.0,74.05,0.0,9.19,31.2,52.9,regional haze.csv
+2026-12-09T19:28:53+00:00,2026-12-10 01:28:53,room_air_B,regional_haze,222.0,338.0,388.0,75.72,0.0,9.52,31.3,53.1,regional haze.csv
+2026-12-09T19:28:55+00:00,2026-12-10 01:28:55,room_air_B,regional_haze,223.0,338.0,388.0,75.54,0.0,9.58,31.3,53.2,regional haze.csv
+2026-12-09T19:28:57+00:00,2026-12-10 01:28:57,room_air_B,regional_haze,223.0,338.0,388.0,75.84,0.0,9.81,31.3,53.2,regional haze.csv
+2026-12-09T19:28:59+00:00,2026-12-10 01:28:59,room_air_B,regional_haze,223.0,339.0,387.0,75.88,0.0,9.98,31.3,52.9,regional haze.csv
+2026-12-09T19:29:01+00:00,2026-12-10 01:29:01,room_air_B,regional_haze,223.0,339.0,387.0,76.04,0.0,9.86,31.4,52.7,regional haze.csv
+2026-12-09T19:29:03+00:00,2026-12-10 01:29:03,room_air_B,regional_haze,223.0,339.0,387.0,75.53,0.0,9.77,31.4,52.6,regional haze.csv
+2026-12-09T19:29:05+00:00,2026-12-10 01:29:05,room_air_B,regional_haze,223.0,338.0,385.0,74.71,0.0,9.83,31.4,52.9,regional haze.csv
+2026-12-09T19:29:07+00:00,2026-12-10 01:29:07,room_air_B,regional_haze,223.0,337.0,383.0,72.16,0.0,9.18,31.4,52.7,regional haze.csv
+2026-12-09T19:29:09+00:00,2026-12-10 01:29:09,room_air_B,regional_haze,223.0,336.0,382.0,70.87,0.0,9.08,31.4,52.4,regional haze.csv
+2026-12-09T19:29:11+00:00,2026-12-10 01:29:11,room_air_B,regional_haze,223.0,336.0,382.0,69.03,0.0,8.49,31.4,52.3,regional haze.csv
+2026-12-09T19:29:13+00:00,2026-12-10 01:29:13,room_air_B,regional_haze,223.0,336.0,382.0,67.64,0.0,8.25,31.4,52.1,regional haze.csv
+2026-12-09T19:29:15+00:00,2026-12-10 01:29:15,room_air_B,regional_haze,223.0,336.0,382.0,65.67,0.0,7.5,31.4,52.2,regional haze.csv
+2026-12-09T19:29:17+00:00,2026-12-10 01:29:17,room_air_B,regional_haze,223.0,335.0,382.0,65.32,0.0,7.5,31.5,51.8,regional haze.csv
+2026-12-09T19:29:19+00:00,2026-12-10 01:29:19,room_air_B,regional_haze,223.0,336.0,382.0,67.86,0.0,7.94,31.4,51.6,regional haze.csv
+2026-12-09T19:29:21+00:00,2026-12-10 01:29:21,room_air_B,regional_haze,223.0,336.0,382.0,70.71,0.0,8.45,31.5,52.3,regional haze.csv
+2026-12-09T19:29:23+00:00,2026-12-10 01:29:23,room_air_B,regional_haze,223.0,336.0,382.0,73.78,0.0,8.9,31.5,52.9,regional haze.csv
+2026-12-09T19:29:25+00:00,2026-12-10 01:29:25,room_air_B,regional_haze,223.0,337.0,382.0,76.09,0.0,9.49,31.5,52.9,regional haze.csv
+2026-12-09T19:29:27+00:00,2026-12-10 01:29:27,room_air_B,regional_haze,223.0,338.0,383.0,78.0,0.0,9.93,31.5,53.1,regional haze.csv
+2026-12-09T19:29:29+00:00,2026-12-10 01:29:29,room_air_B,regional_haze,224.0,339.0,384.0,78.31,0.0,10.2,31.5,53.2,regional haze.csv
+2026-12-09T19:29:31+00:00,2026-12-10 01:29:31,room_air_B,regional_haze,225.0,340.0,386.0,78.61,0.0,10.46,31.5,53.6,regional haze.csv
+2026-12-09T19:29:33+00:00,2026-12-10 01:29:33,room_air_B,regional_haze,225.0,341.0,388.0,78.83,0.0,10.72,31.5,53.4,regional haze.csv
+2026-12-09T19:29:35+00:00,2026-12-10 01:29:35,room_air_B,regional_haze,225.0,342.0,390.0,79.31,0.0,10.85,31.5,53.1,regional haze.csv
+2026-12-09T19:29:37+00:00,2026-12-10 01:29:37,room_air_B,regional_haze,226.0,342.0,390.0,78.8,0.0,10.89,31.5,53.0,regional haze.csv
+2026-12-09T19:29:39+00:00,2026-12-10 01:29:39,room_air_B,regional_haze,226.0,342.0,390.0,78.41,0.0,10.92,31.5,52.9,regional haze.csv
+2026-12-09T19:29:41+00:00,2026-12-10 01:29:41,room_air_B,regional_haze,225.0,342.0,390.0,79.12,0.0,11.06,31.5,53.0,regional haze.csv
+2026-12-09T19:29:43+00:00,2026-12-10 01:29:43,room_air_B,regional_haze,224.0,341.0,389.0,79.84,0.0,11.17,31.6,53.1,regional haze.csv
+2026-12-09T19:29:45+00:00,2026-12-10 01:29:45,room_air_B,regional_haze,223.0,340.0,388.0,79.88,0.0,11.07,31.6,53.3,regional haze.csv
+2026-12-09T19:29:47+00:00,2026-12-10 01:29:47,room_air_B,regional_haze,223.0,340.0,388.0,78.85,0.0,10.92,31.6,53.2,regional haze.csv
+2026-12-09T19:29:49+00:00,2026-12-10 01:29:49,room_air_B,regional_haze,223.0,340.0,388.0,78.07,0.0,10.76,31.6,53.0,regional haze.csv
+2026-12-09T19:29:51+00:00,2026-12-10 01:29:51,room_air_B,regional_haze,223.0,340.0,388.0,79.05,0.0,11.0,31.6,52.6,regional haze.csv
+2026-12-09T19:29:53+00:00,2026-12-10 01:29:53,room_air_B,regional_haze,223.0,341.0,388.0,79.79,0.0,10.94,31.6,52.7,regional haze.csv
+2026-12-09T19:29:55+00:00,2026-12-10 01:29:55,room_air_B,regional_haze,223.0,341.0,388.0,77.47,0.0,10.77,31.6,52.9,regional haze.csv
+2026-12-09T19:29:57+00:00,2026-12-10 01:29:57,room_air_B,regional_haze,223.0,341.0,388.0,73.54,0.0,9.89,31.6,53.0,regional haze.csv
+2026-12-09T19:29:59+00:00,2026-12-10 01:29:59,room_air_B,regional_haze,223.0,341.0,388.0,70.03,0.0,9.23,31.6,51.9,regional haze.csv
+2026-12-09T19:30:01+00:00,2026-12-10 01:30:01,room_air_B,regional_haze,223.0,341.0,387.0,67.4,0.0,8.67,31.6,51.5,regional haze.csv
+2026-12-09T19:30:03+00:00,2026-12-10 01:30:03,room_air_B,regional_haze,223.0,339.0,386.0,64.55,0.0,8.07,31.6,50.9,regional haze.csv
+2026-12-09T19:30:05+00:00,2026-12-10 01:30:05,room_air_B,regional_haze,223.0,338.0,384.0,63.66,0.0,7.74,31.6,50.5,regional haze.csv
+2026-12-09T19:30:07+00:00,2026-12-10 01:30:07,room_air_B,regional_haze,222.0,338.0,383.0,65.0,0.0,7.87,31.6,50.3,regional haze.csv
+2026-12-09T19:30:09+00:00,2026-12-10 01:30:09,room_air_B,regional_haze,222.0,337.0,383.0,66.43,0.0,8.34,31.6,50.7,regional haze.csv
+2026-12-09T19:30:11+00:00,2026-12-10 01:30:11,room_air_B,regional_haze,223.0,337.0,383.0,67.2,0.0,8.56,31.6,51.5,regional haze.csv
+2026-12-09T19:30:13+00:00,2026-12-10 01:30:13,room_air_B,regional_haze,224.0,338.0,383.0,68.65,0.0,8.74,31.6,51.5,regional haze.csv
+2026-12-09T19:30:15+00:00,2026-12-10 01:30:15,room_air_B,regional_haze,226.0,340.0,384.0,69.74,0.0,8.61,31.6,51.6,regional haze.csv
+2026-12-09T19:30:17+00:00,2026-12-10 01:30:17,room_air_B,regional_haze,227.0,343.0,386.0,69.62,0.0,8.9,31.6,51.9,regional haze.csv
+2026-12-09T19:30:19+00:00,2026-12-10 01:30:19,room_air_B,regional_haze,228.0,344.0,387.0,68.21,0.0,9.05,31.6,52.1,regional haze.csv
+2026-12-09T19:30:21+00:00,2026-12-10 01:30:21,room_air_B,regional_haze,228.0,345.0,387.0,65.35,0.0,8.47,31.6,51.5,regional haze.csv
+2026-12-09T19:30:23+00:00,2026-12-10 01:30:23,room_air_B,regional_haze,228.0,345.0,388.0,63.88,0.0,8.23,31.6,50.5,regional haze.csv
+2026-12-09T19:30:25+00:00,2026-12-10 01:30:25,room_air_B,regional_haze,228.0,345.0,388.0,63.1,0.0,8.11,31.6,50.5,regional haze.csv
+2026-12-09T19:30:27+00:00,2026-12-10 01:30:27,room_air_B,regional_haze,228.0,345.0,388.0,63.26,0.0,7.71,31.6,51.0,regional haze.csv
+2026-12-09T19:30:29+00:00,2026-12-10 01:30:29,room_air_B,regional_haze,226.0,343.0,387.0,62.26,0.0,7.34,31.7,50.9,regional haze.csv
+2026-12-09T19:30:31+00:00,2026-12-10 01:30:31,room_air_B,regional_haze,224.0,340.0,384.0,60.51,0.0,6.95,31.6,50.6,regional haze.csv
+2026-12-09T19:30:33+00:00,2026-12-10 01:30:33,room_air_B,regional_haze,222.0,337.0,382.0,58.88,0.0,6.08,31.6,50.1,regional haze.csv
+2026-12-09T19:30:35+00:00,2026-12-10 01:30:35,room_air_B,regional_haze,222.0,336.0,382.0,56.85,0.0,5.88,31.6,49.9,regional haze.csv
+2026-12-09T19:30:37+00:00,2026-12-10 01:30:37,room_air_B,regional_haze,221.0,336.0,382.0,56.32,0.0,5.97,31.6,49.8,regional haze.csv
+2026-12-09T19:30:39+00:00,2026-12-10 01:30:39,room_air_B,regional_haze,221.0,336.0,382.0,57.18,0.0,6.41,31.6,49.8,regional haze.csv
+2026-12-09T19:30:41+00:00,2026-12-10 01:30:41,room_air_B,regional_haze,221.0,336.0,383.0,57.95,0.0,6.44,31.6,50.4,regional haze.csv
+2026-12-09T19:30:43+00:00,2026-12-10 01:30:43,room_air_B,regional_haze,221.0,336.0,384.0,57.21,0.0,6.26,31.6,50.2,regional haze.csv
+2026-12-09T19:30:45+00:00,2026-12-10 01:30:45,room_air_B,regional_haze,221.0,337.0,385.0,55.72,0.0,6.14,31.6,50.0,regional haze.csv
+2026-12-09T19:30:47+00:00,2026-12-10 01:30:47,room_air_B,regional_haze,221.0,337.0,385.0,54.6,0.0,5.85,31.6,49.8,regional haze.csv
+2026-12-09T19:30:49+00:00,2026-12-10 01:30:49,room_air_B,regional_haze,221.0,336.0,384.0,56.01,0.0,6.08,31.6,49.5,regional haze.csv
+2026-12-09T19:30:51+00:00,2026-12-10 01:30:51,room_air_B,regional_haze,221.0,336.0,383.0,56.76,0.0,6.24,31.6,50.2,regional haze.csv
+2026-12-09T19:30:53+00:00,2026-12-10 01:30:53,room_air_B,regional_haze,220.0,336.0,383.0,57.2,0.0,6.12,31.6,50.5,regional haze.csv
+2026-12-09T19:30:55+00:00,2026-12-10 01:30:55,room_air_B,regional_haze,219.0,334.0,380.0,57.4,0.0,6.03,31.6,50.2,regional haze.csv
+2026-12-09T19:30:57+00:00,2026-12-10 01:30:57,room_air_B,regional_haze,218.0,332.0,379.0,56.55,0.0,5.9,31.6,50.0,regional haze.csv
+2026-12-09T19:30:59+00:00,2026-12-10 01:30:59,room_air_B,regional_haze,218.0,332.0,378.0,55.29,0.0,5.61,31.6,49.8,regional haze.csv
+2026-12-09T19:31:01+00:00,2026-12-10 01:31:01,room_air_B,regional_haze,217.0,330.0,376.0,54.15,0.0,5.27,31.6,49.4,regional haze.csv
+2026-12-09T19:31:03+00:00,2026-12-10 01:31:03,room_air_B,regional_haze,217.0,330.0,376.0,52.61,0.0,5.08,31.6,49.2,regional haze.csv
+2026-12-09T19:31:05+00:00,2026-12-10 01:31:05,room_air_B,regional_haze,217.0,330.0,375.0,51.27,0.0,4.87,31.6,49.2,regional haze.csv
+2026-12-09T19:31:07+00:00,2026-12-10 01:31:07,room_air_B,regional_haze,217.0,329.0,373.0,51.77,0.0,4.78,31.6,49.2,regional haze.csv
+2026-12-09T19:31:09+00:00,2026-12-10 01:31:09,room_air_B,regional_haze,218.0,328.0,372.0,54.08,0.0,4.96,31.6,49.0,regional haze.csv
+2026-12-09T19:31:11+00:00,2026-12-10 01:31:11,room_air_B,regional_haze,218.0,328.0,371.0,57.74,0.0,5.78,31.6,49.8,regional haze.csv
+2026-12-09T19:31:13+00:00,2026-12-10 01:31:13,room_air_B,regional_haze,218.0,328.0,371.0,62.12,0.0,6.52,31.6,51.0,regional haze.csv
+2026-12-09T19:31:15+00:00,2026-12-10 01:31:15,room_air_B,regional_haze,217.0,327.0,371.0,65.53,0.0,7.08,31.6,51.7,regional haze.csv
+2026-12-09T19:31:17+00:00,2026-12-10 01:31:17,room_air_B,regional_haze,217.0,327.0,370.0,67.77,0.0,7.31,31.6,51.8,regional haze.csv
+2026-12-09T19:31:19+00:00,2026-12-10 01:31:19,room_air_B,regional_haze,217.0,327.0,369.0,68.64,0.0,7.67,31.5,51.9,regional haze.csv
+2026-12-09T19:31:21+00:00,2026-12-10 01:31:21,room_air_B,regional_haze,217.0,327.0,368.0,69.42,0.0,7.94,31.5,52.0,regional haze.csv
+2026-12-09T19:31:23+00:00,2026-12-10 01:31:23,room_air_B,regional_haze,217.0,326.0,368.0,69.19,0.0,7.89,31.5,51.8,regional haze.csv
+2026-12-09T19:31:25+00:00,2026-12-10 01:31:25,room_air_B,regional_haze,217.0,326.0,368.0,68.27,0.0,7.98,31.5,51.5,regional haze.csv
+2026-12-09T19:31:27+00:00,2026-12-10 01:31:27,room_air_B,regional_haze,217.0,326.0,368.0,67.45,0.0,7.92,31.5,51.4,regional haze.csv
+2026-12-09T19:31:29+00:00,2026-12-10 01:31:29,room_air_B,regional_haze,218.0,326.0,367.0,67.71,0.0,7.88,31.5,51.0,regional haze.csv
+2026-12-09T19:31:31+00:00,2026-12-10 01:31:31,room_air_B,regional_haze,218.0,327.0,368.0,67.78,0.0,7.85,31.5,51.2,regional haze.csv
+2026-12-09T19:31:33+00:00,2026-12-10 01:31:33,room_air_B,regional_haze,218.0,327.0,369.0,67.71,0.0,8.01,31.5,51.6,regional haze.csv
+2026-12-09T19:31:35+00:00,2026-12-10 01:31:35,room_air_B,regional_haze,218.0,327.0,369.0,65.66,0.0,7.45,31.5,51.6,regional haze.csv
+2026-12-09T19:31:37+00:00,2026-12-10 01:31:37,room_air_B,regional_haze,218.0,327.0,370.0,65.99,0.0,7.46,31.5,51.5,regional haze.csv
+2026-12-09T19:31:39+00:00,2026-12-10 01:31:39,room_air_B,regional_haze,218.0,328.0,370.0,68.18,0.0,7.66,31.5,50.8,regional haze.csv
+2026-12-09T19:31:41+00:00,2026-12-10 01:31:41,room_air_B,regional_haze,217.0,327.0,369.0,70.14,0.0,7.99,31.5,51.2,regional haze.csv
+2026-12-09T19:31:43+00:00,2026-12-10 01:31:43,room_air_B,regional_haze,216.0,326.0,368.0,71.17,0.0,8.37,31.5,51.9,regional haze.csv
+2026-12-09T19:31:45+00:00,2026-12-10 01:31:45,room_air_B,regional_haze,216.0,324.0,366.0,72.25,0.0,8.46,31.5,52.1,regional haze.csv
+2026-12-09T19:31:47+00:00,2026-12-10 01:31:47,room_air_B,regional_haze,216.0,323.0,364.0,74.5,0.0,8.22,31.5,52.3,regional haze.csv
+2026-12-09T19:31:49+00:00,2026-12-10 01:31:49,room_air_B,regional_haze,216.0,322.0,363.0,76.44,0.0,8.92,31.5,52.6,regional haze.csv
+2026-12-09T19:31:51+00:00,2026-12-10 01:31:51,room_air_B,regional_haze,216.0,321.0,361.0,77.14,0.0,9.25,31.5,52.7,regional haze.csv
+2026-12-09T19:31:53+00:00,2026-12-10 01:31:53,room_air_B,regional_haze,216.0,320.0,360.0,76.54,0.0,9.31,31.5,52.6,regional haze.csv
+2026-12-09T19:31:55+00:00,2026-12-10 01:31:55,room_air_B,regional_haze,215.0,320.0,360.0,76.47,0.0,9.48,31.5,52.2,regional haze.csv
+2026-12-09T19:31:57+00:00,2026-12-10 01:31:57,room_air_B,regional_haze,215.0,320.0,360.0,75.66,0.0,9.55,31.5,52.1,regional haze.csv
+2026-12-09T19:31:59+00:00,2026-12-10 01:31:59,room_air_B,regional_haze,215.0,320.0,361.0,76.94,0.0,9.91,31.5,52.3,regional haze.csv
+2026-12-09T19:32:01+00:00,2026-12-10 01:32:01,room_air_B,regional_haze,215.0,320.0,361.0,78.64,0.0,10.37,31.5,52.5,regional haze.csv
+2026-12-09T19:32:03+00:00,2026-12-10 01:32:03,room_air_B,regional_haze,215.0,320.0,361.0,79.29,0.0,10.4,31.5,52.8,regional haze.csv
+2026-12-09T19:32:05+00:00,2026-12-10 01:32:05,room_air_B,regional_haze,214.0,320.0,360.0,78.72,0.0,10.12,31.6,52.6,regional haze.csv
+2026-12-09T19:32:07+00:00,2026-12-10 01:32:07,room_air_B,regional_haze,214.0,320.0,360.0,78.16,0.0,10.15,31.6,52.7,regional haze.csv
+2026-12-09T19:32:09+00:00,2026-12-10 01:32:09,room_air_B,regional_haze,215.0,320.0,360.0,76.19,0.0,10.11,31.6,52.7,regional haze.csv
+2026-12-09T19:32:11+00:00,2026-12-10 01:32:11,room_air_B,regional_haze,215.0,320.0,361.0,74.33,0.0,10.21,31.6,52.7,regional haze.csv
+2026-12-09T19:32:13+00:00,2026-12-10 01:32:13,room_air_B,regional_haze,215.0,320.0,361.0,73.81,0.0,10.09,31.6,52.6,regional haze.csv
+2026-12-09T19:32:15+00:00,2026-12-10 01:32:15,room_air_B,regional_haze,215.0,320.0,362.0,72.98,0.0,9.88,31.5,52.3,regional haze.csv
+2026-12-09T19:32:17+00:00,2026-12-10 01:32:17,room_air_B,regional_haze,215.0,321.0,363.0,72.92,0.0,9.79,31.6,52.2,regional haze.csv
+2026-12-09T19:32:19+00:00,2026-12-10 01:32:19,room_air_B,regional_haze,215.0,321.0,364.0,73.94,0.0,9.72,31.6,52.3,regional haze.csv
+2026-12-09T19:32:21+00:00,2026-12-10 01:32:21,room_air_B,regional_haze,215.0,321.0,364.0,74.39,0.0,10.1,31.6,52.6,regional haze.csv
+2026-12-09T19:32:23+00:00,2026-12-10 01:32:23,room_air_B,regional_haze,215.0,322.0,364.0,74.36,0.0,10.07,31.6,52.8,regional haze.csv
+2026-12-09T19:32:25+00:00,2026-12-10 01:32:25,room_air_B,regional_haze,215.0,323.0,366.0,74.71,0.0,10.31,31.6,52.5,regional haze.csv
+2026-12-09T19:32:27+00:00,2026-12-10 01:32:27,room_air_B,regional_haze,215.0,324.0,367.0,74.72,0.0,10.48,31.6,52.8,regional haze.csv
+2026-12-09T19:32:29+00:00,2026-12-10 01:32:29,room_air_B,regional_haze,215.0,325.0,368.0,76.23,0.0,10.61,31.6,52.7,regional haze.csv
+2026-12-09T19:32:31+00:00,2026-12-10 01:32:31,room_air_B,regional_haze,215.0,326.0,369.0,77.42,0.0,10.71,31.6,52.6,regional haze.csv
+2026-12-09T19:32:33+00:00,2026-12-10 01:32:33,room_air_B,regional_haze,216.0,327.0,370.0,78.56,0.0,10.97,31.6,52.7,regional haze.csv
+2026-12-09T19:32:35+00:00,2026-12-10 01:32:35,room_air_B,regional_haze,216.0,328.0,371.0,79.49,0.0,11.04,31.6,52.8,regional haze.csv
+2026-12-09T19:32:37+00:00,2026-12-10 01:32:37,room_air_B,regional_haze,218.0,329.0,374.0,79.24,0.0,11.03,31.7,53.0,regional haze.csv
+2026-12-09T19:32:39+00:00,2026-12-10 01:32:39,room_air_B,regional_haze,220.0,333.0,380.0,78.87,0.0,11.02,31.7,53.1,regional haze.csv
+2026-12-09T19:32:41+00:00,2026-12-10 01:32:41,room_air_B,regional_haze,221.0,334.0,381.0,79.53,0.0,11.14,31.7,52.7,regional haze.csv
+2026-12-09T19:32:43+00:00,2026-12-10 01:32:43,room_air_B,regional_haze,222.0,334.0,381.0,79.02,0.0,10.98,31.7,52.5,regional haze.csv
+2026-12-09T19:32:45+00:00,2026-12-10 01:32:45,room_air_B,regional_haze,222.0,335.0,382.0,78.83,0.0,11.3,31.7,52.5,regional haze.csv
+2026-12-09T19:32:47+00:00,2026-12-10 01:32:47,room_air_B,regional_haze,222.0,335.0,382.0,79.75,0.0,11.54,31.7,52.7,regional haze.csv
+2026-12-09T19:32:49+00:00,2026-12-10 01:32:49,room_air_B,regional_haze,222.0,335.0,382.0,80.56,0.0,11.65,31.8,53.2,regional haze.csv
+2026-12-09T19:32:51+00:00,2026-12-10 01:32:51,room_air_B,regional_haze,222.0,334.0,382.0,80.92,0.0,11.61,31.7,53.2,regional haze.csv

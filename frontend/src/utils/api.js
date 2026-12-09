@@ -73,7 +73,7 @@ export const api = {
   getForecast: (nodeId) => fetch(`${API_BASE}/api/v1/forecast/${nodeId}`).then(r => r.json()),
 
   // Source classifier: model card + labelled recording sessions
-  getModelCard: () => fetch(`${API_BASE}/api/v1/classifier/model-card`).then(jsonOrThrow),
+  getModelCard: (nodeId) => fetch(`${API_BASE}/api/v1/classifier/model-card${nodeId ? `?node_id=${nodeId}` : ''}`).then(jsonOrThrow),
   getLabelOptions: () => fetch(`${API_BASE}/api/v1/label-sessions/labels`).then(jsonOrThrow),
   getLabelSessions: (nodeId) => {
     const params = nodeId ? `?node_id=${nodeId}` : '';

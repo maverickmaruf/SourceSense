@@ -1,0 +1,345 @@
+{
+  "generated_at": "2026-12-09T20:08:54+00:00",
+  "training_data": "real_labelled_sessions",
+  "dataset_sha256_12": "149f8284422e",
+  "features": [
+    "pm10_pm25_ratio",
+    "pm1_pm25_ratio",
+    "pm2_5",
+    "pm10",
+    "mq2_floored",
+    "mq135_floored"
+  ],
+  "config": {
+    "features": [
+      "pm10_pm25_ratio",
+      "pm1_pm25_ratio",
+      "pm2_5",
+      "pm10",
+      "mq2_floored",
+      "mq135_floored"
+    ],
+    "time_block": 0.35,
+    "time_block_gap": 5,
+    "refit_all": true,
+    "holdout_sessions": [],
+    "trim": 5,
+    "min_readings": 20,
+    "test_per_class": 1,
+    "min_train_per_class": 1,
+    "target_precision": 0.8,
+    "threshold_grid": [
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9
+    ],
+    "bootstrap": 1000,
+    "seed": 42
+  },
+  "model_version": "real-071210a814",
+  "algorithm": "RandomForestClassifier",
+  "hyperparameters": {
+    "n_estimators": 120,
+    "max_depth": 10,
+    "min_samples_split": 4,
+    "random_state": 42,
+    "class_weight": "balanced"
+  },
+  "classes": [
+    "clean",
+    "construction_dust",
+    "regional_haze",
+    "waste_burning"
+  ],
+  "abstain_threshold": 0.3,
+  "gas_floor": {
+    "mq2": 99.85,
+    "mq135": 13.96
+  },
+  "threshold_selection": {
+    "method": "grouped_cv",
+    "target_precision": 0.8,
+    "curve": [
+      {
+        "threshold": 0.3,
+        "coverage": 1.0,
+        "precision": 0.0069
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 1.0,
+        "precision": 0.0069
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.9462,
+        "precision": 0.0058
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.9379,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.92,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.88,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.6759,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.6221,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.5807,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.5283,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.4703,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.3972,
+        "precision": 0.0
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.2745,
+        "precision": 0.0
+      }
+    ],
+    "reason": "target precision not reached at any threshold; using the lowest"
+  },
+  "sessions_per_class": {
+    "clean": 1,
+    "construction_dust": 2,
+    "regional_haze": 2,
+    "waste_burning": 1
+  },
+  "class_status": {
+    "clean": {
+      "sessions": 1,
+      "evaluated": true,
+      "reason": "only 1 session(s): tested on the last 35% of each session, 5 readings dropped before it",
+      "method": "time_block"
+    },
+    "construction_dust": {
+      "sessions": 2,
+      "evaluated": true,
+      "method": "session_holdout"
+    },
+    "regional_haze": {
+      "sessions": 2,
+      "evaluated": true,
+      "method": "session_holdout"
+    },
+    "waste_burning": {
+      "sessions": 1,
+      "evaluated": true,
+      "reason": "only 1 session(s): tested on the last 35% of each session, 5 readings dropped before it",
+      "method": "time_block"
+    }
+  },
+  "train": {
+    "sessions": 4,
+    "readings": 462,
+    "augmented_rows": 263
+  },
+  "test": {
+    "sessions": 4,
+    "readings": 470,
+    "session_ids": [
+      1,
+      2,
+      5,
+      6
+    ]
+  },
+  "node_ids": [
+    30
+  ],
+  "date_range": [
+    "2026-12-09T18:15:54+00:00",
+    "2026-12-09T19:18:38+00:00"
+  ],
+  "status": "validated",
+  "message": "Metrics are on held-out data: for a class with two or more sessions, whole sessions not used in training; for a class with one session, the last block of that session.",
+  "evaluation": {
+    "model": {
+      "n_readings": 470,
+      "n_sessions": 4,
+      "accuracy": 0.9723,
+      "macro_f1": 0.9691,
+      "coverage": 1.0,
+      "accuracy_when_not_abstaining": 0.9723,
+      "session_accuracy": 1.0,
+      "per_class": {
+        "clean": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 54
+        },
+        "construction_dust": {
+          "precision": 0.8116,
+          "recall": 1.0,
+          "f1": 0.896,
+          "support": 56
+        },
+        "regional_haze": {
+          "precision": 1.0,
+          "recall": 0.9613,
+          "f1": 0.9803,
+          "support": 336
+        },
+        "waste_burning": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 24
+        }
+      },
+      "macro_f1_ci95": [
+        0.4305,
+        0.9691
+      ]
+    },
+    "baseline_majority_class": {
+      "predicts": "construction_dust",
+      "n_readings": 470,
+      "n_sessions": 4,
+      "accuracy": 0.1191,
+      "macro_f1": 0.0532,
+      "coverage": 1.0,
+      "accuracy_when_not_abstaining": 0.1191,
+      "session_accuracy": 0.25,
+      "per_class": {
+        "clean": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 54
+        },
+        "construction_dust": {
+          "precision": 0.1191,
+          "recall": 1.0,
+          "f1": 0.2129,
+          "support": 56
+        },
+        "regional_haze": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 336
+        },
+        "waste_burning": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 24
+        }
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "clean",
+        "construction_dust",
+        "regional_haze",
+        "waste_burning"
+      ],
+      "rows_true_cols_pred": [
+        [
+          54,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          56,
+          0,
+          0
+        ],
+        [
+          0,
+          13,
+          323,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          24
+        ]
+      ]
+    }
+  },
+  "served_model": "Refitted on every row (train and test) after the evaluation above; the metrics describe the same recipe trained on the training rows only.",
+  "feature_ranges": {
+    "pm2_5": [
+      -148.2,
+      1798.2
+    ],
+    "pm10": [
+      -394.0,
+      4526.0
+    ],
+    "mq2": [
+      2.24,
+      316.21
+    ],
+    "mq135": [
+      -10.57,
+      116.28
+    ]
+  },
+  "class_pm_max": {
+    "clean": {
+      "pm2_5": 25.0,
+      "pm10": 27.0
+    },
+    "construction_dust": {
+      "pm2_5": 1636.0,
+      "pm10": 4116.0
+    },
+    "regional_haze": {
+      "pm2_5": 359.0,
+      "pm10": 408.0
+    },
+    "waste_burning": {
+      "pm2_5": 151.0,
+      "pm10": 175.0
+    }
+  },
+  "training_data_summary": "Node 30's own labelled recordings, 2026-12-10 00:15-01:32 Dhaka time, indoor room tests at 2 s: mosquito coil smoke in hazy room air (waste burning), a near-closed box (clean), flicked powder (dust, 2 events) and room air with no source (regional haze, 2 sessions). Training also uses augmented rows: the coil's own increment over the haze baseline added to real haze and clean readings, and haze readings at scaled PM levels. MQ-7 read 0 all day and humidity marked only the time of day, so neither is used.",
+  "model_sha256_12": "8447d7cc3480"
+}

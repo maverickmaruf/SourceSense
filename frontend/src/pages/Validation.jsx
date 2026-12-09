@@ -364,7 +364,7 @@ export default function Validation() {
               <div className="flex items-center gap-2 mb-2 text-sm font-bold text-slate-800">
                 <BadgeCheck size={16} className="text-violet-600" /> Source classifier evidence
               </div>
-              <ModelCardPanel />
+              <ModelCardPanel nodeId={30} />
               <p className="text-[11px] text-slate-500 mt-2">
                 Record labelled sessions (traffic, burning, dust…) from the Overview page; they become the real training and test set.
               </p>

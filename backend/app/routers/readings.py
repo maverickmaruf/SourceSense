@@ -337,6 +337,8 @@ async def ingest_reading(
         mq135=payload.MQ135,
         humidity=effective_rh or payload.Humidity_Percent,
         quality_flags=quality_flags,
+        pm1_0=payload.PM1_0,
+        node_id=node.id,
     )
 
     # ── Real Intelligence Layer ─────────────────────────────────────────────────
