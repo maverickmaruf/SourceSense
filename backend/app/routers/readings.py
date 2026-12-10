@@ -74,7 +74,7 @@ def _is_demo_sim_node(node: Node) -> bool:
 
 
 def _action_gate(*, relay_state, running_since, aqi, clf, plan, control_mode,
-                 instant, physical, required_sec, elapsed_sec) -> dict:
+                 instant, physical, required_sec, elapsed_sec, trust=None) -> dict:
     """Every condition the cloud checks before it runs an action, with how full
     each one is. Shown on the dashboard's Action status card; the decision
     itself is made in ingest_reading, this only reports it."""
@@ -83,6 +83,17 @@ def _action_gate(*, relay_state, running_since, aqi, clf, plan, control_mode,
     has_action = plan.get("action") not in (None, "NONE")
     aqi_ok = aqi is not None and aqi >= ACTION_MIN_AQI
     conf = float(plan.get("confidence") or 0.0)
+    # Combined confidence = classifier confidence x sensor trust (optimizer.py).
+    # Show both parts so a strong source match held by low sensor trust reads
+    # as exactly that, not as a mystery low number.
+    clf_pct = float(clf.get("confidence") or 0.0) * 100.0
+    if trust is not None and label != "unknown" and plan.get("confidence") is not None:
+        trust_pct = float(trust) * 100.0 if float(trust) <= 1.0 else float(trust)
+        conf_detail = f"Source {clf_pct:.0f}% × sensor trust {trust_pct:.0f}% = {conf:.0f}%"
+    elif label == "unknown":
+        conf_detail = f"{conf:.0f}% (source not identified yet)"
+    else:
+        conf_detail = f"{conf:.0f}% combined"
     mode = (control_mode or "AUTONOMOUS").upper()
 
     if instant:
@@ -106,11 +117,11 @@ def _action_gate(*, relay_state, running_since, aqi, clf, plan, control_mode,
          "detail": f"AQI {aqi if aqi is not None else '—'} of {ACTION_MIN_AQI}"},
         {"key": "source", "label": "Pollution source identified", "met": label != "unknown" and (has_action or not aqi_ok),
          "progress": 0.0 if label == "unknown" else 1.0,
-         "detail": "Classifier abstained" if label == "unknown" else label.replace("_", " ").capitalize()},
+         "detail": "Identifying source" if label == "unknown" else label.replace("_", " ").capitalize()},
         {"key": "duration", "label": "Continuous pollution time", **dur},
         {"key": "confidence", "label": f"Confidence {int(MIN_CONFIDENCE)}% or more", "met": conf >= MIN_CONFIDENCE,
          "progress": min(conf / MIN_CONFIDENCE, 1.0), "value": round(conf, 1), "target": MIN_CONFIDENCE,
-         "detail": f"{conf:.0f}% combined"},
+         "detail": conf_detail},
         {"key": "mode", "label": "Control mode allows dispatch", "met": mode in ("AUTONOMOUS", "SIMULATION"),
          "progress": 1.0 if mode in ("AUTONOMOUS", "SIMULATION") else 0.0,
          "detail": "Waiting for operator approval" if mode == "MANUAL" else mode.capitalize()},
@@ -393,7 +404,7 @@ async def ingest_reading(
     if clf_result.get("missing_inputs"):
         safe_decision = {"relay_action": "OFF", "reason": f"No {' or '.join(clf_result['missing_inputs'])} data in this sample. Check the sensor; no action until readings return."}
     elif clf_result["label"] == "unknown":
-        why = clf_result.get("abstain_reason") or "Source unclear (classifier abstained)."
+        why = clf_result.get("abstain_reason") or "Still identifying the source: the pattern does not match a known class yet."
         safe_decision = {"relay_action": "OFF", "reason": f"{why} Operator review needed before any action."}
     elif opt_plan.get("action") == "NONE":
         safe_decision = {"relay_action": "OFF", "reason": opt_plan.get("reason")}
@@ -426,6 +437,7 @@ async def ingest_reading(
         control_mode=node.control_mode, instant=instant_node, physical=physical,
         required_sec=persistence_delay,
         elapsed_sec=event_manager.elapsed_sec(node.id, payload.Timestamp),
+        trust=trust_score,
     )
     event_plan = opt_plan if relay_state else (prev_plan or opt_plan)
     ctx["active_plan"] = opt_plan if relay_state else None

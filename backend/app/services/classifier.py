@@ -244,7 +244,7 @@ def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidit
     if confidence < threshold:
         top = sorted(probs.items(), key=lambda kv: -kv[1])[:2] + [("none", 0.0)]
         return _abstain(
-            f"Source unclear: best match {top[0][0].replace('_', ' ')} at {top[0][1]:.0%}, "
+            f"Still identifying the source: best match {top[0][0].replace('_', ' ')} at {top[0][1]:.0%}, "
             f"next {top[1][0].replace('_', ' ')} at {top[1][1]:.0%} (needs {threshold:.0%}).",
             card, confidence=confidence, all_probabilities=probs)
     label = str(model.classes_[i])
@@ -252,7 +252,7 @@ def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidit
     for key, val in (("pm2_5", pm2_5), ("pm10", pm10)):
         if cap.get(key) and val is not None and val > CLASS_PM_FACTOR * cap[key]:
             return _abstain(
-                f"Source unclear: the model leans to clean, but {_PRETTY[key]} {val:.0f} is far above "
+                f"Still identifying the source: the model leans to clean, but {_PRETTY[key]} {val:.0f} is far above "
                 f"the clean recordings (max {cap[key]:.0f}).",
                 card, confidence=confidence, all_probabilities=probs)
     return {
@@ -445,7 +445,7 @@ def classify(
     if confidence < threshold:
         top = sorted(probs.items(), key=lambda kv: -kv[1])[:2]
         return _abstain(
-            f"Source unclear: best match {top[0][0].replace('_', ' ')} at {top[0][1]:.0%}, "
+            f"Still identifying the source: best match {top[0][0].replace('_', ' ')} at {top[0][1]:.0%}, "
             f"next {top[1][0].replace('_', ' ')} at {top[1][1]:.0%} (needs {threshold:.0%}).",
             card, confidence=confidence, all_probabilities=probs, **extra,
         )
@@ -459,7 +459,7 @@ def classify(
         cap = cls_max.get(key)
         if cap and val is not None and val > CLASS_PM_FACTOR * cap:
             return _abstain(
-                f"Source unclear: the model leans to {label.replace('_', ' ')}, but {_PRETTY[key]} "
+                f"Still identifying the source: the model leans to {label.replace('_', ' ')}, but {_PRETTY[key]} "
                 f"{val:.0f} is far above that class's training data (max {cap:.0f}). This mix of "
                 f"readings is not one the model has learned.",
                 card, confidence=confidence, all_probabilities=probs, **extra,

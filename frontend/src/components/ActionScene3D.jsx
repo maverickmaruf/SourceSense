@@ -424,7 +424,7 @@ function HazyCity({ on, regional = false }) {
   );
 }
 
-// ── Clean air / source unclear → the node keeps watching ─────────────────────
+// ── Clean air / source still being identified → the node keeps watching ─────────────────────
 function Monitoring({ unclear }) {
   return (
     <group>
@@ -437,7 +437,7 @@ function Monitoring({ unclear }) {
       <SensorNode position={[0, 0, 0.2]} led={unclear ? '#f59e0b' : '#10b981'} />
       <Label position={[0.22, 1.05, 0.2]} kind="node" align="right">SourceSense sensor measuring</Label>
       <Label position={[0, 0.25, 1.15]} kind={unclear ? 'waiting' : 'action'}>
-        {unclear ? 'Source unclear: operator reviews first' : 'Air within limits: nothing to do'}
+        {unclear ? 'Identifying source: operator reviews first' : 'Air within limits: nothing to do'}
       </Label>
     </group>
   );

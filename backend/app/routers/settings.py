@@ -116,7 +116,7 @@ SOURCES = [
     ("humid_haze", "Humid haze"),
     ("regional_haze", "Regional haze"),
     ("clean", "Clean air"),
-    ("unknown", "Unknown or unclear"),
+    ("unknown", "Identifying source (no clear match yet)"),
 ]
 
 # A representative AQI inside each CPCB band, for the preview.
@@ -177,7 +177,7 @@ async def preview_playbook(
         if p["action"] == A.ACTION_NONE and sit.aqi >= A.ACTION_MIN_AQI:
             p["reason"] = {
                 "clean": "Classifier says clean air, so nothing is sent.",
-                "unknown": "Source unclear (the classifier abstained). An operator reviews before any action.",
+                "unknown": "Still identifying the source (no clear match yet). An operator reviews before any action.",
             }.get(lab, p.get("reason"))
         plans.append({
             "label": lab, "name": src_name, "action": p["action"], "title": p["title"],

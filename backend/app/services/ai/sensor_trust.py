@@ -17,6 +17,11 @@ _trust_context = {}
 # glitch (serial framing error, fan stall, condensation on the optics).
 JUMP_THRESHOLD_UG_M3 = 600.0
 
+# Each failed gas channel lowers the trust ceiling by this much for that
+# packet, never below the floor. Not cumulative over time.
+GAS_FAULT_CAP_PENALTY = 15.0
+GAS_FAULT_FLOOR = 55.0
+
 def get_sensor_trust(node_id: int, current_pm10: Optional[float], quality_flags: dict) -> float:
     """
     Calculate a dynamic trust score for a sensor (0-100%).
@@ -26,10 +31,20 @@ def get_sensor_trust(node_id: int, current_pm10: Optional[float], quality_flags:
         _trust_context[node_id] = {"trust_score": 100.0, "last_pm10": current_pm10, "consecutive_errors": 0}
         
     ctx = _trust_context[node_id]
-    
-    # Base penalities
-    if quality_flags:
-        penalty = len(quality_flags) * 5.0
+
+    # Gas-channel faults (an MQ that reads 0 or fails) cap trust at a fixed
+    # level instead of draining it on every packet: the classifier already
+    # leaves that channel out and says so, and AQI, forecast and dispatch rest
+    # on the PM sensor. Before this, a node whose MQ-7 failed on every other
+    # packet (node 30, DUET) fell to 0 trust and every advisory was held.
+    flags = {k: v for k, v in (quality_flags or {}).items() if k != "gap_minutes"}
+    gas_faults = [k for k in flags if k.startswith("mq")]
+    core_flags = [k for k in flags if not k.startswith("mq")]
+    ceiling = max(GAS_FAULT_FLOOR, 100.0 - GAS_FAULT_CAP_PENALTY * len(gas_faults))
+
+    # Base penalities (PM, humidity, timestamp and other core channels)
+    if core_flags:
+        penalty = len(core_flags) * 5.0
         ctx["trust_score"] -= penalty
         ctx["consecutive_errors"] += 1
     else:
@@ -50,8 +65,8 @@ def get_sensor_trust(node_id: int, current_pm10: Optional[float], quality_flags:
     # Update state
     if current_pm10 is not None:
         ctx["last_pm10"] = current_pm10
-        
-    return round(ctx["trust_score"], 1)
+
+    return round(min(ctx["trust_score"], ceiling), 1)
 
 def apply_sensor_fusion(node_id: int, readings_pool: list, trust_scores: dict) -> float:
     """

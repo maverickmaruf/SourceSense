@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { Filter, Download, ChevronUp, ChevronDown, CheckCircle, Zap } from 'lucide-react';
 import QualityFlagBadge from './QualityFlagBadge';
-import { humanize } from '../utils/format';
+import { humanize, sourceLabel } from '../utils/format';
 import { isPhysicalNode } from '../utils/nodeKind';
 
 export default function EventLogTable({ events = [], onExport, nodes = [] }) {
@@ -146,7 +146,7 @@ export default function EventLogTable({ events = [], onExport, nodes = [] }) {
                     {ev.pm10_corrected != null ? `${Number(ev.pm10_corrected).toFixed(1)} µg/m³` : '—'}
                   </td>
                   <td className="p-3 text-violet-700 font-bold">
-                    {humanize(ev.classifier_label)}
+                    {sourceLabel(ev.classifier_label)}
                   </td>
                   <td className="p-3 text-slate-700 font-semibold">
                     {ev.classifier_confidence != null ? `${(ev.classifier_confidence * 100).toFixed(0)}%` : '—'}
