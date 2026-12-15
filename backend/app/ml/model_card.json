@@ -3,9 +3,9 @@
   "training_data": "public_open_data_and_real_dhaka_pm",
   "training_data_summary": "Trained on rows generated from public open data: real hourly Dhaka PM2.5 (US Embassy monitor via OpenAQ, 2019-2025), Dhaka PM10/PM2.5 ratios from the Bangladesh DoE CAMS report 2018-2023, and the UCI Air Quality gas-sensor data set (CO sensor response vs reference analyzer).",
   "message": "PM values in every training row are real Dhaka measurements (plus a modelled local source increment for polluting classes). Gas-sensor values are generated: there is no public MQ-sensor data set labelled by pollution source. Not yet validated on labelled recordings from the SourceSense node, so field accuracy is unknown.",
-  "generated_at": "2026-12-09T16:25:33+00:00",
-  "model_version": "dhaka-1ed54985d0",
-  "model_sha256_12": "1ed54985d0cc",
+  "generated_at": "2026-12-15T20:59:13+00:00",
+  "model_version": "dhaka-f860888a46",
+  "model_sha256_12": "f860888a46c5",
   "reference_data_sha256_12": "f0f3b85bd8ea",
   "algorithm": "RandomForestClassifier",
   "hyperparameters": {
@@ -26,7 +26,6 @@
     "humidity"
   ],
   "classes": [
-    "clean",
     "construction_dust",
     "humid_haze",
     "industrial_emissions",
@@ -71,74 +70,66 @@
   ],
   "feature_ranges": {
     "pm2_5": [
-      -48.9,
-      549.9
+      -39.0,
+      549.0
     ],
     "pm10": [
-      -84.74,
-      947.88
+      -62.3,
+      850.57
     ],
     "mq2": [
-      -50.07,
-      1031.74
+      -53.64,
+      1071.01
     ],
     "mq7": [
-      -28.61,
-      795.44
+      -32.8,
+      842.01
     ],
     "mq135": [
-      -72.42,
-      1097.49
+      -71.75,
+      1097.43
     ],
     "humidity": [
       23.04,
-      106.96
+      106.87
     ]
   },
   "class_pm_max": {
-    "clean": {
-      "pm2_5": 30.0,
-      "pm10": 55.69
-    },
     "construction_dust": {
-      "pm2_5": 383.15,
-      "pm10": 861.83
+      "pm2_5": 330.92,
+      "pm10": 669.21
     },
     "humid_haze": {
-      "pm2_5": 499.0,
-      "pm10": 654.68
+      "pm2_5": 494.0,
+      "pm10": 774.49
     },
     "industrial_emissions": {
-      "pm2_5": 463.21,
-      "pm10": 696.24
+      "pm2_5": 500.0,
+      "pm10": 760.64
     },
     "regional_haze": {
-      "pm2_5": 395.0,
-      "pm10": 656.78
+      "pm2_5": 499.0,
+      "pm10": 641.11
     },
     "vehicle_combustion": {
-      "pm2_5": 425.77,
-      "pm10": 554.32
+      "pm2_5": 380.41,
+      "pm10": 516.85
     },
     "waste_burning": {
       "pm2_5": 500.0,
-      "pm10": 669.66
+      "pm10": 734.5
     }
   },
   "sources": "app/ml/reference_data/SOURCES.md",
   "evaluation": {
-    "test_set": "2100 generated rows (300 per class), seed 7, PM from real Dhaka hours 2023-2025 (training used 2019-2022)",
-    "accuracy": 0.8524,
-    "macro_f1": 0.8523,
-    "coverage_at_threshold": 0.9962,
-    "accuracy_when_not_abstaining": 0.8537,
+    "test_set": "1800 generated rows (300 per class), seed 7, PM from real Dhaka hours 2023-2025 (training used 2019-2022)",
+    "accuracy": 0.8233,
+    "macro_f1": 0.8223,
+    "coverage_at_threshold": 0.9922,
+    "accuracy_when_not_abstaining": 0.8281,
     "per_class": {
-      "clean": {
-        "recall": 1.0,
-        "support": 300
-      },
       "construction_dust": {
-        "recall": 0.78,
+        "recall": 0.7233,
         "support": 300
       },
       "humid_haze": {
@@ -146,25 +137,24 @@
         "support": 300
       },
       "industrial_emissions": {
-        "recall": 0.77,
+        "recall": 0.7567,
         "support": 300
       },
       "regional_haze": {
-        "recall": 0.95,
+        "recall": 0.98,
         "support": 300
       },
       "vehicle_combustion": {
-        "recall": 0.7467,
+        "recall": 0.6967,
         "support": 300
       },
       "waste_burning": {
-        "recall": 0.72,
+        "recall": 0.7833,
         "support": 300
       }
     },
     "confusion_matrix": {
       "labels": [
-        "clean",
         "construction_dust",
         "humid_haze",
         "industrial_emissions",
@@ -174,25 +164,14 @@
       ],
       "rows_true_cols_pred": [
         [
-          300,
+          217,
           0,
-          0,
-          0,
-          0,
-          0,
+          6,
+          56,
+          21,
           0
         ],
         [
-          1,
-          234,
-          0,
-          0,
-          46,
-          19,
-          0
-        ],
-        [
-          0,
           0,
           300,
           0,
@@ -201,40 +180,36 @@
           0
         ],
         [
-          0,
           5,
           0,
-          231,
-          7,
-          46,
-          11
-        ],
-        [
-          3,
-          12,
-          0,
-          0,
-          285,
-          0,
-          0
-        ],
-        [
-          1,
-          2,
-          0,
-          27,
-          30,
-          224,
+          227,
+          11,
+          41,
           16
         ],
         [
+          6,
           0,
           0,
+          294,
           0,
-          46,
-          3,
-          35,
-          216
+          0
+        ],
+        [
+          2,
+          0,
+          26,
+          30,
+          209,
+          33
+        ],
+        [
+          0,
+          0,
+          44,
+          1,
+          20,
+          235
         ]
       ]
     }
@@ -249,8 +224,8 @@
       "random_state": 42,
       "class_weight": "balanced"
     },
-    "accuracy": 0.8433,
-    "macro_f1": 0.8434,
+    "accuracy": 0.8144,
+    "macro_f1": 0.8137,
     "note": "Same rows and held-out test as the cloud model. The node only logs this label; the cloud decides actions."
   }
 }

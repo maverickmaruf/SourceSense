@@ -65,6 +65,10 @@ UNKNOWN = "unknown"
 FAILED = "failed_read"
 MQ_COLUMNS = ("mq2", "mq7", "mq135")
 NO_SOURCE_LABELS = ("clean", "regional_haze", "humid_haze")   # sets the gas floor
+# Labels decided by a rule, not by the model. "clean" is AQI 50 or below (CPCB
+# Good), applied in app.services.classifier.apply_good_aqi_rule, so the model
+# only chooses between sources. Clean sessions still set the gas floor.
+RULE_LABELS = {"clean": "AQI 50 or below (CPCB Good), applied before the model"}
 
 RF_PARAMS = dict(
     n_estimators=120,
@@ -273,6 +277,15 @@ def choose_threshold(X, y, groups, cfg: TrainConfig) -> tuple[float, dict]:
     n_groups = len(set(groups))
     if n_groups < 3 or len(set(y)) < 2:
         return cfg.threshold_grid[0], {"method": "default", "reason": "too few training sessions"}
+    per_class = pd.DataFrame({"y": y, "g": groups}).groupby("y")["g"].nunique()
+    if per_class.min() < 2:
+        # Grouped CV would hold out a class's only session, so that class can
+        # never be predicted in its fold and the precision curve is meaningless.
+        return cfg.threshold_grid[0], {
+            "method": "default",
+            "reason": "a class has only one training session: "
+                      + ", ".join(sorted(str(c) for c in per_class[per_class < 2].index)),
+        }
     folds = GroupKFold(n_splits=min(5, n_groups))
     classes = np.array(sorted(set(y)))
     oof = np.zeros((len(y), len(classes)))
@@ -361,6 +374,9 @@ def run(df_raw: pd.DataFrame, cfg: Optional[TrainConfig] = None, dataset_sha: st
     df = add_floored(df, floor)
     te = df[test_mask]
     tr = df[~test_mask & ~split["dropped"]]
+    te = te[~te["label"].isin(RULE_LABELS)]
+    tr = tr[~tr["label"].isin(RULE_LABELS)]
+    class_status = {k: v for k, v in class_status.items() if k not in RULE_LABELS}
     train_ids = set(tr.loc[tr["is_augmented"] == 0, "session_id"])
     test_ids = set(te["session_id"])
     X_tr, y_tr, g_tr = tr[feats].to_numpy(), tr["label"].to_numpy(), tr["session_id"].to_numpy()
@@ -377,6 +393,7 @@ def run(df_raw: pd.DataFrame, cfg: Optional[TrainConfig] = None, dataset_sha: st
         "algorithm": "RandomForestClassifier",
         "hyperparameters": {k: v for k, v in RF_PARAMS.items() if k != "n_jobs"},
         "classes": [str(c) for c in model.classes_],
+        "rule_labels": {k: v for k, v in RULE_LABELS.items() if k in set(df["label"])},
         "abstain_threshold": threshold,
         "gas_floor": floor,
         "threshold_selection": threshold_info,
@@ -422,9 +439,12 @@ def run(df_raw: pd.DataFrame, cfg: Optional[TrainConfig] = None, dataset_sha: st
     if cfg.refit_all:
         card["gas_floor"] = _gas_floor(served)
         served = add_floored(served, card["gas_floor"])
+        served = served[~served["label"].isin(RULE_LABELS)]
         model = RandomForestClassifier(**RF_PARAMS).fit(served[feats].to_numpy(), served["label"].to_numpy())
         card["served_model"] = ("Refitted on every row (train and test) after the evaluation above; "
                                 "the metrics describe the same recipe trained on the training rows only.")
+    if not cfg.refit_all:
+        served = served[~served["label"].isin(RULE_LABELS)]
     card.update(_envelope(served, feats))
     return Result(card=card, model=model, report_md=render_report(card))
 

@@ -75,30 +75,38 @@ python -m app.ml.train_real --csv ../training_data/real/node30_room_sessions_wit
   --augmented-extra ../training_data/augmented/node30_*_augmented.csv \
   --features pm10_pm25_ratio,pm1_pm25_ratio,pm2_5,pm10,mq2_rise,mq135_rise \
   --trim 5 --test-per-class 1 --min-train-per-class 1 --time-block 0.35 \
-  --out ../training_data/model_eval --promote --node-model 30
+  --refit-all --out ../training_data/model_eval --promote --node-model 30
 ```
 
 Test sets are real readings only (whole held-out sessions, or the last block
 of a one-session class). Augmented rows built from a test reading are dropped
 from training for that run.
 
-## Results (node 30 model `real-1f5dcf3709`, 2026-12-15)
+## Results (node 30 model `real-166503117e`, 2026-12-16)
+
+"Clean" is not a model class. AQI 50 or below (CPCB Good) is labelled clean
+by rule before the model runs; above that the model only chooses between
+sources. Clean sessions are still recorded: they set the gas floor.
 
 Held-out real readings only. Two folds, because there are only six sessions.
 A class with two sessions (haze, dust) is tested on a whole session it never
-saw; a class with one session (clean, burning) on the last 35 % of it.
+saw; burning (one session) on the last 35 % of it.
 
 | Fold | Test | Readings | Accuracy | Macro F1 | Session vote |
 | --- | --- | --- | --- | --- | --- |
-| 1 | room air B, powder 2 | 470 | 91.3 % | 0.91 | 4/4 |
-| 2 | room air A, powder 1 | 405 | 84.4 % | 0.85 | 4/4 |
+| 1 | room air B, powder 2 | 416 | 91.6 % | 0.90 | 3/3 |
+| 2 | room air A, powder 1 | 351 | 82.3 % | 0.81 | 3/3 |
 
-Clean and waste burning: 100 % recall in both folds. The errors are dust and
-haze tails mixing (40 haze readings called dust in fold 1, 57 dust readings
-called haze in fold 2), the same weak spot as before. The previous model
-(fixed gas floor) scored 97.2 % and 90.1 % on these folds, but it only ever
-saw one room: on 2026-12-15 it called every reading of plain room air (AQI
-84, MQ-135 25) waste burning. Reports: `model_eval/`.
+For comparison, the previous model (`real-1f5dcf3709`, with a clean class)
+scored 91.3 % and 84.4 %. Its clean test readings were all right, so on source
+readings alone it scored 90.2 % and 82.0 %: the same within noise. Waste
+burning: 100 % recall in both folds. The errors are still dust and haze tails
+mixing (34 haze readings called dust in fold 1, 56 dust readings called haze in
+fold 2). Reports: `model_eval/`.
+
+Threshold: grouped cross-validation can't choose the abstain threshold while a
+class has only one training session (the fold would hold out that class
+entirely), so the default 0.30 is used and the card says why.
 
 Behaviour checks (`backend/tests/unit/test_node_model.py`,
 `tests/integration/test_node30_gas_background.py`):
@@ -106,4 +114,4 @@ Behaviour checks (`backend/tests/unit/test_node_model.py`,
 * 2026-12-15 room air (PM2.5 67, MQ-2 54, MQ-135 25): regional haze, not burning.
 * MQ-135 drifting from 25 to 40 over 2 h: still haze.
 * MQ-135 jumping +40 within minutes in that room: waste burning. +20: haze.
-* AQI 50 or below: clean, always (the model's vote and any gas rise are kept as a note).
+* AQI 50 or below: clean, always, by rule (the model's vote and any gas rise are kept as a note). Clean is not a class the model can vote for.

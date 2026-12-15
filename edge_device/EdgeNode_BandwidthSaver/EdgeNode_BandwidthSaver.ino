@@ -550,7 +550,11 @@ void loop() {
   int localAqi = -1;
   if (pmsValid) {
     localAqi = calculateAQI(pm25Val, pm10Val);
-    if (!isnan(hum)) {
+    if (pm25Val <= 30.0f && pm10Val <= 50.0f) {
+      // CPCB "Good" (AQI 50 or below): clean by rule, as in the cloud.
+      // "clean" is not a model class; the model only chooses between sources.
+      classification = "clean";
+    } else if (!isnan(hum)) {
       float ratio = (pm25Val > 0.0f) ? (pm10Val / pm25Val) : -1.0f;
       float features[7] = {ratio, pm25Val, pm10Val, mq2Val, mq7Val, mq135Val, hum};
       classification = String(classifier.predictLabel(features));
