@@ -29,25 +29,37 @@ with the same room's no-source air (room air B) as a stand-in.
 
 ## augmented/ (node 30, used to train node 30's model)
 
-3,200 rows per class.
+3,200 rows per class, in **runs** that look like recordings: a run
+is a stretch of 15-45 consecutive real readings from one session, replayed
+with one PM level, one room and one source strength for the whole run. So the
+reading-to-reading behaviour (noise, drift, the coil's rise and fall) is the
+real sensor's, not independent random rows. Each row keeps `aug_run`,
+`aug_seq` and `timestamp_of_base_reading` (when the real reading underneath
+was measured; augmented rows have no time of their own).
 
 | File | Built from | Method |
 | --- | --- | --- |
-| `node30_clean_augmented.csv` | 165 closed-box readings | PM scaled 0.3x-1.9x, kept at PM2.5 <= 30 (AQI <= 50). Gas background shifted (below). |
-| `node30_regional_haze_augmented.csv` | 409 room-air readings | PM2.5 rescaled to 31-500 (size mix kept). Gas background shifted. |
-| `node30_waste_burning_augmented.csv` | 78 coil readings + 574 no-source readings | The coil's real gas rise (fraction above background, MQ-2 and MQ-135) x 0.7-1.6, placed on a real clean or haze reading rescaled to PM2.5 8-500. PM is the base reading's: the coil added none at the node. |
-| `node30_construction_dust_augmented.csv` | 350 powder readings | PM scaled 0.5x-1.6x, gas rise x 0.7-1.4. Gas background shifted. |
+| `node30_clean_augmented.csv` | closed-box runs (165 readings) | PM scaled 0.3x-1.9x, kept at PM2.5 <= 30 (AQI <= 50). Room background (below). Used only for the gas floor: clean is an AQI rule, not a model class. |
+| `node30_regional_haze_augmented.csv` | room-air runs (409 readings) | Run rescaled so its median PM2.5 is 31-500 (size mix kept). Room background. |
+| `node30_waste_burning_augmented.csv` | coil run (78 readings) on no-source runs (574 readings) | The coil's real gas-rise curve, reading by reading, x 0.7-1.6 strength, replayed on a real clean or haze run rescaled to median PM2.5 8-500. PM is the base run's: the coil added none at the node. |
+| `node30_construction_dust_augmented.csv` | powder runs (350 readings) | PM scaled 0.5x-1.6x, gas rise x 0.7-1.4. Room background. |
 
-**Gas background shift:** the reading's fractional gas rise above background
-is kept, and the background itself is moved to (bg + 10) x s - 10 with s
-between 0.6 and 6. On 2026-12-10 node 30 read MQ-135 about 5 with no source;
-on 2026-12-15, in a warmer and more humid room, about 25. The shift teaches
-the model that the background level itself says nothing about the source.
+**Like the real sensor:** PM is whole ug/m3 (the PMS7003 reports integers),
+PM1 <= PM2.5 <= PM10, and PM never goes above the highest value node 30 has
+reported (PM2.5 2,044, PM10 4,482). Temperature, humidity and MQ-7 are the
+real reading's.
+
+**Room background:** each run gets one room. A shared warm/humid factor moves
+the MQ-2 background within 28-75 and the MQ-135 background within 0.5-35;
+node 30 has shown 33-54 and 0.4-25 with no source (2026-12-10 room, then
+the warmer 2026-12-15 room). Each reading keeps its real fractional gas rise
+above background. This teaches the model that the background level itself
+says nothing about the source.
 
 **Assumptions** (stated, not measured):
 * Gas rises scale with the background as a fraction (a MOX sensor's response
   is roughly proportional to its clean-air level over a small range).
-* PM channels scale together with ~2 % independent noise, keeping the size mix.
+* PM channels scale together (1 % extra jitter), keeping the size mix.
 * A stronger or weaker smoke source changes the gas rise by 0.7x-1.6x.
 * The coil (mosquito coil) stands in for waste burning. Real waste burning
   will also add PM; that has not been recorded yet.
@@ -82,36 +94,37 @@ Test sets are real readings only (whole held-out sessions, or the last block
 of a one-session class). Augmented rows built from a test reading are dropped
 from training for that run.
 
-## Results (node 30 model `real-166503117e`, 2026-12-16)
+## Results (node 30 model `real-70bea3d83f`, 2026-12-16)
 
 "Clean" is not a model class. AQI 50 or below (CPCB Good) is labelled clean
 by rule before the model runs; above that the model only chooses between
-sources. Clean sessions are still recorded: they set the gas floor.
+dust, haze and burning.
 
-Held-out real readings only. Two folds, because there are only six sessions.
-A class with two sessions (haze, dust) is tested on a whole session it never
-saw; burning (one session) on the last 35 % of it.
+Held-out real readings only, never augmented ones. There are only six
+sessions, so two folds. A class with two sessions (haze, dust) is tested on a
+whole session it never saw. Burning has one session, so it is tested on the
+last 35 % of it. Augmented rows built from any reading of a held-out session
+are removed from training.
 
-| Fold | Test | Readings | Accuracy | Macro F1 | Session vote |
+| Fold | Held out | Readings | Accuracy | Macro F1 | Session vote |
 | --- | --- | --- | --- | --- | --- |
-| 1 | room air B, powder 2 | 416 | 91.6 % | 0.90 | 3/3 |
-| 2 | room air A, powder 1 | 351 | 82.3 % | 0.81 | 3/3 |
+| 1 | room air B, powder 2 | 416 | 19.0 % | 0.41 | 2/3 |
+| 2 | room air A, powder 1 | 351 | 77.8 % | 0.80 | 3/3 |
 
-For comparison, the previous model (`real-1f5dcf3709`, with a clean class)
-scored 91.3 % and 84.4 %. Its clean test readings were all right, so on source
-readings alone it scored 90.2 % and 82.0 %: the same within noise. Waste
-burning: 100 % recall in both folds. The errors are still dust and haze tails
-mixing (34 haze readings called dust in fold 1, 56 dust readings called haze in
-fold 2). Reports: `model_eval/`.
+**Fold 1 is a real failure, not a bug.** Room air B (haze, 336 readings) was
+called dust every time. The only other haze session (room air A) had flat gas
+sensors at PM2.5 about 150. Room air B had PM2.5 about 330 *and* its gas 40-60 %
+above background, which only the powder sessions showed. With one example of
+haze, the model can't know that haze can also come with a gas rise. More haze
+recordings in different conditions are the fix, not more augmentation.
 
-Threshold: grouped cross-validation can't choose the abstain threshold while a
-class has only one training session (the fold would hold out that class
-entirely), so the default 0.30 is used and the card says why.
+**Correction (2026-12-16):** the 91.3 % / 84.4 % published for the previous
+model, and the 91.6 % first reported for this change, were inflated. Augmented
+rows built from the first and last 5 readings of the held-out session
+(trimmed from the test set, but still that session) stayed in training and
+leaked it. With the leak closed, the previous model and its augmentation score
+19.0 % and 75.8 % on the same folds.
 
-Behaviour checks (`backend/tests/unit/test_node_model.py`,
-`tests/integration/test_node30_gas_background.py`):
-
-* 2026-12-15 room air (PM2.5 67, MQ-2 54, MQ-135 25): regional haze, not burning.
-* MQ-135 drifting from 25 to 40 over 2 h: still haze.
-* MQ-135 jumping +40 within minutes in that room: waste burning. +20: haze.
-* AQI 50 or below: clean, always, by rule (the model's vote and any gas rise are kept as a note). Clean is not a class the model can vote for.
+Waste burning (the coil) is recognised in every fold: 100 % recall. The
+served model is refitted on all six sessions, so it has seen both haze rooms.
+Reports: `model_eval/`.

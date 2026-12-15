@@ -230,8 +230,8 @@ def split_rows(df: pd.DataFrame, cfg: TrainConfig) -> tuple[pd.Series, dict]:
     cfg.time_block > 0, the last share of each of that class's sessions is the
     test block and `time_block_gap` readings before it are dropped, so the
     train and test blocks are not neighbouring near-copies. Augmented rows are
-    never tested; one built from a test reading (its source or its base) is
-    dropped from training too.
+    never tested; one built from a test reading (its source or its base), or
+    from any reading of a held-out session, is dropped from training too.
     """
     train_ids, test_ids, status = split_sessions(df, cfg)
     real = df["is_augmented"] == 0
@@ -256,7 +256,11 @@ def split_rows(df: pd.DataFrame, cfg: TrainConfig) -> tuple[pd.Series, dict]:
     if (~real).any():
         test_keys = set(zip(df.loc[test, "session_id"], df.loc[test, "seq_in_session"]))
         aug = df[~real]
-        bad = [(a, b) in test_keys or (c, d) in test_keys for a, b, c, d in zip(
+        # A held-out session is held out whole: its first/last readings are
+        # trimmed from the test set but are still that session, so augmented
+        # rows built from them would leak it into training.
+        held = set(test_ids)
+        bad = [(a, b) in test_keys or (c, d) in test_keys or a in held or c in held for a, b, c, d in zip(
             aug["source_session_id"], aug["source_seq"], aug["base_session_id"], aug["base_seq"])]
         drop.loc[aug.index[bad]] = True
     test &= ~drop
