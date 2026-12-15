@@ -118,6 +118,34 @@ float normalizeTo10Bit(int raw12Bit) {
   return (float)raw12Bit / 4.0f;
 }
 
+// MQ-7 low-range read. In clean air the MQ-7 module's output (1 kOhm load
+// resistor on most boards) sits around 0.05-0.15 V, and the ESP32 ADC at
+// 11 dB reads 0 for anything under roughly 0.1-0.15 V. That is why MQ-7
+// showed 0 most of the time but rose when lighter gas reached it.
+// Fix in firmware: read at 0 dB attenuation (full scale about 0.95 V, much
+// finer at the bottom) with the eFuse-calibrated analogReadMilliVolts(), and
+// only fall back to 11 dB when the signal is near the 0 dB ceiling.
+// Returned on the same 10-bit-of-3.3 V scale as the other channels.
+// Hardware fix that helps more: a 10 kOhm load resistor on the MQ-7 module
+// (in place of the 1 kOhm "102" SMD resistor) raises the clean-air output
+// about tenfold, well inside the ADC range.
+float readMq7LowRange(int samples = 32) {
+  analogSetPinAttenuation(MQ7_PIN, ADC_0db);
+  delay(2);
+  uint32_t total = 0;
+  for (int i = 0; i < samples; i++) { total += analogReadMilliVolts(MQ7_PIN); delay(2); }
+  float mv = (float)total / samples;
+  if (mv > 850.0f) {                       // near the 0 dB ceiling: use the full range
+    analogSetPinAttenuation(MQ7_PIN, ADC_11db);
+    delay(2);
+    total = 0;
+    for (int i = 0; i < samples; i++) { total += analogReadMilliVolts(MQ7_PIN); delay(2); }
+    mv = (float)total / samples;
+  }
+  analogSetPinAttenuation(MQ7_PIN, ADC_11db);
+  return mv * 1023.0f / 3300.0f;
+}
+
 float applyEMA(float currentVal, float &emaState) {
   if (emaState < 0.0f) {
     emaState = currentVal;
@@ -503,7 +531,7 @@ void loop() {
   int rawMq135 = readAverageADC(MQ135_PIN);
 
   float mq2Val   = applyEMA(normalizeTo10Bit(rawMq2), emaMq2);
-  float mq7Val   = applyEMA(normalizeTo10Bit(rawMq7), emaMq7);
+  float mq7Val   = applyEMA(readMq7LowRange(), emaMq7);   // low-range read, see readMq7LowRange()
   float mq135Val = applyEMA(normalizeTo10Bit(rawMq135), emaMq135);
 
   // 2. Read DHT22 (NAN on a failed read; sent to the cloud as null)

@@ -1,0 +1,34 @@
+{
+  "seed": 20261215,
+  "rows_per_class": 3200,
+  "files": {
+    "real/node30_room_sessions_with_background.csv": 1002,
+    "augmented/node30_clean_augmented.csv": 3200,
+    "augmented/node30_regional_haze_augmented.csv": 3200,
+    "augmented/node30_waste_burning_augmented.csv": 3200,
+    "augmented/node30_construction_dust_augmented.csv": 3200,
+    "augmented/device_b/industrial_emissions_augmented.csv": 3200,
+    "augmented/device_b/vehicle_combustion_augmented.csv": 3200,
+    "augmented/device_b/waste_decomposition_augmented.csv": 3200
+  },
+  "sha256_12": {
+    "real/node30_room_sessions_with_background.csv": "eefe496236d5",
+    "augmented/node30_clean_augmented.csv": "fbf9c701b172",
+    "augmented/node30_regional_haze_augmented.csv": "c2b5e76fc23e",
+    "augmented/node30_waste_burning_augmented.csv": "d07aaeb2bf17",
+    "augmented/node30_construction_dust_augmented.csv": "e1a0b8574675",
+    "augmented/device_b/industrial_emissions_augmented.csv": "b9861a424217",
+    "augmented/device_b/vehicle_combustion_augmented.csv": "8a36f9ffdaa7",
+    "augmented/device_b/waste_decomposition_augmented.csv": "b93fe093651f"
+  },
+  "gas_background": {
+    "percentile": 10.0,
+    "window_s": 7200
+  },
+  "real_rows_per_class": {
+    "regional_haze": 409,
+    "construction_dust": 350,
+    "clean": 165,
+    "waste_burning": 78
+  }
+}

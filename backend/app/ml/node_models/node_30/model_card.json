@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-09T20:08:54+00:00",
+  "generated_at": "2026-12-15T20:16:44+00:00",
   "training_data": "real_labelled_sessions",
-  "dataset_sha256_12": "149f8284422e",
+  "dataset_sha256_12": "10509132a0cd",
   "features": [
     "pm10_pm25_ratio",
     "pm1_pm25_ratio",
     "pm2_5",
     "pm10",
-    "mq2_floored",
-    "mq135_floored"
+    "mq2_rise",
+    "mq135_rise"
   ],
   "config": {
     "features": [
@@ -16,8 +16,8 @@
       "pm1_pm25_ratio",
       "pm2_5",
       "pm10",
-      "mq2_floored",
-      "mq135_floored"
+      "mq2_rise",
+      "mq135_rise"
     ],
     "time_block": 0.35,
     "time_block_gap": 5,
@@ -46,7 +46,7 @@
     "bootstrap": 1000,
     "seed": 42
   },
-  "model_version": "real-071210a814",
+  "model_version": "real-1f5dcf3709",
   "algorithm": "RandomForestClassifier",
   "hyperparameters": {
     "n_estimators": 120,
@@ -73,67 +73,67 @@
       {
         "threshold": 0.3,
         "coverage": 1.0,
-        "precision": 0.0069
+        "precision": 0.3206
       },
       {
         "threshold": 0.35,
-        "coverage": 1.0,
-        "precision": 0.0069
+        "coverage": 0.9955,
+        "precision": 0.321
       },
       {
         "threshold": 0.4,
-        "coverage": 0.9462,
-        "precision": 0.0058
+        "coverage": 0.9706,
+        "precision": 0.3265
       },
       {
         "threshold": 0.45,
-        "coverage": 0.9379,
-        "precision": 0.0
+        "coverage": 0.8992,
+        "precision": 0.3423
       },
       {
         "threshold": 0.5,
-        "coverage": 0.92,
-        "precision": 0.0
+        "coverage": 0.678,
+        "precision": 0.4322
       },
       {
         "threshold": 0.55,
-        "coverage": 0.88,
-        "precision": 0.0
+        "coverage": 0.5098,
+        "precision": 0.5376
       },
       {
         "threshold": 0.6,
-        "coverage": 0.6759,
-        "precision": 0.0
+        "coverage": 0.4722,
+        "precision": 0.5423
       },
       {
         "threshold": 0.65,
-        "coverage": 0.6221,
-        "precision": 0.0
+        "coverage": 0.4298,
+        "precision": 0.5419
       },
       {
         "threshold": 0.7,
-        "coverage": 0.5807,
-        "precision": 0.0
+        "coverage": 0.3904,
+        "precision": 0.5552
       },
       {
         "threshold": 0.75,
-        "coverage": 0.5283,
-        "precision": 0.0
+        "coverage": 0.364,
+        "precision": 0.5713
       },
       {
         "threshold": 0.8,
-        "coverage": 0.4703,
-        "precision": 0.0
+        "coverage": 0.3251,
+        "precision": 0.5938
       },
       {
         "threshold": 0.85,
-        "coverage": 0.3972,
-        "precision": 0.0
+        "coverage": 0.2856,
+        "precision": 0.6467
       },
       {
         "threshold": 0.9,
-        "coverage": 0.2745,
-        "precision": 0.0
+        "coverage": 0.214,
+        "precision": 0.6811
       }
     ],
     "reason": "target precision not reached at any threshold; using the lowest"
@@ -171,7 +171,7 @@
   "train": {
     "sessions": 4,
     "readings": 462,
-    "augmented_rows": 263
+    "augmented_rows": 6029
   },
   "test": {
     "sessions": 4,
@@ -196,10 +196,10 @@
     "model": {
       "n_readings": 470,
       "n_sessions": 4,
-      "accuracy": 0.9723,
-      "macro_f1": 0.9691,
+      "accuracy": 0.9128,
+      "macro_f1": 0.9112,
       "coverage": 1.0,
-      "accuracy_when_not_abstaining": 0.9723,
+      "accuracy_when_not_abstaining": 0.9128,
       "session_accuracy": 1.0,
       "per_class": {
         "clean": {
@@ -209,27 +209,27 @@
           "support": 54
         },
         "construction_dust": {
-          "precision": 0.8116,
-          "recall": 1.0,
-          "f1": 0.896,
+          "precision": 0.5789,
+          "recall": 0.9821,
+          "f1": 0.7285,
           "support": 56
         },
         "regional_haze": {
           "precision": 1.0,
-          "recall": 0.9613,
-          "f1": 0.9803,
+          "recall": 0.881,
+          "f1": 0.9367,
           "support": 336
         },
         "waste_burning": {
-          "precision": 1.0,
+          "precision": 0.96,
           "recall": 1.0,
-          "f1": 1.0,
+          "f1": 0.9796,
           "support": 24
         }
       },
       "macro_f1_ci95": [
-        0.4305,
-        0.9691
+        0.3532,
+        0.9112
       ]
     },
     "baseline_majority_class": {
@@ -284,14 +284,14 @@
         ],
         [
           0,
-          56,
+          55,
           0,
-          0
+          1
         ],
         [
           0,
-          13,
-          323,
+          40,
+          296,
           0
         ],
         [
@@ -306,20 +306,20 @@
   "served_model": "Refitted on every row (train and test) after the evaluation above; the metrics describe the same recipe trained on the training rows only.",
   "feature_ranges": {
     "pm2_5": [
-      -148.2,
-      1798.2
+      -320.72,
+      3580.72
     ],
     "pm10": [
-      -394.0,
-      4526.0
+      -699.46,
+      7751.66
     ],
-    "mq2": [
-      2.24,
-      316.21
+    "mq2_rise": [
+      -0.72,
+      7.87
     ],
-    "mq135": [
-      -10.57,
-      116.28
+    "mq135_rise": [
+      -1.04,
+      11.45
     ]
   },
   "class_pm_max": {
@@ -340,6 +340,6 @@
       "pm10": 175.0
     }
   },
-  "training_data_summary": "Node 30's own labelled recordings, 2026-12-10 00:15-01:32 Dhaka time, indoor room tests at 2 s: mosquito coil smoke in hazy room air (waste burning), a near-closed box (clean), flicked powder (dust, 2 events) and room air with no source (regional haze, 2 sessions). Training also uses augmented rows: the coil's own increment over the haze baseline added to real haze and clean readings, and haze readings at scaled PM levels. MQ-7 read 0 all day and humidity marked only the time of day, so neither is used.",
-  "model_sha256_12": "8447d7cc3480"
+  "training_data_summary": "Node 30's real room recordings of 2026-12-10 (1,002 readings, 6 sessions) plus 12,800 training-only rows augmented from them (3,200 per class, training_data/augmented/). Gas inputs are the fractional rise above the node's own 2 h background, not raw MQ values. Tested on real readings only.",
+  "model_sha256_12": "c851d52c1e5a"
 }

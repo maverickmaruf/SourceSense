@@ -25,7 +25,8 @@ from app.services.validator import (
 )
 from app.services.humidity_correction import correct_reading
 from app.services.aqi_calculator import calculate_aqi
-from app.services.classifier import classify
+from app.services.classifier import classify, get_node_bundle
+from app.services import gas_baseline
 from app.routers.label_sessions import get_active_session_id
 from app.services.action_dispatch import dispatch_action
 from app import node_catalog as cat
@@ -178,6 +179,33 @@ def _forecast_aqi(pm25_now: Optional[float], pm25_slope: float, pm10_forecast: d
         res = calculate_aqi(pm2_5=pm25_forecast.get(f"forecast_{m}m"), pm10=pm10_forecast.get(f"forecast_{m}m"))
         out[f"forecast_aqi_{m}m"] = res["aqi"]
     return out
+
+
+async def _gas_background(db: AsyncSession, node_id: int, payload: SensorPayload, quality_flags: dict) -> dict:
+    """
+    This node's MQ background before the current reading, then add the reading
+    to the window. The first call after a restart fills the window from the
+    readings stored in the last 2 h, so a redeploy does not reset it.
+    """
+    if not gas_baseline.is_seeded(node_id):
+        since = payload.Timestamp.replace(tzinfo=None) - timedelta(seconds=gas_baseline.WINDOW_S)
+        rows = (await db.execute(
+            select(Reading.timestamp, Reading.mq2, Reading.mq7, Reading.mq135, Reading.quality_flags)
+            .where(Reading.node_id == node_id, Reading.timestamp >= since,
+                   Reading.timestamp < payload.Timestamp.replace(tzinfo=None))
+        )).all()
+        gas_baseline.seed(node_id, [
+            (r.timestamp, *(None if (r.quality_flags or {}).get(ch) == "failed_read" else getattr(r, ch)
+                            for ch in gas_baseline.CHANNELS))
+            for r in rows
+        ])
+    tracker = gas_baseline.get_tracker(node_id)
+    bg = tracker.background(payload.Timestamp)
+    tracker.add(payload.Timestamp, {
+        ch: (None if quality_flags.get(ch) == "failed_read" else getattr(payload, ch.upper()))
+        for ch in gas_baseline.CHANNELS
+    })
+    return bg
 
 
 def _get_node_context(node_id: int) -> dict:
@@ -339,6 +367,12 @@ async def ingest_reading(
         pm10=correction["pm10_corrected"],
     )
 
+    # ── Gas background (nodes whose model reads gas rise above background) ────
+    gas_bg = None
+    bundle = None if demo_sim else get_node_bundle(node.id)
+    if bundle is not None and any(f.endswith("_rise") for f in bundle[1].get("features", [])):
+        gas_bg = await _gas_background(db, node.id, payload, quality_flags)
+
     # ── Classification ────────────────────────────────────────────────────────
     clf_result = classify(
         pm2_5=payload.PM2_5,
@@ -350,6 +384,8 @@ async def ingest_reading(
         quality_flags=quality_flags,
         pm1_0=payload.PM1_0,
         node_id=node.id,
+        gas_background=gas_bg,
+        aqi=aqi_result["aqi"],
     )
 
     # ── Real Intelligence Layer ─────────────────────────────────────────────────

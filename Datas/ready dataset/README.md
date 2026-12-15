@@ -1,5 +1,13 @@
 # Ready dataset: room tests of 2026-12-10 and the node 30 source model
 
+> **2026-12-15:** node 30's served model is now trained from `training_data/`
+> (same real readings plus a gas-background column and 3,200 augmented rows per
+> class). Its gas inputs are the rise above the node's own background instead
+> of the fixed "floored" MQ values described below, which called ordinary air
+> in a warmer room (MQ-135 25) waste burning. See `training_data/README.md`.
+> MQ-7's 0 readings were the ESP32 ADC floor, not a dead channel (see
+> `edge_device/README.md`).
+
 Recorded by node 30 at a 2 s interval, 00:15 to 01:32 Dhaka time on 2026-12-10
 (18:15 to 19:32 UTC on 12-09). All times below are Dhaka time.
 

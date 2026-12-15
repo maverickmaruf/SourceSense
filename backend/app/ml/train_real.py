@@ -55,7 +55,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
 from sklearn.model_selection import GroupKFold
 
-from app.ml.features import ALL_FEATURE_NAMES, FEATURE_NAMES, build_feature_vector, gas_floor_from
+from app.ml.features import (ALL_FEATURE_NAMES, FEATURE_NAMES, RISE_FEATURE_NAMES, RISE_STABILIZER,
+                             build_feature_vector, gas_floor_from)
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +124,8 @@ def prepare(df: pd.DataFrame, cfg: TrainConfig) -> pd.DataFrame:
     df = df[df["is_augmented"] == 0]
     df["flags"] = df["quality_flags"].map(_flags) if "quality_flags" in df else [{}] * len(df)
     # Only channels the model reads can make a reading unusable.
-    used = ("pm10",) + tuple(c for c in MQ_COLUMNS if c in cfg.features or f"{c}_floored" in cfg.features)
+    used = ("pm10",) + tuple(c for c in MQ_COLUMNS if c in cfg.features or f"{c}_floored" in cfg.features
+                             or f"{c}_rise" in cfg.features)
     bad = df["flags"].map(lambda f: any(f.get(k) == FAILED for k in used))
     df = df[~bad]
 
@@ -150,11 +152,20 @@ def prepare(df: pd.DataFrame, cfg: TrainConfig) -> pd.DataFrame:
                            columns=FEATURE_NAMES, index=df.index)
     pm1 = df["pm1_0"] if "pm1_0" in df else pd.Series(np.nan, index=df.index)
     feat_df["pm1_pm25_ratio"] = (pm1 / df["pm2_5"].where(df["pm2_5"] > 0)).astype(float)
+    # Gas rise above the node's background: needs <channel>_bg columns (built by
+    # app.ml.build_training_data with the same tracker the service uses).
+    for ch in MQ_COLUMNS:
+        if f"{ch}_bg" in df:
+            bg = df[f"{ch}_bg"].astype(float)
+            feat_df[f"{ch}_rise"] = ((df[ch].astype(float) - bg).clip(lower=0) / (bg.clip(lower=0) + RISE_STABILIZER))
+        elif f"{ch}_rise" in cfg.features:
+            raise ValueError(f"feature {ch}_rise needs a {ch}_bg column in the data")
     # The feature columns replace raw columns of the same name (pm2_5, mq2, ...),
     # so a feature never appears twice in X.
     out = pd.concat([df.drop(columns=[c for c in FEATURE_NAMES if c in df]), feat_df], axis=1)
-    if "pm1_pm25_ratio" in cfg.features:
-        out = out[out["pm1_pm25_ratio"].notna()]
+    for name in ("pm1_pm25_ratio",) + RISE_FEATURE_NAMES:
+        if name in cfg.features:
+            out = out[out[name].notna()]
     return out
 
 
