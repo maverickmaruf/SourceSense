@@ -194,7 +194,8 @@ def get_node_model_card(node_id: int) -> Optional[dict]:
     return bundle[1] if bundle else None
 
 
-def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidity, quality_flags: dict) -> dict:
+def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidity, quality_flags: dict,
+                   gas_background: Optional[dict] = None) -> dict:
     """
     Classify with a node's own model. It reads only the columns its card lists,
     so a channel it was trained without (node 30's dead MQ-7, or humidity) is
@@ -204,15 +205,16 @@ def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidit
     """
     from app.ml.features import named_features
     feats = list(card["features"])
-    needed_mq = {k for k in mq_vals if k in feats or f"{k}_floored" in feats}
+    needed_mq = {k for k in mq_vals if k in feats or f"{k}_floored" in feats or f"{k}_rise" in feats}
     usable, unusable, saturated = split_mq_channels({k: mq_vals[k] for k in needed_mq}, quality_flags)
     # A floored channel reading ~0 is inside its no-source band (node 30's MQ-135
     # sat at 0-0.3 in room air after the box test), so it is used as "no gas
     # source", with a note: a dead sensor would read the same.
     notes = []
     for k in list(unusable):
-        if f"{k}_floored" in feats and quality_flags.get(k) != "failed_read" and mq_vals.get(k) is not None:
-            notes.append(f"{_PRETTY[k]} reads about 0, taken as no gas source (a disconnected sensor reads the same)")
+        if ((f"{k}_floored" in feats or f"{k}_rise" in feats)
+                and quality_flags.get(k) != "failed_read" and mq_vals.get(k) is not None):
+            notes.append(f"{_PRETTY[k]} reads about 0 (below the ADC range), taken as no gas source")
             del unusable[k]
     problems = list(saturated) + list(unusable.values())
     if "pm1_pm25_ratio" in feats and pm1_0 is None:
@@ -234,7 +236,15 @@ def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidit
         return _abstain("Source not judged: " + "; ".join(problems) + ".", card, input_problems=problems)
 
     values = named_features(pm1_0, pm2_5, pm10, mq_vals.get("mq2", 0.0), mq_vals.get("mq7", 0.0),
-                            mq_vals.get("mq135", 0.0), humidity, card.get("gas_floor"))
+                            mq_vals.get("mq135", 0.0), humidity, card.get("gas_floor"), gas_background)
+    learning = [f for f in feats if f.endswith("_rise") and values.get(f) is None]
+    if learning:
+        # No background yet (fresh start, under ~1 min of history): a rise
+        # cannot be measured, so it is taken as 0 and said so.
+        for f in learning:
+            values[f] = 0.0
+        n = (gas_background or {}).get("n", 0)
+        notes.append(f"gas background still being learned ({n} readings so far); gas rise taken as 0")
     x = np.array([[values[f] for f in feats]], dtype=np.float64)
     proba = model.predict_proba(x)[0]
     i = int(np.argmax(proba))
@@ -264,6 +274,8 @@ def _classify_node(model, card: dict, pm1_0, pm2_5, pm10, mq_vals: dict, humidit
         "all_probabilities": probs,
         "node_model": True,
         "features_used": feats,
+        **({"gas_rise": {f[:-5]: round(values[f], 3) for f in feats if f.endswith("_rise")}}
+           if any(f.endswith("_rise") for f in feats) else {}),
         **({"input_notes": notes} if notes else {}),
     }
 
@@ -305,6 +317,8 @@ def split_mq_channels(mq_vals: dict, quality_flags: dict) -> tuple[dict, list[st
             unusable[name] = f"{_PRETTY[name]} failed to read"
         elif val >= MQ_SATURATED:
             saturated.append(f"{_PRETTY[name]} is at full scale ({val:.0f}/1023): the module output is above the ESP32 ADC range (check the voltage divider)")
+        elif val <= MQ_DEAD and quality_flags.get(name) == "below_detection":
+            unusable[name] = f"{_PRETTY[name]} is below the ADC range (clean air for this sensor)"
         elif val <= MQ_DEAD:
             unusable[name] = f"{_PRETTY[name]} reads 0 ({val:.1f}/1023): no signal"
         else:
@@ -366,6 +380,8 @@ def classify(
     mq131: Optional[float] = None,
     pm1_0: Optional[float] = None,
     node_id: Optional[int] = None,
+    gas_background: Optional[dict] = None,
+    aqi: Optional[float] = None,
 ) -> dict:
     """
     Classify a sensor reading using the 7-feature ESP32 schema (MQ2, MQ7, MQ135).
@@ -375,10 +391,53 @@ def classify(
     A node with its own trained model (see get_node_bundle) is classified
     with that model instead.
 
+    gas_background: that node's recent MQ background (app.services.gas_baseline),
+    used by node models that read gas *rise* features.
+    aqi: the reading's AQI. At AQI 50 or below (Good) the label is "clean"
+    whatever the model votes: see apply_good_aqi_rule.
+
     Returns
     -------
     dict: label, confidence, pm_ratio_used (bool), all_probabilities (dict)
     """
+    result = _classify(pm2_5, pm10, mq2, mq7, mq135, humidity, quality_flags, pm1_0, node_id, gas_background)
+    return apply_good_aqi_rule(result, aqi)
+
+
+GOOD_AQI_MAX = 50          # CPCB "Good" band (PM2.5 up to 30, PM10 up to 50)
+STRONG_GAS_RISE = 1.0      # fractional rise above background (about double) worth a note at Good AQI
+
+
+def apply_good_aqi_rule(result: dict, aqi: Optional[float]) -> dict:
+    """
+    AQI 50 or below is clean air by definition (CPCB "Good"), so the source
+    label is "clean". The model's own vote is kept in `model_vote` and, when the
+    gas sensors are clearly above their background, a note says so (a small
+    smouldering source can raise gas without moving PM), but the label and any
+    action stay at clean: no action is taken below AQI 101 anyway.
+    """
+    if aqi is None or aqi > GOOD_AQI_MAX:
+        return result
+    out = dict(result)
+    notes = list(out.get("input_notes") or [])
+    vote = out.get("label")
+    if vote != "clean":
+        out["model_vote"] = {"label": vote, "confidence": out.get("confidence")}
+        notes.append(f"AQI {aqi:.0f} is Good (50 or below), so the air is labelled clean; "
+                     f"the model's vote was {str(vote).replace('_', ' ')}")
+    rises = out.get("gas_rise") or {}
+    strong = {k: v for k, v in rises.items() if v is not None and v >= STRONG_GAS_RISE}
+    if strong:
+        notes.append("gas above its background: " + ", ".join(f"{_PRETTY[k]} +{v:.0%}" for k, v in strong.items())
+                     + " (check for a smouldering source nearby)")
+    out.pop("abstain_reason", None)
+    out.update(label="clean", confidence=1.0, decided_by="aqi_good_rule")
+    if notes:
+        out["input_notes"] = notes
+    return out
+
+
+def _classify(pm2_5, pm10, mq2, mq7, mq135, humidity, quality_flags, pm1_0, node_id, gas_background) -> dict:
     bundle = get_node_bundle(node_id)
     if bundle is not None:
         model, card = bundle
@@ -387,7 +446,8 @@ def classify(
                             missing_inputs=["PM2.5"])
         pm10_use = None if quality_flags.get("pm10") == "failed_read" else pm10
         return _classify_node(model, card, pm1_0, pm2_5, pm10_use,
-                              {"mq2": mq2, "mq7": mq7, "mq135": mq135}, humidity, quality_flags)
+                              {"mq2": mq2, "mq7": mq7, "mq135": mq135}, humidity, quality_flags,
+                              gas_background)
 
     card = get_model_card()
 

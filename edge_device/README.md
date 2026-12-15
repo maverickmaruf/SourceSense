@@ -101,6 +101,27 @@ the device key from `secrets.h` in the sketch folder. It is git-ignored.
 
 GPIO 26 is no longer used.
 
+## MQ-7 reads 0 most of the time
+
+The ESP32 ADC (11 dB attenuation) reads 0 for anything under about 0.1-0.15 V.
+In clean air an MQ-7 module with its usual 1 kOhm load resistor ("102" SMD next
+to the potentiometer) outputs less than that, so the channel showed 0 and only
+rose when gas (a lighter) reached it. The sensor works; the voltage is below
+what the ADC can see.
+
+* **Firmware (all three variants, 2026-12-15):** MQ-7 is read with
+  `readMq7LowRange()`: 0 dB attenuation (finer at the bottom, about 0.95 V full
+  scale) and calibrated `analogReadMilliVolts()`, falling back to 11 dB near the
+  top. Still sent on the 10-bit-of-3.3 V scale. Flash it and MQ-7 should show
+  small non-zero values in clean air.
+* **Hardware (better):** replace the module's 1 kOhm load resistor with
+  10 kOhm. The clean-air output rises about tenfold, well inside the range.
+  Check that the highest reading (lighter held close) stays below full scale.
+* **Server:** a 0 that follows another 0 or a low value is now flagged
+  `below_detection` (valid, clean air for that sensor), not `failed_read`, so
+  it no longer lowers sensor trust. A sudden drop from a real level to 0 is
+  still `failed_read`.
+
 ## Power (the board keeps restarting at "Connecting to WiFi")
 
 The three MQ heaters draw about 150 mA each at 5 V, the PMS7003 about 100 mA,

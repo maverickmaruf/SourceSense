@@ -38,7 +38,9 @@ def get_sensor_trust(node_id: int, current_pm10: Optional[float], quality_flags:
     # on the PM sensor. Before this, a node whose MQ-7 failed on every other
     # packet (node 30, DUET) fell to 0 trust and every advisory was held.
     flags = {k: v for k, v in (quality_flags or {}).items() if k != "gap_minutes"}
-    gas_faults = [k for k in flags if k.startswith("mq")]
+    # An MQ channel "below_detection" (sitting under the ESP32 ADC floor in
+    # clean air) is a valid low reading, not a fault.
+    gas_faults = [k for k, v in flags.items() if k.startswith("mq") and v == "failed_read"]
     core_flags = [k for k in flags if not k.startswith("mq")]
     ceiling = max(GAS_FAULT_FLOOR, 100.0 - GAS_FAULT_CAP_PENALTY * len(gas_faults))
 

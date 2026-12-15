@@ -20,6 +20,11 @@ FLAG_SENSOR_GLITCH = "sensor_glitch"
 FLAG_LOGGING_GAP = "logging_gap"
 FLAG_DUPLICATE = "duplicate"
 
+# ESP32 ADC (11 dB attenuation) reads 0 below about 0.1-0.15 V: up to ~40 on
+# the 10-bit scale the firmware sends. A channel at or under this before a 0
+# is sitting at the bottom of the ADC range, not failing.
+MQ_ADC_FLOOR_10BIT = 40.0
+
 GAS_SENSORS = ["MQ2", "MQ4", "MQ6", "MQ7", "MQ8", "MQ131", "MQ135"]
 
 
@@ -87,10 +92,21 @@ def validate_reading(
         flags["humidity"] = FLAG_SENSOR_GLITCH
 
     # ── 4. Per-channel MQ gas sensor zero detection ───────────────────────────
+    # The ESP32 ADC reads 0 for any input below roughly 0.1 V. An MQ module in
+    # clean air can sit below that (node 30's MQ-7 with its 1 kOhm load
+    # resistor does, and still rises when gas reaches it), so a 0 is not by
+    # itself a failure. Same logic as PM10 above, inverted for the context:
+    #   previous value clearly above the floor, now 0  -> failed_read (glitch)
+    #   previous value 0 or near the floor            -> below_detection
+    #   no previous value                             -> failed_read (can't tell)
     for sensor in GAS_SENSORS:
         val = _safe_float(row.get(sensor))
         if val is not None and val == 0.0:
-            flags[sensor.lower()] = FLAG_FAILED_READ
+            prev = _safe_float(prev_row.get(sensor)) if prev_row else None
+            if prev is not None and prev <= MQ_ADC_FLOOR_10BIT:
+                flags[sensor.lower()] = FLAG_BELOW_DETECTION
+            else:
+                flags[sensor.lower()] = FLAG_FAILED_READ
 
     # ── 5. Timestamp gap detection ────────────────────────────────────────────
     if prev_row and ts:
