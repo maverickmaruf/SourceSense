@@ -65,7 +65,14 @@ def test_coil_smoke_on_haze_is_waste_burning():
 
 def test_powder_is_dust_and_closed_box_is_clean():
     assert _n30(500, 1000, 1500, 120, 15)["label"] == "construction_dust"
-    assert _n30(11, 16, 18, 60, 3)["label"] == "clean"
+    # Closed box: PM2.5 16, PM10 18 is AQI 27 (Good), so clean by rule.
+    r = _n30(11, 16, 18, 60, 3, aqi=27)
+    assert r["label"] == "clean" and r["decided_by"] == "aqi_good_rule"
+
+
+def test_clean_is_not_a_model_class():
+    _, card = get_node_bundle(30)
+    assert "clean" not in card["classes"]
 
 
 def test_missing_pm1_is_stated_not_guessed():

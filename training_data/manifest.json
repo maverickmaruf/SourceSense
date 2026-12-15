@@ -13,10 +13,10 @@
   },
   "sha256_12": {
     "real/node30_room_sessions_with_background.csv": "eefe496236d5",
-    "augmented/node30_clean_augmented.csv": "fbf9c701b172",
-    "augmented/node30_regional_haze_augmented.csv": "c2b5e76fc23e",
-    "augmented/node30_waste_burning_augmented.csv": "d07aaeb2bf17",
-    "augmented/node30_construction_dust_augmented.csv": "e1a0b8574675",
+    "augmented/node30_clean_augmented.csv": "33174393e57a",
+    "augmented/node30_regional_haze_augmented.csv": "8a96138b8005",
+    "augmented/node30_waste_burning_augmented.csv": "28bd27e1b185",
+    "augmented/node30_construction_dust_augmented.csv": "367e7161ab45",
     "augmented/device_b/industrial_emissions_augmented.csv": "b9861a424217",
     "augmented/device_b/vehicle_combustion_augmented.csv": "8a36f9ffdaa7",
     "augmented/device_b/waste_decomposition_augmented.csv": "b93fe093651f"

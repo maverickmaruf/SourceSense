@@ -32,7 +32,7 @@ How one row is built
 
 Classes
 -------
-  clean                : real Dhaka hours with PM2.5 <= 30 (CPCB 'Good'), gases at background
+  (clean is not a class: AQI 50 or below is labelled clean by rule, before the model)
   regional_haze        : real Dhaka hours with PM2.5 >= 30, gases at background,
                          RH below 85 % (city-wide winter haze, no local source)
   humid_haze           : real Dhaka hours with PM2.5 >= 10, RH 85-100 % (fog / mist)
@@ -70,8 +70,10 @@ LABELS = [
     "industrial_emissions",
     "humid_haze",
     "regional_haze",
-    "clean",
 ]
+# "clean" is not a model class: AQI 50 or below (CPCB Good) is labelled clean by
+# rule (app.services.classifier.apply_good_aqi_rule); above that the model only
+# chooses between sources.
 
 REFERENCE_DIR = Path(__file__).parent / "reference_data"
 DHAKA_PM25_FILE = REFERENCE_DIR / "dhaka_us_embassy_pm25_hourly.csv.gz"
@@ -224,10 +226,6 @@ def generate_training_data(
     def add(rows, label):
         X.append(rows)
         y.extend([label] * len(rows))
-
-    # clean: real low-PM hours, no source
-    pm25, pm10 = g.ambient(n, 1.0, 30.0)
-    add(g.rows(pm25, pm10, g.background_gas(n), g.u(30, 85, n)), "clean")
 
     # regional_haze: real polluted hours, quiet gases, not foggy
     pm25, pm10 = g.ambient(n, 30.0, PM_MAX)
@@ -414,6 +412,8 @@ def train_with_real_data(labelled_data: list[dict], model_path: Path) -> dict:
 
     X_real, y_real = [], []
     for row in labelled_data:
+        if row.get("label") == "clean":
+            continue  # clean is decided by the AQI rule, not the model
         pm2_5 = row.get("pm2_5", 0) or 0
         pm10 = row.get("pm10", 0) or 0
         ratio = (pm10 / pm2_5) if pm2_5 > 0 else -1.0

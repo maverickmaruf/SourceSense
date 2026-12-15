@@ -13,6 +13,7 @@ SIGNATURES = {
     "clean": dict(pm2_5=5, pm10=8, mq2=90, mq7=70, mq135=80, humidity=55),
     "vehicle_combustion": dict(pm2_5=45, pm10=110, mq2=350, mq7=600, mq135=250, humidity=50),
     "construction_dust": dict(pm2_5=15, pm10=150, mq2=200, mq7=100, mq135=150, humidity=50),
+    "waste_burning": dict(pm2_5=80, pm10=120, mq2=600, mq7=300, mq135=500, humidity=45),
 }
 
 
@@ -78,6 +79,14 @@ def test_class_with_too_few_sessions_is_not_evaluated():
     assert card["class_status"]["construction_dust"]["evaluated"] is False
     assert "construction_dust" not in card["evaluation"]["model"]["per_class"] or \
         card["evaluation"]["model"]["per_class"]["construction_dust"]["support"] == 0
+
+
+def test_clean_is_a_rule_not_a_model_class():
+    """AQI <= 50 is labelled clean by rule, so the model only learns sources."""
+    card = train_real.run(make_dataset(), TrainConfig(bootstrap=0)).card
+    assert "clean" not in card["classes"]
+    assert "clean" in card["rule_labels"]
+    assert "clean" not in card["class_status"]
 
 
 def test_insufficient_data():

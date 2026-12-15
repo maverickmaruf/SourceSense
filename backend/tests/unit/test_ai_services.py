@@ -324,12 +324,15 @@ class TestClassifier:
         haze = classify(pm2_5=25.0, pm10=35.0, mq2=100, mq7=80, mq135=110, humidity=90.0, quality_flags={})
         assert haze["label"] == "humid_haze"
 
-        clean = classify(pm2_5=5.0, pm10=8.0, mq2=80, mq7=65, mq135=75, humidity=55.0, quality_flags={})
+        # Clean is decided by the AQI rule (AQI 50 or below), not by the model.
+        clean = classify(pm2_5=5.0, pm10=8.0, mq2=80, mq7=65, mq135=75, humidity=55.0, quality_flags={}, aqi=8)
 
         # Node 30, Dhaka, 2026-12-09: high fine PM, gas sensors at background.
         regional = classify(pm2_5=159.0, pm10=183.0, mq2=60, mq7=159, mq135=36, humidity=52.0, quality_flags={})
         assert regional["label"] == "regional_haze"
-        assert clean["label"] == "clean"
+        assert clean["label"] == "clean" and clean["decided_by"] == "aqi_good_rule"
+        from app.services.classifier import get_model
+        assert "clean" not in list(get_model().classes_)
 
     def test_3mq_esp32_payload_schema_and_validator(self):
         from app.schemas.reading import SensorPayload
