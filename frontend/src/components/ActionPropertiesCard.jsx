@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Hourglass, Megaphone, ShieldCheck, Play, Search } from 'lucide-react';
+import { Check, Hourglass, ShieldCheck, Play, Search } from 'lucide-react';
 import { actionState, humanize, waitingFor } from '../utils/format';
 
 // Action status: is a cloud action running for this node right now, or held,
@@ -97,7 +97,6 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
   const status = actionState(reading);
   const S = STATUS[status] || STATUS.waiting;
   const StatusIcon = S.icon;
-  const steps = plan?.steps || [];
   const now = useNow(status === 'running');
   const since = parseTs(gate?.running_since);
   const conditions = gate?.conditions || [];
@@ -166,26 +165,6 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
         ) : (
           <div className="px-3 py-3 rounded-2xl bg-white/45 border border-white/90 text-[12px] text-slate-500">
             {reading ? 'Conditions appear with the next reading.' : 'No reading yet.'}
-          </div>
-        )}
-
-        {/* Plan steps while running, or the public advisory */}
-        {status === 'running' && (steps.length > 0 || plan?.public_advisory) && (
-          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-white/45 border border-white/90 px-3 py-2">
-            <ol className="m-0 p-0 list-none flex flex-col gap-1.5">
-              {steps.map((s, i) => (
-                <li key={i} className="flex gap-2 text-[12px] leading-snug">
-                  <span className="shrink-0 w-[18px] h-[18px] rounded-full bg-violet-100 text-violet-700 text-[10.5px] font-semibold flex items-center justify-center">{i + 1}</span>
-                  <span><span className="font-semibold text-slate-900">{s.responder}</span> <span className="text-slate-600">{s.task}</span></span>
-                </li>
-              ))}
-            </ol>
-            {plan?.public_advisory && (
-              <div className="flex gap-2 mt-2 p-2 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[11.5px] text-amber-900">
-                <Megaphone size={12} className="shrink-0 mt-0.5" />
-                <span>{plan.public_advisory}</span>
-              </div>
-            )}
           </div>
         )}
       </div>
