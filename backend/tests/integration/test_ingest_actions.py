@@ -66,15 +66,16 @@ def test_physical_node_is_validated_not_bypassed(client):
     assert r.json()["quality_flags"].get("humidity") == "sensor_glitch"
 
 
-def test_dispatch_and_stand_down(client):
+def test_dispatch_and_stand_down(client, monkeypatch):
     t0 = datetime(2026, 12, 5, 6, 0, 0)
     results = []
-    # Heavy, coarse dust-like readings for 6 min, then clean air.
+    # Dust identified with 90% confidence for 6 min, then clean air (real classifier).
+    monkeypatch.setattr(readings, "classify", lambda **k: dict(DUST))
     for i in range(13):
         results.append(client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=30 * i), 420.0, 90.0)).json())
     on = [r for r in results if r["relay_action"] == "ON"]
-    if not on:
-        pytest.skip(f"classifier did not confirm a dispatchable source: {[r['classifier_label'] for r in results]}")
+    monkeypatch.undo()
+    assert on, [(r["classifier_label"], r["classifier_confidence"]) for r in results]
     assert on[0]["action_type"] in {"SPRAY", "TRAFFIC_ADVISORY", "FIRE_DISPATCH", "INDUSTRY_INSPECTION", "HEALTH_ADVISORY"}
 
     logs = client.get("/api/v1/external/logs").json()
@@ -126,21 +127,33 @@ def _run(client, monkeypatch, steps, node_id=30, **extra):
 
 @pytest.mark.parametrize("node", [
     dict(id=30),
-    dict(id=40, name="Judge demo node", zone="Judge", description="Simulated"),
+    dict(id=41, name="Demo street (simulated)", zone="Demo", description="Simulated"),
     dict(id=7, name="Street node (simulated)", zone="Residential", description="Simulated"),
 ])
-def test_every_node_waits_5_min_of_the_same_source(client, monkeypatch, node):
+def test_nodes_wait_5_min_of_the_same_source(client, monkeypatch, node):
     if node["id"] != 30:
         _add_node(client, **node)
     out = _run(client, monkeypatch, [(s, DUST) for s in range(0, 300, 60)] + [(299, DUST)], node["id"])
     assert not any(r["relay_state"] for r in out)
     gate = _latest_gate(client, node["id"])
-    assert gate["status"] == "held" and gate["met"] == 5 and not _cond(gate, "duration")["met"]
+    assert gate["status"] == "held" and gate["met"] == gate["total"] - 1 and not _cond(gate, "duration")["met"]
 
     out = _run(client, monkeypatch, [(300, DUST)], node["id"])
     assert out[0]["relay_action"] == "ON"
     gate = _latest_gate(client, node["id"])
-    assert gate["status"] == "running" and gate["met"] == gate["total"] == 6
+    assert gate["status"] == "running" and gate["met"] == gate["total"] == 7
+
+
+def test_only_the_judge_demo_node_skips_the_wait(client, monkeypatch):
+    _add_node(client, id=40, name="Judge demo node (simulated)", zone="Demo", description="Simulated")
+    out = _run(client, monkeypatch, [(0, DUST), (10, BURN)], 40)
+    assert [r["action_type"] for r in out if r["relay_state"]] == ["SPRAY", "FIRE_DISPATCH"]
+    gate = _latest_gate(client, 40)
+    assert gate["running_since"].startswith("2026-12-05T06:00:10")
+    assert gate["met"] == gate["total"] == 7
+    # The other conditions still hold it.
+    assert not _run(client, monkeypatch, [(20, {**DUST, "confidence": 0.69}), (30, UNKNOWN)], 40)[0]["relay_state"]
+    assert not _run(client, monkeypatch, [(40, UNKNOWN)], 40)[0]["relay_state"]
 
 
 @pytest.mark.parametrize("breaker", [BURN, UNKNOWN])
@@ -148,6 +161,18 @@ def test_another_or_unknown_source_restarts_the_wait(client, monkeypatch, breake
     out = _run(client, monkeypatch, [(0, DUST), (120, DUST), (240, breaker), (245, DUST), (400, DUST), (540, DUST)])
     assert not any(r["relay_state"] for r in out)
     assert _run(client, monkeypatch, [(545, DUST)])[0]["relay_state"]
+
+
+@pytest.mark.parametrize("conf, trust, runs", [(0.70, 0.80, True), (0.69, 1.0, False), (0.95, 0.79, False)])
+def test_needs_70_confidence_and_80_trust(client, monkeypatch, conf, trust, runs):
+    monkeypatch.setattr(readings, "calculate_sensor_trust", lambda *a, **k: trust)
+    dust = {**DUST, "confidence": conf}
+    out = _run(client, monkeypatch, [(0, dust), (150, dust), (300, dust)])
+    assert out[-1]["relay_state"] is runs
+    gate = _latest_gate(client, 30)
+    assert _cond(gate, "confidence")["met"] is (conf >= 0.70)
+    assert _cond(gate, "trust")["met"] is (trust >= 0.80)
+    assert (gate["met"] == gate["total"]) is runs
 
 
 def test_silence_restarts_the_wait(client, monkeypatch):
@@ -173,5 +198,5 @@ def test_source_change_stands_a_running_action_down(client, monkeypatch):
 def test_clean_air_is_standby_and_does_not_count(client):
     client.post("/api/v1/readings", json=payload(datetime(2026, 12, 5, 6, 0, 0), 20.0, 8.0, mq2=90, mq7=60, mq135=80))
     gate = _latest_gate(client, 30)
-    assert gate["status"] == "standby" and gate["total"] == 6
+    assert gate["status"] == "standby" and gate["total"] == 7
     assert not _cond(gate, "aqi")["met"] and not _cond(gate, "duration")["met"]

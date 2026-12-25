@@ -58,7 +58,7 @@ export default function SystemFlow({ reading, isPhysical, status }) {
       icon: Zap, title: 'Act',
       value: dispatched ? (plan.title || nice(r?.action_type) || 'Action sent') : 'No action',
       caption: dispatched ? (firstResponder ? `Sent to ${firstResponder}` : 'Sent to the responsible team')
-        : aqiNow != null && aqiNow <= 100 ? 'Air within limits' : unknown ? 'Waiting while the source is identified' : 'Held until all 6 conditions are met',
+        : aqiNow != null && aqiNow <= 100 ? 'Air within limits' : unknown ? 'Waiting while the source is identified' : 'Held until all conditions are met',
       tone: dispatched ? 'rose' : 'slate',
       active: dispatched,
     },

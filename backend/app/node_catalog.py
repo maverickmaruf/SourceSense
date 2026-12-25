@@ -22,7 +22,7 @@ DATA_COLLECTION_NODE_DESCRIPTION = "Physical ESP32 hardware for recording labell
 JUDGE_NODE_NAME = "Judge demo node (simulated) · Dhaka"
 JUDGE_NODE_LAT = 23.8105
 JUDGE_NODE_LON = 90.4130
-JUDGE_NODE_DESCRIPTION = "Simulated demonstrator: holds each pollution source for 8 min; its cloud action runs after 5 min."
+JUDGE_NODE_DESCRIPTION = "Simulated demonstrator: cycles through each pollution source and its cloud action every 10 s, without the 5 min wait."
 
 # Earlier names, renamed in place on startup so their history is kept.
 LEGACY_PHYSICAL_NAMES = ("Live ESP32 node (physical) · IIT Bombay", "00 - AI Edge Test Node")

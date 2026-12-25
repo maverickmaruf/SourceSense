@@ -9,8 +9,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-MIN_CONFIDENCE = 25.0
-AUTONOMOUS_FULL_CONFIDENCE = 70.0
+MIN_CONFIDENCE = 70.0      # source match from the classifier, %
+MIN_SENSOR_TRUST = 80.0    # sensor trust score, %
 
 
 def safety_gate(node_id: int, control_mode: str, optimizer_decision: dict) -> dict:
@@ -23,11 +23,18 @@ def safety_gate(node_id: int, control_mode: str, optimizer_decision: dict) -> di
     if action == "NONE":
         return {"relay_action": "OFF", "reason": optimizer_decision.get("reason") or "No action needed", "is_safe": True}
 
-    confidence = optimizer_decision.get("confidence", 0) or 0
     reason = optimizer_decision.get("reason", "")
+    # The two are checked on their own; "confidence" in the plan is their product.
+    confidence = optimizer_decision.get("source_confidence", optimizer_decision.get("confidence")) or 0
+    trust = optimizer_decision.get("sensor_trust")
 
+    held = None
     if confidence < MIN_CONFIDENCE:
-        msg = f"Held: combined confidence too low ({confidence:.1f}%). {reason}"
+        held = f"source confidence {confidence:.0f}% is below {MIN_CONFIDENCE:.0f}%"
+    elif trust is not None and trust < MIN_SENSOR_TRUST:
+        held = f"sensor trust {trust:.0f}% is below {MIN_SENSOR_TRUST:.0f}%"
+    if held:
+        msg = f"Held: {held}. {reason}"
         logger.warning(msg)
         return {"relay_action": "OFF", "reason": msg[:256], "is_safe": False}
 
@@ -40,8 +47,7 @@ def safety_gate(node_id: int, control_mode: str, optimizer_decision: dict) -> di
         return {"relay_action": "ON", "reason": msg[:256], "is_safe": True, "simulated": True}
 
     if control_mode == "AUTONOMOUS":
-        prefix = "Dispatched" if confidence >= AUTONOMOUS_FULL_CONFIDENCE else "Dispatched (lower confidence, verify on site)"
-        msg = f"{prefix}. {reason}"
+        msg = f"Dispatched. {reason}"
         return {"relay_action": "ON", "reason": msg[:256], "is_safe": True, "simulated": False}
 
     return {"relay_action": "OFF", "reason": "Unknown control mode", "is_safe": False}

@@ -53,7 +53,7 @@ from app import node_catalog as cat
 from app.services.aqi_calculator import calculate_aqi
 
 CITY_NODES = [
-    # Judge demo node: holds each pollution source for 8 min
+    # Judge demo node: cycles through the pollution sources every 10 s
     {"name": cat.JUDGE_NODE_NAME, "aliases": list(cat.LEGACY_JUDGE_NAMES),
      "location_lat": cat.JUDGE_NODE_LAT, "location_lon": cat.JUDGE_NODE_LON, "zone": "Demo",
      "description": cat.JUDGE_NODE_DESCRIPTION, "control_mode": "AUTONOMOUS", "pm10_threshold": 100.0,
@@ -400,19 +400,17 @@ def gen_faulty_device_degraded(t):
     }
 
 
-JUDGE_SOURCE_S = 480
-_started_at = time.time()
+JUDGE_SOURCE_S = 10
 
 
 def gen_judge_view_cycling(t):
-    """Judge demo node: holds each source for JUDGE_SOURCE_S, then moves on.
-    An action needs 5 min of the same source, so every source waits 5 min and
-    then runs its action for about 3 min:
+    """Judge demo node: a new source every JUDGE_SOURCE_S. The server skips the
+    5 min same-source wait for this node only, so each action runs at once:
       1. Construction dust  -> dust suppression order
       2. Vehicle combustion -> traffic advisory
       3. Waste burning      -> fire dispatch
     """
-    slot = int((time.time() - _started_at) / JUDGE_SOURCE_S) % 3
+    slot = int(time.time() / JUDGE_SOURCE_S) % 3
 
     if slot == 0:
         # Construction Dust - High PM10 -> SPRAY Mist Cannon
@@ -463,7 +461,7 @@ SCENARIO_LABELS = {
     "faulty_sensor":      "[FAULT]   Faulty Sensor       -> Safety block",
     "dust_storm_rising":  "[STORM]   Dust Storm Rising   -> Forecast SPRAY",
     "demo_alternating":   "[DEMO]    Alternating States  -> Cycling all UI states",
-    "judge_view_cycling": "[JUDGE]   Judge View Node     -> Each action after 5 min of its source",
+    "judge_view_cycling": "[JUDGE]   Judge View Node     -> Each action at once, 10 s per source",
     "faulty_device_degraded": "[FAULT]   Degraded Hardware   -> Low Health Score",
 }
 

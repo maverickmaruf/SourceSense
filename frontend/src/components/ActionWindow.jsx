@@ -49,7 +49,7 @@ export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, of
   } else if (!isGoodAqi && action) {
     state = 'held';
     title = `${action.title} on hold`;
-    subtitle = 'Waiting for all 6 conditions';
+    subtitle = 'Waiting for all conditions';
   } else if (!isGoodAqi && !isOn) {
     state = 'held';
     title = 'Identifying source';

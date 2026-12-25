@@ -70,7 +70,7 @@ function Condition({ c }) {
   const pct = Math.floor(Math.max(0, Math.min(1, c.progress ?? (c.met ? 1 : 0))) * 100); // floor: 100% only when met
   const bar = c.met ? 'bg-emerald-500' : pct > 0 ? 'bg-amber-500' : 'bg-slate-300';
   return (
-    <div className="px-2.5 py-1.5 rounded-2xl bg-white/55 border border-white/90 min-w-0">
+    <div className="px-2.5 py-1.5 rounded-2xl bg-white/55 border border-white/90 min-w-0 odd:last:col-span-2">
       <div className="flex items-center gap-1.5 min-w-0">
         <span className={`shrink-0 w-4 h-4 rounded-full flex items-center justify-center ${c.met ? 'bg-emerald-500 text-white' : 'bg-amber-100 text-amber-600'}`}>
           {c.met ? <Check size={10} strokeWidth={3} /> : <Hourglass size={9} />}

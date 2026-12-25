@@ -261,10 +261,11 @@ curl -X POST http://localhost:8000/api/v1/classifier/retrain \
                    > 600 µg/m³ between consecutive readings, +2 recovery per clean reading
 3. Classify      : 7-feature RandomForest → source label + confidence
 4. Persist event : the same pollution source at AQI ≥ 101 for 5 min without a
-                   break, on every node; a different or unknown source, AQI
+                   break (the simulated judge demo node
+                   skips this wait); a different or unknown source, AQI
                    ≤ 100 or going offline (10 s of silence; 3 min for a
                    bandwidth-saver node) restarts the timer. An action
-                   runs only when all 6 conditions are met
+                   runs only when all conditions are met
 5. Plan action   : cloud playbook (services/ai/actions.py) picks an action per
                    source class and situation (AQI severity, PM10 trend,
                    time of day, humidity); no action while AQI ≤ 100
@@ -275,7 +276,7 @@ curl -X POST http://localhost:8000/api/v1/classifier/retrain \
                      humid_haze           → HEALTH_ADVISORY
                      regional_haze        → HEALTH_ADVISORY
                      anything else        → NONE
-6. Safety gate   : combined confidence < 25% → held; MANUAL mode → awaits
+6. Safety gate   : source confidence < 70% or sensor trust < 80% → held; MANUAL mode → awaits
                    operator approval; AUTONOMOUS → dispatched to the action log;
                    SIMULATION → dispatched and flagged as simulated.
                    The edge node has no actuator: nothing is switched on-site.

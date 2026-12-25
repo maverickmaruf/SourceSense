@@ -39,7 +39,7 @@ from app.services.event_manager import event_manager
 from app.services.live_limits import offline_after_s
 from app.services.ai import generate_forecast, optimize_intervention, safety_gate
 from app.services.ai.actions import ACTION_MIN_AQI
-from app.services.ai.safety import MIN_CONFIDENCE
+from app.services.ai.safety import MIN_CONFIDENCE, MIN_SENSOR_TRUST
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/readings", tags=["readings"])
@@ -55,7 +55,7 @@ _SLOPE_WINDOW_MIN = 10.0
 _SLOPE_MIN_POINTS = 3
 
 # The same pollution source must be detected for this long without a break before
-# any node dispatches an action (physical and judge nodes included).
+# a node dispatches an action. Only the simulated judge demo node skips the wait.
 PERSISTENCE_SEC = 300
 
 _PHYSICAL_KEYWORDS = ("hardware", "esp32", "esp8266", "physical")
@@ -70,40 +70,40 @@ def _is_physical_node(node: Node) -> bool:
 
 
 def _is_demo_sim_node(node: Node) -> bool:
-    """Simulated showcase nodes (Judge View) that skip sensor validation (not the action conditions)."""
+    """Simulated showcase nodes (Judge View) that skip sensor validation ."""
     if _is_physical_node(node):
         return False
     return "Judge" in (node.name or "") or node.zone in ["Demo", "Judge"]
 
 
-def _action_conditions(*, aqi, clf, plan, control_mode, required_sec, elapsed_sec, trust=None) -> list[dict]:
-    """The six conditions for running an action, with how full each one is.
+def _source_wait_sec(node: Node) -> int:
+    """How long the same source must last on this node before an action runs."""
+    return 0 if _is_demo_sim_node(node) and "Judge" in (node.name or "") else PERSISTENCE_SEC
+
+
+def _action_conditions(*, aqi, clf, plan, control_mode, required_sec, elapsed_sec, trust) -> list[dict]:
+    """The conditions for running an action, with how full each one is.
     ingest_reading dispatches only when all of them are met, and the same list
     is shown on the dashboard's Action status card."""
     label = clf.get("label") or "unknown"
     missing = clf.get("missing_inputs") or []
     has_action = plan.get("action") not in (None, "NONE")
     aqi_ok = aqi is not None and aqi >= ACTION_MIN_AQI
-    conf = float(plan.get("confidence") or 0.0)
-    # Combined confidence = classifier confidence x sensor trust (optimizer.py).
-    # Show both parts so a strong source match held by low sensor trust reads
-    # as exactly that, not as a mystery low number.
-    clf_pct = float(clf.get("confidence") or 0.0) * 100.0
-    if trust is not None and label != "unknown" and plan.get("confidence") is not None:
-        trust_pct = float(trust) * 100.0 if float(trust) <= 1.0 else float(trust)
-        conf_detail = f"Source {clf_pct:.0f}% × sensor trust {trust_pct:.0f}% = {conf:.0f}%"
-    elif label == "unknown":
-        conf_detail = f"{conf:.0f}% (source not identified yet)"
-    else:
-        conf_detail = f"{conf:.0f}% combined"
+    conf = float(clf.get("confidence") or 0.0) * 100.0
+    trust_pct = float(trust or 0.0) * 100.0
     mode = (control_mode or "AUTONOMOUS").upper()
 
     # elapsed_sec is 0 unless the AQI is at the action level with a known source
     # (services/event_manager.py), so it only counts one unbroken source.
     src_text = label.replace("_", " ") if label not in ("unknown", "clean") else "the same source"
-    dur = {"met": elapsed_sec >= required_sec, "progress": min(elapsed_sec / required_sec, 1.0),
+    dur = {"met": elapsed_sec >= required_sec, "progress": min(elapsed_sec / max(required_sec, 1), 1.0),
            "value": round(elapsed_sec), "target": required_sec,
            "detail": f"{int(elapsed_sec // 60)}:{int(elapsed_sec % 60):02d} of {required_sec // 60}:00 of {src_text}"}
+
+    dur_label = f"Same source for {required_sec // 60} min"
+    if not required_sec:  # judge demo node
+        dur_label = "5 min wait skipped"
+        dur = {"met": True, "progress": 1.0, "detail": "Judge demo node only"}
 
     return [
         {"key": "data", "label": "Sensor data complete", "met": not missing,
@@ -115,10 +115,13 @@ def _action_conditions(*, aqi, clf, plan, control_mode, required_sec, elapsed_se
         {"key": "source", "label": "Pollution source identified", "met": label != "unknown" and (has_action or not aqi_ok),
          "progress": 0.0 if label == "unknown" else 1.0,
          "detail": "Identifying source" if label == "unknown" else label.replace("_", " ").capitalize()},
-        {"key": "duration", "label": f"Same source for {required_sec // 60} min", **dur},
-        {"key": "confidence", "label": f"Confidence {int(MIN_CONFIDENCE)}% or more", "met": conf >= MIN_CONFIDENCE,
+        {"key": "duration", "label": dur_label, **dur},
+        {"key": "confidence", "label": f"Confidence {MIN_CONFIDENCE:.0f}% or more", "met": conf >= MIN_CONFIDENCE,
          "progress": min(conf / MIN_CONFIDENCE, 1.0), "value": round(conf, 1), "target": MIN_CONFIDENCE,
-         "detail": conf_detail},
+         "detail": f"{conf:.1f}% " + ("(source not identified yet)" if label == "unknown" else "source match")},
+        {"key": "trust", "label": f"Sensor trust {MIN_SENSOR_TRUST:.0f}% or more", "met": trust_pct >= MIN_SENSOR_TRUST,
+         "progress": min(trust_pct / MIN_SENSOR_TRUST, 1.0), "value": round(trust_pct, 1), "target": MIN_SENSOR_TRUST,
+         "detail": f"{trust_pct:.1f}% trust"},
         {"key": "mode", "label": "Control mode allows dispatch", "met": mode in ("AUTONOMOUS", "SIMULATION"),
          "progress": 1.0 if mode in ("AUTONOMOUS", "SIMULATION") else 0.0,
          "detail": "Waiting for operator approval" if mode == "MANUAL" else mode.capitalize()},
@@ -396,14 +399,15 @@ async def ingest_reading(
         trust_score = 1.0
 
     # Same pollution source, without a break, at the level the playbook acts on
-    # (AQI >= 101). Applies to every node: no node or confidence skips the wait.
+    # (AQI >= 101). Every node waits except the judge demo node.
+    wait_sec = _source_wait_sec(node)
     event_state = event_manager.process_reading(
         node_id=node.id,
         aqi=aqi_result["aqi"],
         threshold=ACTION_MIN_AQI,
         classifier_label=clf_result["label"],
         timestamp=payload.Timestamp,
-        persistence_sec=PERSISTENCE_SEC,
+        persistence_sec=wait_sec,
         max_gap_sec=offline_after_s(node.upload_mode),
     )
 
@@ -430,7 +434,7 @@ async def ingest_reading(
 
     conditions = _action_conditions(
         aqi=aqi_result["aqi"], clf=clf_result, plan=opt_plan,
-        control_mode=node.control_mode, required_sec=PERSISTENCE_SEC,
+        control_mode=node.control_mode, required_sec=wait_sec,
         elapsed_sec=event_manager.elapsed_sec(node.id, payload.Timestamp),
         trust=trust_score,
     )
@@ -466,6 +470,8 @@ async def ingest_reading(
     else:
         relay_action = None
     ctx["prev_relay_state"] = relay_state
+    if action_changed:
+        ctx.pop("running_since", None)  # a new action starts its own clock
     if relay_state:
         ctx.setdefault("running_since", payload.Timestamp)
     else:
