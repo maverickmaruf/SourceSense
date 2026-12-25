@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ActionScene3D from './ActionScene3D';
+import SourceHighlight from './SourceHighlight';
 import { Sparkles } from 'lucide-react';
 import { actionState, waitingFor } from '../utils/format';
 
@@ -16,7 +17,7 @@ const ACTIONS = {
 
 const STATES = {
   running: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Take action' },
-  clean: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'Monitoring', title: 'Monitoring', subtitle: 'Class: Moderate Clean' },
+  clean: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'Monitoring', title: 'Monitoring', subtitle: 'No action needed' },
   monitoring: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Monitoring', title: 'Monitoring' },
   analysing: { dot: 'bg-violet-500', badge: 'tech-badge-cyber', label: 'Analysing', title: 'Analysing', subtitle: 'Identifying the pollution source' },
   waiting: { dot: 'bg-slate-400', badge: 'tech-badge-muted', label: 'Waiting', title: 'Waiting', subtitle: 'No AQI reading yet' },
@@ -69,6 +70,7 @@ export default function ActionWindow({ reading, offline = false }) {
           <span className="tech-card-title-dot" />
           Ground response
         </span>
+        <SourceHighlight reading={reading} />
       </div>
       <div className="flex items-start justify-between gap-3 px-4 pt-2.5 pb-2.5">
         <div className="min-w-0">

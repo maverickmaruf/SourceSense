@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Hourglass, ShieldCheck, Play, Search } from 'lucide-react';
+import SourceHighlight from './SourceHighlight';
 import { actionState, humanize, waitingFor } from '../utils/format';
 
 // Action status: is a cloud action running for this node right now, or held,
@@ -106,7 +107,7 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
       : status === 'analysing' ? 'Analysing' : 'Waiting for a reading';
   const subtitle = status === 'running'
     ? [plan?.title, since ? `running for ${duration((now - since.getTime()) / 1000)}` : 'dispatched by the cloud'].filter(Boolean).join(' · ')
-    : status === 'clean' ? 'Class: Moderate Clean. No action needed'
+    : status === 'clean' ? 'No action needed'
       : status === 'monitoring' ? waitingFor(reading)
         : status === 'analysing' ? 'Identifying the pollution source' : '';
 
@@ -125,6 +126,7 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
           <span className={`tech-card-title-dot ${status === 'running' ? '!bg-rose-500' : ''}`} />
           Action status
         </span>
+        <SourceHighlight reading={reading} />
         <span className={`tech-badge ${S.badge} inline-flex items-center gap-1.5`}>
           <span className="relative flex h-2 w-2">
             {status === 'running' && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-70" />}
