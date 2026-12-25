@@ -16,7 +16,7 @@ const ACTIONS = {
 };
 
 const STATES = {
-  running: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Take action' },
+  running: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Taking action' },
   clean: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'Monitoring', title: 'Monitoring', subtitle: 'No action needed' },
   monitoring: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Monitoring', title: 'Monitoring' },
   analysing: { dot: 'bg-violet-500', badge: 'tech-badge-cyber', label: 'Analysing', title: 'Analysing', subtitle: 'Identifying the pollution source' },
@@ -45,7 +45,7 @@ export default function ActionWindow({ reading, offline = false }) {
   const isOn = live === 'running' || preview > 0;
   const state = isOn && action ? 'running' : live;
   const S = STATES[state];
-  const title = live === 'running' ? 'Take action' : state === 'running' ? action.title : S.title;
+  const title = live === 'running' ? 'Taking action' : state === 'running' ? action.title : S.title;
   const subtitle = live === 'running' ? [action?.title, action?.who].filter(Boolean).join(' · ') || 'Dispatched by the cloud'
     : state === 'running' ? action.who
     : state === 'monitoring' ? waitingFor(reading) : S.subtitle;

@@ -270,7 +270,7 @@ curl -X POST http://localhost:8000/api/v1/classifier/retrain \
                    "Moderate Clean" and "Monitoring" (the stored label stays
                    the model's); above 100, "Analysing" under 80% confidence,
                    else "Monitoring" with the conditions it waits for;
-                   "Take action" while an action is dispatched
+                   "Taking action" while an action is dispatched
 5. Plan action   : cloud playbook (services/ai/actions.py) picks an action per
                    source class and situation (AQI severity, PM10 trend,
                    time of day, humidity); no action while AQI ≤ 100

@@ -59,7 +59,7 @@ export default function SystemFlow({ reading, isPhysical, status }) {
     },
     {
       icon: Zap, title: 'Act',
-      value: dispatched ? 'Take action' : state === 'analysing' ? 'Analysing' : 'Monitoring',
+      value: dispatched ? 'Taking action' : state === 'analysing' ? 'Analysing' : 'Monitoring',
       caption: dispatched ? `${plan.title || nice(r?.action_type) || 'Action'}, sent to ${firstResponder || 'the responsible team'}`
         : clean ? 'Air within limits' : state === 'monitoring' ? waitingFor(r) : 'Identifying the source first',
       tone: dispatched ? 'rose' : 'slate',
