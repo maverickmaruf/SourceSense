@@ -1,6 +1,6 @@
 import { CLEAN_CLASS, isCleanAqi, sourceLabel, SURE_CONFIDENCE } from '../utils/format';
 
-// The source detected right now, highlighted in the action windows. Shown only
+// The source detected right now, highlighted in the Ground response window. Shown only
 // when the classifier is at least 80% sure; at AQI 100 or below the class is
 // always "Moderate Clean".
 export default function SourceHighlight({ reading }) {
