@@ -89,7 +89,7 @@ def _action_conditions(*, aqi, clf, plan, control_mode, required_sec, elapsed_se
     missing = clf.get("missing_inputs") or []
     has_action = plan.get("action") not in (None, "NONE")
     aqi_ok = aqi is not None and aqi >= ACTION_MIN_AQI
-    aqi_low = aqi is not None and not aqi_ok  # shown as "Moderate / clean", whatever the model votes
+    aqi_low = aqi is not None and not aqi_ok  # shown as "Moderate Clean", whatever the model votes
     conf = float(clf.get("confidence") or 0.0) * 100.0
     trust_pct = float(trust or 0.0) * 100.0
     mode = (control_mode or "AUTONOMOUS").upper()
@@ -115,7 +115,7 @@ def _action_conditions(*, aqi, clf, plan, control_mode, required_sec, elapsed_se
          "detail": f"AQI {aqi if aqi is not None else '—'} of {ACTION_MIN_AQI}"},
         {"key": "source", "label": "Pollution source identified", "met": label != "unknown" and has_action and not aqi_low,
          "progress": 0.0 if label == "unknown" or aqi_low else 1.0,
-         "detail": "Moderate / clean" if aqi_low else "Identifying source" if label == "unknown" else label.replace("_", " ").capitalize()},
+         "detail": "Moderate Clean" if aqi_low else "Identifying source" if label == "unknown" else label.replace("_", " ").capitalize()},
         {"key": "duration", "label": dur_label, **dur},
         {"key": "confidence", "label": f"Confidence {MIN_CONFIDENCE:.0f}% or more", "met": conf >= MIN_CONFIDENCE,
          "progress": min(conf / MIN_CONFIDENCE, 1.0), "value": round(conf, 1), "target": MIN_CONFIDENCE,

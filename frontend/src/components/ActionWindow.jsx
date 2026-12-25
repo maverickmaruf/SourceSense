@@ -16,7 +16,7 @@ const ACTIONS = {
 
 const STATES = {
   running: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Running' },
-  clean: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'Monitoring', title: 'Monitoring', subtitle: 'Moderate / clean air' },
+  clean: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'Monitoring', title: 'Monitoring', subtitle: 'Class: Moderate Clean' },
   monitoring: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Monitoring', title: 'Monitoring' },
   analysing: { dot: 'bg-violet-500', badge: 'tech-badge-cyber', label: 'Analysing', title: 'Analysing', subtitle: 'Identifying the pollution source' },
   waiting: { dot: 'bg-slate-400', badge: 'tech-badge-muted', label: 'Waiting', title: 'Waiting', subtitle: 'No AQI reading yet' },

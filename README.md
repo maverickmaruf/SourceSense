@@ -267,7 +267,7 @@ curl -X POST http://localhost:8000/api/v1/classifier/retrain \
                    bandwidth-saver node) restarts the timer. An action
                    runs only when all conditions are met.
                    Dashboard wording: AQI ≤ 100 always shows the class
-                   "Moderate / clean" and "Monitoring" (the stored label stays
+                   "Moderate Clean" and "Monitoring" (the stored label stays
                    the model's); above 100, "Analysing" under 80% confidence,
                    else "Monitoring" with the conditions it waits for
 5. Plan action   : cloud playbook (services/ai/actions.py) picks an action per

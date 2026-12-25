@@ -17,7 +17,7 @@ export function sourceLabel(code, fallback = '—') {
 // At AQI 100 or below the class shown is always this one, whatever the model
 // votes. Display only: the stored label and the exports keep the model's answer.
 export const CLEAN_AQI_MAX = 100;
-export const CLEAN_CLASS = 'Moderate / clean';
+export const CLEAN_CLASS = 'Moderate Clean';
 export const isCleanAqi = (aqi) => aqi != null && aqi <= CLEAN_AQI_MAX;
 export const readingSource = (r, fallback = '—') =>
   (isCleanAqi(r?.aqi) ? CLEAN_CLASS : sourceLabel(r?.classifier_label, fallback));

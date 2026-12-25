@@ -107,7 +107,7 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
       : status === 'analysing' ? 'Analysing' : 'Waiting for a reading';
   const subtitle = status === 'running'
     ? (since ? `Running for ${duration((now - since.getTime()) / 1000)}` : 'Dispatched by the cloud')
-    : status === 'clean' ? 'Moderate / clean air, no action needed'
+    : status === 'clean' ? 'Class: Moderate Clean. No action needed'
       : status === 'monitoring' ? waitingFor(reading)
         : status === 'analysing' ? 'Identifying the pollution source' : '';
 

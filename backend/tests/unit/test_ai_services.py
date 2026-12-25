@@ -527,5 +527,5 @@ def test_action_gate_reads_moderate_clean_at_aqi_100():
         source = lambda aqi: next(c for c in _action_conditions(  # noqa: E731
             aqi=aqi, clf={"label": label, "confidence": 0.95}, plan={"action": "TRAFFIC_ADVISORY"},
             control_mode="AUTONOMOUS", required_sec=300, elapsed_sec=0, trust=1.0) if c["key"] == "source")
-        assert source(100)["detail"] == "Moderate / clean" and not source(100)["met"]
-        assert source(101)["detail"] != "Moderate / clean"
+        assert source(100)["detail"] == "Moderate Clean" and not source(100)["met"]
+        assert source(101)["detail"] != "Moderate Clean"
