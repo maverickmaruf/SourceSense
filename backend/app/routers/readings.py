@@ -28,6 +28,7 @@ from app.services.aqi_calculator import calculate_aqi
 from app.services.classifier import classify, get_node_bundle
 from app.services import gas_baseline
 from app.routers.label_sessions import get_active_session_id
+from app.routers.external_apis import remember_action
 from app.services.action_dispatch import dispatch_action
 from app import node_catalog as cat
 from app.services import webhooks
@@ -587,6 +588,7 @@ async def ingest_reading(
             measured_at=payload.Timestamp, trend=(opt_plan.get("situation") or {}).get("trend"),
             simulated=not _is_physical_node(node),
         )
+        remember_action(node.id, action_payload, dispatch_entry)
         await webhooks.schedule(db, event_source, action_payload, dispatch_entry)
 
         # Dispatch alerts

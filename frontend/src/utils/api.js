@@ -71,6 +71,9 @@ export const api = {
   getNodeStatus: ({ health = true, timeoutMs = 20000 } = {}) =>
     fetch(`${API_BASE}/api/v1/nodes/status?health=${health}`, { signal: AbortSignal.timeout(timeoutMs) }).then(jsonOrThrow),
 
+  // Message of the last action on this node, and how it was delivered
+  getLatestAction: (nodeId) => fetch(`${API_BASE}/api/v1/external/latest/${nodeId}`).then(jsonOrThrow),
+
   // Forecast
   getForecast: (nodeId) => fetch(`${API_BASE}/api/v1/forecast/${nodeId}`).then(r => r.json()),
 
