@@ -9,7 +9,7 @@ reachable, the PM values follow the real air quality at the node's location.
 
 City nodes upload like the bandwidth-saver firmware: immediately while the
 local AQI is above 100, otherwise one heartbeat every 2 minutes. The judge demo
-node streams every cycle.
+node streams on its own timer, so a slow city cycle never makes it look offline.
 
 Run with:
     python city_sensors.py [--loop] [--interval 5]
@@ -22,6 +22,7 @@ Options:
 """
 import requests
 import time
+import threading
 import random
 import math
 import argparse
@@ -46,13 +47,13 @@ ADMIN_HEADERS = {"X-Admin-Key": os.environ["ADMIN_API_KEY"]} if os.environ.get("
 #
 # Upload mode: every simulated city node runs like the bandwidth-saver firmware
 # (send at once when local AQI > 100, else a heartbeat every 2 min). Only the
-# judge demo node streams every cycle, like the physical node.
+# judge demo node streams continuously, like the physical node.
 
 from app import node_catalog as cat
 from app.services.aqi_calculator import calculate_aqi
 
 CITY_NODES = [
-    # Judge demo node: cycles through the pollution sources every 10 s
+    # Judge demo node: holds each pollution source for 8 min
     {"name": cat.JUDGE_NODE_NAME, "aliases": list(cat.LEGACY_JUDGE_NAMES),
      "location_lat": cat.JUDGE_NODE_LAT, "location_lon": cat.JUDGE_NODE_LON, "zone": "Demo",
      "description": cat.JUDGE_NODE_DESCRIPTION, "control_mode": "AUTONOMOUS", "pm10_threshold": 100.0,
@@ -399,15 +400,19 @@ def gen_faulty_device_degraded(t):
     }
 
 
+JUDGE_SOURCE_S = 480
+_started_at = time.time()
+
+
 def gen_judge_view_cycling(t):
-    """Judge View Node scenario — 100% barrier-free action generator.
-    Transitions active AI action states every 10 seconds based on clock time:
-      Slot 0 (00-10s): Construction Dust -> Sprinkling Water Mist Cannon [ON]
-      Slot 1 (10-20s): Vehicle Combustion -> Traffic Re-routing Advisory [ON]
-      Slot 2 (20-30s): Waste Burning -> Multi-Unit Fire Dispatch [ON]
+    """Judge demo node: holds each source for JUDGE_SOURCE_S, then moves on.
+    An action needs 5 min of the same source, so every source waits 5 min and
+    then runs its action for about 3 min:
+      1. Construction dust  -> dust suppression order
+      2. Vehicle combustion -> traffic advisory
+      3. Waste burning      -> fire dispatch
     """
-    import time
-    slot = int(time.time() / 10) % 3
+    slot = int((time.time() - _started_at) / JUDGE_SOURCE_S) % 3
 
     if slot == 0:
         # Construction Dust - High PM10 -> SPRAY Mist Cannon
@@ -458,7 +463,7 @@ SCENARIO_LABELS = {
     "faulty_sensor":      "[FAULT]   Faulty Sensor       -> Safety block",
     "dust_storm_rising":  "[STORM]   Dust Storm Rising   -> Forecast SPRAY",
     "demo_alternating":   "[DEMO]    Alternating States  -> Cycling all UI states",
-    "judge_view_cycling": "[JUDGE]   Judge View Node     -> Barrier-free 10s Actions",
+    "judge_view_cycling": "[JUDGE]   Judge View Node     -> Each action after 5 min of its source",
     "faulty_device_degraded": "[FAULT]   Degraded Hardware   -> Low Health Score",
 }
 
@@ -704,9 +709,22 @@ def main():
     print(f"{'-'*74}\n")
 
     cycle = 0
-    last_judge_sent = 0.0
+    from datetime import timezone
+
+    # One city cycle can take longer than the 10 s offline limit, so continuous
+    # nodes are sent from their own thread.
+    own_timer = [] if args.once else [
+        (n, nid) for n, nid in zip(CITY_NODES, node_ids) if n.get("upload_mode") == "continuous"]
+
+    def stream_continuous():
+        while True:
+            for node_info, node_id in own_timer:
+                send_reading(node_id, node_info, datetime.now(timezone.utc))
+            time.sleep(min(args.interval, 5.0))
+
+    if own_timer:
+        threading.Thread(target=stream_continuous, daemon=True).start()
     try:
-        from datetime import timezone
         while True:
             cycle += 1
             t = datetime.now(timezone.utc)
@@ -715,6 +733,8 @@ def main():
             now_s = time.time()
             sent = 0
             for i, (node_info, node_id) in enumerate(zip(CITY_NODES, node_ids), 1):
+                if (node_info, node_id) in own_timer:
+                    continue
                 prepared = build_reading(node_id, node_info, t)
                 upload, why = should_upload(node_id, node_info, prepared[0], now_s)
                 if not upload:
