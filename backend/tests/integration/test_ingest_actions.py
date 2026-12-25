@@ -113,14 +113,14 @@ def _add_node(client, **kw):
     asyncio.run(_add())
 
 
-def _run(client, monkeypatch, steps, node_id=30):
+def _run(client, monkeypatch, steps, node_id=30, **extra):
     """Post (seconds, classifier result) steps of heavy pollution; return each response."""
     t0 = datetime(2026, 12, 5, 6, 0, 0)
     out = []
     for sec, clf in steps:
         monkeypatch.setattr(readings, "classify", lambda _c=clf, **k: dict(_c))
         out.append(client.post("/api/v1/readings",
-                               json=payload(t0 + timedelta(seconds=sec), 420.0, 90.0, node_id=node_id)).json())
+                               json={**payload(t0 + timedelta(seconds=sec), 420.0, 90.0, node_id=node_id), **extra}).json())
     return out
 
 
@@ -155,6 +155,14 @@ def test_silence_restarts_the_wait(client, monkeypatch):
     out = _run(client, monkeypatch, [(0, DUST), (150, DUST), (350, DUST)])
     assert not out[-1]["relay_state"]
     assert _cond(_latest_gate(client, 30), "duration")["value"] == 0
+
+
+def test_continuous_node_restarts_after_10_s_of_silence(client, monkeypatch):
+    value = lambda: _cond(_latest_gate(client, 30), "duration")["value"]  # noqa: E731
+    _run(client, monkeypatch, [(0, DUST), (5, DUST), (15, DUST)], upload_mode="continuous")
+    assert value() == 15    # one lost packet (10 s) is still continuous
+    _run(client, monkeypatch, [(26, DUST)], upload_mode="continuous")
+    assert value() == 0
 
 
 def test_source_change_stands_a_running_action_down(client, monkeypatch):

@@ -67,7 +67,9 @@ export const api = {
     return fetch(`${API_BASE}/api/v1/export/summary${params.toString() ? `?${params}` : ''}`).then((r) => r.json());
   },
   // Live / delayed / offline per node, from when the server last received a packet
-  getNodeStatus: () => fetch(`${API_BASE}/api/v1/nodes/status`).then(jsonOrThrow),
+  // (health: false skips the last-hour statistics, for fast polling).
+  getNodeStatus: ({ health = true, timeoutMs = 20000 } = {}) =>
+    fetch(`${API_BASE}/api/v1/nodes/status?health=${health}`, { signal: AbortSignal.timeout(timeoutMs) }).then(jsonOrThrow),
 
   // Forecast
   getForecast: (nodeId) => fetch(`${API_BASE}/api/v1/forecast/${nodeId}`).then(r => r.json()),

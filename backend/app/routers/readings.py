@@ -36,6 +36,7 @@ from app.services import alert_dispatcher
 from app.services.trust import calculate_sensor_trust
 from app.security import check_device_key_db
 from app.services.event_manager import event_manager
+from app.services.live_limits import offline_after_s
 from app.services.ai import generate_forecast, optimize_intervention, safety_gate
 from app.services.ai.actions import ACTION_MIN_AQI
 from app.services.ai.safety import MIN_CONFIDENCE
@@ -403,6 +404,7 @@ async def ingest_reading(
         classifier_label=clf_result["label"],
         timestamp=payload.Timestamp,
         persistence_sec=PERSISTENCE_SEC,
+        max_gap_sec=offline_after_s(node.upload_mode),
     )
 
     # Short-term forecast from a smoothed per-minute slope of corrected PM10

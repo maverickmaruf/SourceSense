@@ -6,13 +6,13 @@ whole persistence window. The timer restarts when:
   - the AQI drops below the action level,
   - no pollution source is identified ("unknown" or "clean"),
   - a different source is detected,
-  - the node goes silent for longer than MAX_GAP_SEC (the same limit after
-    which the dashboard calls a node offline), or its clock jumps back.
+  - the node goes silent for longer than max_gap_sec (the limit after which
+    it counts as offline, see live_limits.py), or its clock jumps back.
 """
 from typing import Any, Dict, Optional
 
-# Bandwidth-saver nodes send a heartbeat every 2 min, so the limit sits above that.
-MAX_GAP_SEC = 180
+from app.services.live_limits import SAVER_OFFLINE_S
+
 NOT_A_SOURCE = (None, "", "unknown", "clean")
 
 
@@ -28,6 +28,7 @@ class EventManager:
         classifier_label: Optional[str],
         timestamp,
         persistence_sec: int = 300,
+        max_gap_sec: float = SAVER_OFFLINE_S,
     ) -> str:
         """Update the node's timer. Returns NORMAL, UNCONFIRMED or CONFIRMED."""
         ctx = self.events.setdefault(
@@ -41,7 +42,7 @@ class EventManager:
         broken = (
             step is None
             or classifier_label != ctx["source"]
-            or abs(step) > MAX_GAP_SEC
+            or abs(step) > max_gap_sec
             or timestamp < ctx["since"]
         )
         if broken:
