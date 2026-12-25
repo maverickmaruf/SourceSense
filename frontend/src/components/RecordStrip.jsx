@@ -26,7 +26,7 @@ function toLocalInput(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connected, packets, lastPacketAt }) {
+export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connected, packets, lastPacketAt, offline = false }) {
   const [summary, setSummary] = useState(null);
   const [now, setNow] = useState(Date.now());
   const [rangeOpen, setRangeOpen] = useState(false);
@@ -66,12 +66,12 @@ export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connecte
   const age = lastPacketAt ? now - lastPacketAt : null;
   // Physical node posts every 5 s; flag the stream as quiet after 3 missed packets.
   const quiet = connected && age != null && age > 15000;
-  const tone = !connected ? 'bg-slate-400' : quiet ? 'bg-amber-500' : 'bg-emerald-500';
-  const label = !connected ? 'Reconnecting' : quiet ? 'Quiet' : 'Streaming';
+  const tone = offline ? 'bg-rose-500' : !connected ? 'bg-slate-400' : quiet ? 'bg-amber-500' : 'bg-emerald-500';
+  const label = offline ? 'Offline' : !connected ? 'Reconnecting' : quiet ? 'Quiet' : 'Streaming';
 
   return (
     <div className="tech-card p-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <div className="flex items-center gap-3 min-w-[220px]">
+      <div className={`flex items-center gap-3 min-w-[220px] ${offline ? 'opacity-50 grayscale' : ''}`}>
         <span className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center shrink-0">
           <Radio size={16} />
         </span>
@@ -79,7 +79,7 @@ export default function RecordStrip({ nodeId, nodeName, isPhysicalNode, connecte
           <div className="text-[12px] text-slate-500">Live packet stream</div>
           <div className="flex items-center gap-2 text-[13px] font-semibold text-slate-900">
             <span className="relative flex h-2 w-2">
-              {connected && !quiet && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${tone} opacity-60`} />}
+              {connected && !quiet && !offline && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${tone} opacity-60`} />}
               <span className={`relative inline-flex rounded-full h-2 w-2 ${tone}`} />
             </span>
             {label}

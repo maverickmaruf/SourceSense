@@ -11,13 +11,13 @@ const nice = (s) => (s ? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase
 const FLAG_TEXT = {
   pm: 'no PM data', humidity: 'humidity issue', temperature: 'no temperature',
   pm10: 'PM10 read failed', pm_dual: 'PM near zero', timestamp: 'logging gap',
-  mq2: 'MQ-2 zero', mq7: 'MQ-7 zero', mq135: 'MQ-135 zero',
+  mq2: 'MQ-2 zero', mq135: 'MQ-135 zero',
 };
 
 export default function SystemFlow({ reading, isPhysical, status }) {
   const r = reading;
   const offline = status && (status.status === 'offline' || status.status === 'never');
-  const flags = Object.keys(r?.quality_flags || {}).filter((k) => k !== 'gap_minutes');
+  const flags = Object.keys(r?.quality_flags || {}).filter((k) => k !== 'gap_minutes' && k !== 'mq7'); // MQ-7 does not count as missing data
   const unknown = !r?.classifier_label || r.classifier_label === 'unknown';
   const dispatched = !!r?.relay_state;
   const plan = r?.action_plan || {};
@@ -58,7 +58,7 @@ export default function SystemFlow({ reading, isPhysical, status }) {
       icon: Zap, title: 'Act',
       value: dispatched ? (plan.title || nice(r?.action_type) || 'Action sent') : 'No action',
       caption: dispatched ? (firstResponder ? `Sent to ${firstResponder}` : 'Sent to the responsible team')
-        : aqiNow != null && aqiNow <= 100 ? 'Air within limits' : unknown ? 'Waiting while the source is identified' : 'Waiting for the reading to persist',
+        : aqiNow != null && aqiNow <= 100 ? 'Air within limits' : unknown ? 'Waiting while the source is identified' : 'Held until all 6 conditions are met',
       tone: dispatched ? 'rose' : 'slate',
       active: dispatched,
     },

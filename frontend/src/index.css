@@ -878,3 +878,31 @@ button:active:not(:disabled), a[role='button']:active, .tech-btn:active {
 .ss-fill-pulse { animation: ss-fill-pulse 1.6s ease-in-out infinite; }
 @keyframes ss-fill-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .ss-fill-pulse { animation: none; } }
+
+/* ── Offline: cards inside an OfflineGuard are dimmed and marked ─────────── */
+.ss-offline .tech-card > *,
+.ss-offline > .glass-card > * { filter: grayscale(1); opacity: 0.4; }
+.ss-offline .tech-card *,
+.ss-offline > .glass-card * { animation: none !important; }
+.ss-offline .tech-card::after,
+.ss-offline > .glass-card::after {
+  content: 'Offline';
+  display: block;
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 1;
+  pointer-events: none;
+}

@@ -260,8 +260,10 @@ curl -X POST http://localhost:8000/api/v1/classifier/retrain \
 2. Sensor trust  : 0–100 score; -5 per quality flag, -20 for a PM10 step
                    > 600 µg/m³ between consecutive readings, +2 recovery per clean reading
 3. Classify      : 7-feature RandomForest → source label + confidence
-4. Persist event : PM10 above node threshold must persist (instant when
-                   trust ≥ 0.5 and confidence ≥ 0.5, otherwise 5 min)
+4. Persist event : the same pollution source at AQI ≥ 101 for 5 min without a
+                   break, on every node; a different or unknown source, AQI
+                   ≤ 100 or a gap over 3 min restarts the timer. An action
+                   runs only when all 6 conditions are met
 5. Plan action   : cloud playbook (services/ai/actions.py) picks an action per
                    source class and situation (AQI severity, PM10 trend,
                    time of day, humidity); no action while AQI ≤ 100

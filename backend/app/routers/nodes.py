@@ -62,7 +62,9 @@ async def get_maintenance_dashboard(db: AsyncSession = Depends(get_db)):
 CONTINUOUS_LIVE_S = 30          # 5 s uploads: 6 missed packets = no longer live
 SAVER_LIVE_S = 180              # bandwidth saver: 2 min heartbeat + margin
 SAVER_MIN_GAP_S = 60            # median gap above this = bandwidth-saver mode
-DATA_FLAGS = ("pm", "pm10", "humidity", "temperature", "pm_dual", "mq2", "mq7", "mq135")
+# Flags that make a packet incomplete. MQ-7 is left out on purpose: its flag is
+# still stored with the reading, but it does not count against completeness.
+DATA_FLAGS = ("pm", "pm10", "humidity", "temperature", "pm_dual", "mq2", "mq135")
 
 
 def _as_utc(dt: Optional[datetime]) -> Optional[datetime]:

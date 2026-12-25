@@ -1,12 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 
 // Live / delayed / offline for every node, decided on the server from when it
 // last RECEIVED a packet (not from the device's own clock). Polled every 10 s;
 // `ageNow` counts the seconds up between polls so "last seen" stays current.
+// If the server itself stops answering, every node is reported offline: the last
+// known "live" must not stay on screen.
+const MAX_FAILED_POLLS = 2;
+
 export function useNodeStatus(pollMs = 10000) {
   const [byId, setById] = useState({});
   const [fetchedAt, setFetchedAt] = useState(null);
+  const [failedPolls, setFailedPolls] = useState(0);
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -18,20 +23,26 @@ export function useNodeStatus(pollMs = 10000) {
         (d?.nodes || []).forEach((n) => { map[n.node_id] = n; });
         setById(map);
         setFetchedAt(Date.now());
+        setFailedPolls(0);
       })
-      .catch(() => {});
+      .catch(() => { if (alive) setFailedPolls((n) => n + 1); });
     load();
     const t = setInterval(load, pollMs);
     const tick = setInterval(() => setTick((x) => x + 1), 1000);
     return () => { alive = false; clearInterval(t); clearInterval(tick); };
   }, [pollMs]);
 
+  const serverDown = failedPolls >= MAX_FAILED_POLLS;
+  const shown = useMemo(() => (serverDown
+    ? Object.fromEntries(Object.entries(byId).map(([id, s]) => [id, s.status === 'never' ? s : { ...s, status: 'offline' }]))
+    : byId), [byId, serverDown]);
+
   const ageNow = (id) => {
     const s = byId[id];
     if (!s || s.age_s == null || fetchedAt == null) return null;
     return s.age_s + (Date.now() - fetchedAt) / 1000;
   };
-  return { byId, ageNow, loaded: fetchedAt != null };
+  return { byId: shown, ageNow, loaded: fetchedAt != null, serverDown };
 }
 
 export function agoLabel(seconds) {

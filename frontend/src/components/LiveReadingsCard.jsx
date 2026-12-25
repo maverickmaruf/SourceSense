@@ -122,7 +122,7 @@ export default function LiveReadingsCard({
           {isPhysicalNode && (
             <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Physical node · live
+              Physical node
             </span>
           )}
         </div>

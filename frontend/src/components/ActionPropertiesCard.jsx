@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Hourglass, Megaphone, ShieldCheck, Play, Pause, Zap, ListChecks, Info } from 'lucide-react';
+import { Check, Hourglass, Megaphone, ShieldCheck, Play, Pause } from 'lucide-react';
 import { humanize } from '../utils/format';
 
 // Action status: is a cloud action running for this node right now, or held,
@@ -67,7 +67,7 @@ function Ring({ met, total, color }) {
 }
 
 function Condition({ c }) {
-  const pct = Math.round(Math.max(0, Math.min(1, c.progress ?? (c.met ? 1 : 0))) * 100);
+  const pct = Math.floor(Math.max(0, Math.min(1, c.progress ?? (c.met ? 1 : 0))) * 100); // floor: 100% only when met
   const bar = c.met ? 'bg-emerald-500' : pct > 0 ? 'bg-amber-500' : 'bg-slate-300';
   return (
     <div className="px-2.5 py-1.5 rounded-2xl bg-white/55 border border-white/90 min-w-0">
@@ -83,15 +83,14 @@ function Condition({ c }) {
       </div>
       <div className="mt-0.5 flex items-center justify-between gap-1 text-[10.5px] text-slate-500 min-w-0">
         <span className="truncate" title={c.detail}>{c.detail}</span>
-        {c.instant && c.met
-          ? <span className="shrink-0 inline-flex items-center gap-0.5 text-emerald-600 font-semibold"><Zap size={9} />Instant</span>
-          : <span className="shrink-0 font-mono">{pct}%</span>}
+        <span className="shrink-0 font-mono">{pct}%</span>
       </div>
     </div>
   );
 }
 
-export default function ActionPropertiesCard({ reading }) {
+export default function ActionPropertiesCard({ reading: latest, offline = false }) {
+  const reading = offline ? null : latest; // an old reading says nothing about now
   const plan = reading?.action_plan || null;
   const gate = plan?.gate || null;
   const isRunning = !!reading?.relay_state;
@@ -104,17 +103,22 @@ export default function ActionPropertiesCard({ reading }) {
   const now = useNow(status === 'running');
   const since = parseTs(gate?.running_since);
   const conditions = gate?.conditions || [];
-  const blockers = conditions.filter((c) => !c.met);
 
   const title = status === 'running' ? plan?.title || 'Action running'
-    : status === 'held' ? `${hasAction ? plan.title : 'Action'} held`
+    : status === 'held' ? hasAction ? plan.title : 'Identifying source'
       : status === 'standby' ? 'No action needed' : 'Waiting for the first reading';
   const subtitle = status === 'running'
     ? (since ? `Running for ${duration((now - since.getTime()) / 1000)}` : 'Dispatched by the cloud')
-      + (plan?.duration_min != null ? ` · review every ${plan.duration_min} min` : '')
-    : status === 'held' ? (blockers.length ? `Waiting on: ${blockers.map((b) => b.label.toLowerCase()).join(', ')}` : reading?.action_reason)
-      : status === 'standby' ? 'Air quality is within limits. The cloud keeps checking every reading.'
-        : 'Conditions appear as soon as this node reports.';
+    : status === 'held' ? 'Runs when all conditions are met'
+      : status === 'standby' ? 'Air quality is within limits' : '';
+
+  if (offline) {
+    return (
+      <div className="tech-card h-full">
+        <div className="px-4 pt-3.5"><span className="tech-card-title"><span className="tech-card-title-dot" />Action status</span></div>
+      </div>
+    );
+  }
 
   return (
     <div className="tech-card h-full flex flex-col">
@@ -149,23 +153,19 @@ export default function ActionPropertiesCard({ reading }) {
                 <span className={`tech-badge shrink-0 ${PRIORITY_STYLE[plan.priority] || 'tech-badge-muted'}`}>{humanize(plan.priority)}</span>
               )}
             </div>
-            <div className="text-[11.5px] text-slate-500 mt-0.5 line-clamp-2">{subtitle}</div>
+            {subtitle && <div className="text-[11.5px] text-slate-500 mt-0.5 truncate" title={reading?.action_reason || undefined}>{subtitle}</div>}
           </div>
           {gate && <Ring met={gate.met} total={gate.total} color={S.ring} />}
         </div>
 
         {/* Conditions to run the action, each with its fill level */}
-        <div className="flex items-center justify-between px-1 -mb-1">
-          <span className="text-[11px] font-semibold text-slate-600 inline-flex items-center gap-1"><ListChecks size={12} /> Conditions to run</span>
-          <span className="text-[10.5px] text-slate-400">all must be met</span>
-        </div>
         {conditions.length ? (
           <div className="grid grid-cols-2 gap-2">
             {conditions.map((c) => <Condition key={c.key} c={c} />)}
           </div>
         ) : (
           <div className="px-3 py-3 rounded-2xl bg-white/45 border border-white/90 text-[12px] text-slate-500">
-            {reading ? 'This reading came from before the condition check was added. The next reading will show it.' : 'No reading yet.'}
+            {reading ? 'Conditions appear with the next reading.' : 'No reading yet.'}
           </div>
         )}
 
@@ -186,13 +186,6 @@ export default function ActionPropertiesCard({ reading }) {
                 <span>{plan.public_advisory}</span>
               </div>
             )}
-          </div>
-        )}
-        {/* Otherwise: the cloud's own reason for this reading */}
-        {status !== 'running' && reading?.action_reason && (
-          <div className="mt-auto flex gap-2 px-3 py-2 rounded-2xl bg-white/45 border border-white/90 text-[11.5px] text-slate-600">
-            <Info size={12} className="shrink-0 mt-0.5 text-slate-400" />
-            <span className="line-clamp-3"><span className="font-semibold text-slate-700">Cloud check: </span>{reading.action_reason}</span>
           </div>
         )}
       </div>

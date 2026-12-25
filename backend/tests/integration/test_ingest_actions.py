@@ -69,8 +69,7 @@ def test_physical_node_is_validated_not_bypassed(client):
 def test_dispatch_and_stand_down(client):
     t0 = datetime(2026, 12, 5, 6, 0, 0)
     results = []
-    # Heavy, coarse dust-like readings for 6 min, then clean air. The physical
-    # node has no continuous-time wait, so it may dispatch on the first reading.
+    # Heavy, coarse dust-like readings for 6 min, then clean air.
     for i in range(13):
         results.append(client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=30 * i), 420.0, 90.0)).json())
     on = [r for r in results if r["relay_action"] == "ON"]
@@ -96,47 +95,75 @@ def _cond(gate, key):
     return next(c for c in gate["conditions"] if c["key"] == key)
 
 
-def test_gate_reports_conditions_and_physical_time_always_met(client):
-    t0 = datetime(2026, 12, 5, 6, 0, 0)
-    client.post("/api/v1/readings", json=payload(t0, 20.0, 8.0, mq2=90, mq7=60, mq135=80))
-    gate = _latest_gate(client, 30)
-    assert gate["status"] == "standby" and gate["total"] == 6
-    assert not _cond(gate, "aqi")["met"]
-    dur = _cond(gate, "duration")
-    assert dur["met"] and dur["instant"], "continuous time is always met on the physical node"
-
-    client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=5), 420.0, 90.0))
-    gate = _latest_gate(client, 30)
-    assert _cond(gate, "aqi")["met"]
-    assert gate["status"] in {"running", "held"}
-    if gate["status"] == "running":
-        assert gate["running_since"] and gate["met"] == gate["total"]
-    else:
-        assert gate["met"] < gate["total"]
+DUST = {"label": "construction_dust", "confidence": 0.9}
+BURN = {"label": "waste_burning", "confidence": 0.9}
+UNKNOWN = {"label": "unknown", "confidence": 0.2}
 
 
-def test_regular_node_waits_for_continuous_pollution_time(client, monkeypatch):
+def _add_node(client, **kw):
     import asyncio
-    from app.database import get_db as _gd
-    # A plain simulated node (not physical, not judge) with low trust waits.
-    monkeypatch.setattr(readings, "calculate_sensor_trust", lambda *a, **k: 0.2)
 
     async def _add():
-        gen = client.app.dependency_overrides[_gd]()
+        gen = client.app.dependency_overrides[get_db]()
         s = await gen.__anext__()
-        s.add(Node(id=7, name="Street node (simulated)", zone="Residential", location_lat=0, location_lon=0,
-                   description="Simulated", control_mode="AUTONOMOUS", pm10_threshold=100.0,
-                   calib_a=0.33, calib_b=0.17, is_active=True))
+        s.add(Node(**{**dict(location_lat=0, location_lon=0, control_mode="AUTONOMOUS", pm10_threshold=100.0,
+                             calib_a=0.33, calib_b=0.17, is_active=True), **kw}))
         await s.commit()
         await gen.aclose()
     asyncio.run(_add())
 
+
+def _run(client, monkeypatch, steps, node_id=30):
+    """Post (seconds, classifier result) steps of heavy pollution; return each response."""
     t0 = datetime(2026, 12, 5, 6, 0, 0)
-    client.post("/api/v1/readings", json=payload(t0, 420.0, 90.0, node_id=7))
-    dur = _cond(_latest_gate(client, 7), "duration")
-    assert not dur["instant"] and not dur["met"] and dur["target"] == readings.PERSISTENCE_SEC
-    client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=150), 420.0, 90.0, node_id=7))
-    dur = _cond(_latest_gate(client, 7), "duration")
-    assert 0.4 < dur["progress"] < 0.6
-    client.post("/api/v1/readings", json=payload(t0 + timedelta(seconds=310), 420.0, 90.0, node_id=7))
-    assert _cond(_latest_gate(client, 7), "duration")["met"]
+    out = []
+    for sec, clf in steps:
+        monkeypatch.setattr(readings, "classify", lambda _c=clf, **k: dict(_c))
+        out.append(client.post("/api/v1/readings",
+                               json=payload(t0 + timedelta(seconds=sec), 420.0, 90.0, node_id=node_id)).json())
+    return out
+
+
+@pytest.mark.parametrize("node", [
+    dict(id=30),
+    dict(id=40, name="Judge demo node", zone="Judge", description="Simulated"),
+    dict(id=7, name="Street node (simulated)", zone="Residential", description="Simulated"),
+])
+def test_every_node_waits_5_min_of_the_same_source(client, monkeypatch, node):
+    if node["id"] != 30:
+        _add_node(client, **node)
+    out = _run(client, monkeypatch, [(s, DUST) for s in range(0, 300, 60)] + [(299, DUST)], node["id"])
+    assert not any(r["relay_state"] for r in out)
+    gate = _latest_gate(client, node["id"])
+    assert gate["status"] == "held" and gate["met"] == 5 and not _cond(gate, "duration")["met"]
+
+    out = _run(client, monkeypatch, [(300, DUST)], node["id"])
+    assert out[0]["relay_action"] == "ON"
+    gate = _latest_gate(client, node["id"])
+    assert gate["status"] == "running" and gate["met"] == gate["total"] == 6
+
+
+@pytest.mark.parametrize("breaker", [BURN, UNKNOWN])
+def test_another_or_unknown_source_restarts_the_wait(client, monkeypatch, breaker):
+    out = _run(client, monkeypatch, [(0, DUST), (120, DUST), (240, breaker), (245, DUST), (400, DUST), (540, DUST)])
+    assert not any(r["relay_state"] for r in out)
+    assert _run(client, monkeypatch, [(545, DUST)])[0]["relay_state"]
+
+
+def test_silence_restarts_the_wait(client, monkeypatch):
+    # 200 s without a packet is an offline node, not continuous detection.
+    out = _run(client, monkeypatch, [(0, DUST), (150, DUST), (350, DUST)])
+    assert not out[-1]["relay_state"]
+    assert _cond(_latest_gate(client, 30), "duration")["value"] == 0
+
+
+def test_source_change_stands_a_running_action_down(client, monkeypatch):
+    out = _run(client, monkeypatch, [(0, DUST), (150, DUST), (300, DUST), (305, BURN)])
+    assert out[2]["relay_action"] == "ON" and out[3]["relay_action"] == "OFF"
+
+
+def test_clean_air_is_standby_and_does_not_count(client):
+    client.post("/api/v1/readings", json=payload(datetime(2026, 12, 5, 6, 0, 0), 20.0, 8.0, mq2=90, mq7=60, mq135=80))
+    gate = _latest_gate(client, 30)
+    assert gate["status"] == "standby" and gate["total"] == 6
+    assert not _cond(gate, "aqi")["met"] and not _cond(gate, "duration")["met"]

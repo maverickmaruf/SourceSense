@@ -113,6 +113,19 @@ async def test_status_endpoint_and_declared_upload_mode(client):
     assert node["upload_mode"] == "continuous"
 
 
+async def test_mq7_does_not_count_against_completeness(client):
+    now = datetime.now(timezone.utc)
+    await client.post("/api/v1/readings", json=packet(now, MQ7=0.0))
+    row = next(n for n in (await client.get("/api/v1/nodes/status")).json()["nodes"] if n["node_id"] == 30)
+    assert row["complete_pct"] == 100.0 and row["missing_now"] == []
+    # Another dead gas channel still does, and the MQ-7 flag itself is kept.
+    await client.post("/api/v1/readings", json=packet(now + timedelta(seconds=5), MQ7=0.0, MQ2=0.0))
+    row = next(n for n in (await client.get("/api/v1/nodes/status")).json()["nodes"] if n["node_id"] == 30)
+    assert row["complete_pct"] == 50.0 and row["missing_now"] == ["mq2"]
+    flags = (await client.get("/api/v1/readings?node_id=30&limit=1")).json()[0]["quality_flags"]
+    assert "mq7" in flags
+
+
 async def test_bad_upload_mode_rejected(client):
     r = await client.post("/api/v1/readings", json=packet(datetime.now(timezone.utc), upload_mode="turbo"))
     assert r.status_code == 422
