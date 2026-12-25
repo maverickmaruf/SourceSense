@@ -435,14 +435,6 @@ export default function Dashboard() {
                       </div>
                     );
                   })()}
-                  <div className="mt-auto p-2.5 rounded-xl bg-slate-50/70 backdrop-blur-md border border-slate-200/80 font-mono text-[10.5px] text-slate-600 space-y-1">
-                    <div className="flex justify-between">
-                      <span>Gas sensor array:</span>
-                      <span className="text-emerald-700 font-bold">
-                        {isPhysicalNode || currentReading?.mq4 == null ? '3-channel ESP32 (MQ-2/7/135)' : '7-channel legacy'}
-                      </span>
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <div className="flex-1 flex items-center justify-center text-center text-slate-400 text-xs">
