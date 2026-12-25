@@ -28,9 +28,11 @@ from app.services.aqi_calculator import calculate_aqi
 from app.services.classifier import classify, get_node_bundle
 from app.services import gas_baseline
 from app.routers.label_sessions import get_active_session_id
+from app.routers.external_apis import remember_action
 from app.services.action_dispatch import dispatch_action
 from app import node_catalog as cat
 from app.services import webhooks
+from app.services.reading_serialize import iso_utc
 from app.services import alert_dispatcher
 
 from app.services.trust import calculate_sensor_trust
@@ -481,6 +483,9 @@ async def ingest_reading(
                         running_since=ctx.get("running_since"), aqi=aqi_result["aqi"])
     event_plan = opt_plan if relay_state else (prev_plan or opt_plan)
     ctx["active_plan"] = opt_plan if relay_state else None
+    # A stand-down is about the source its action was for, not the newest vote.
+    event_source = clf_result["label"] if relay_state else ctx.get("active_source") or clf_result["label"]
+    ctx["active_source"] = clf_result["label"] if relay_state else None
 
     # ── Ground-truth label session (open recording on this node, if any) ───────
     label_session_id = await get_active_session_id(db, node.id)
@@ -559,32 +564,32 @@ async def ingest_reading(
             zone=node.zone,
             dispatch=relay_action,
             plan=event_plan,
-            source=clf_result["label"],
+            source=event_source,
             aqi=aqi_result["aqi"],
             reason=safe_decision.get("reason", ""),
         )
 
         # Per-class webhook from the Settings page (sent in the background)
-        await webhooks.schedule(
-            db, clf_result["label"],
-            webhooks.build_payload(
-                event="action_dispatched" if relay_action == "ON" else "action_stood_down",
-                node=node,
-                reading={
-                    "timestamp": payload.Timestamp.isoformat() + "Z",
-                    "pm2_5": correction["pm2_5_corrected"], "pm10": correction["pm10_corrected"],
-                    "pm2_5_raw": payload.PM2_5, "pm10_raw": payload.PM10,
-                    "temperature_c": payload.Temperature_C, "humidity_percent": payload.Humidity_Percent,
-                    "mq2": payload.MQ2, "mq7": payload.MQ7, "mq135": payload.MQ135,
-                    "forecast_aqi_30m": forecast_aqi["forecast_aqi_30m"],
-                    "sensor_trust_pct": round(trust_score * 100.0, 1),
-                },
-                plan=event_plan, source=clf_result["label"],
-                confidence=clf_result["confidence"], aqi=aqi_result["aqi"],
-                aqi_category=aqi_result["aqi_category"],
-            ),
-            dispatch_entry,
+        action_payload = webhooks.build_payload(
+            event="action_dispatched" if relay_action == "ON" else "action_stood_down",
+            node=node,
+            reading={
+                "timestamp": iso_utc(payload.Timestamp),
+                "pm2_5": correction["pm2_5_corrected"], "pm10": correction["pm10_corrected"],
+                "pm2_5_raw": payload.PM2_5, "pm10_raw": payload.PM10,
+                "temperature_c": payload.Temperature_C, "humidity_percent": payload.Humidity_Percent,
+                "mq2": payload.MQ2, "mq7": payload.MQ7, "mq135": payload.MQ135,
+                "forecast_aqi_30m": forecast_aqi["forecast_aqi_30m"],
+                "sensor_trust_pct": round(trust_score * 100.0, 1),
+            },
+            plan=event_plan, source=event_source,
+            confidence=clf_result["confidence"] if event_source == clf_result["label"] else None,
+            aqi=aqi_result["aqi"], aqi_category=aqi_result["aqi_category"],
+            measured_at=payload.Timestamp, trend=(opt_plan.get("situation") or {}).get("trend"),
+            simulated=not _is_physical_node(node),
         )
+        remember_action(node.id, action_payload, dispatch_entry)
+        await webhooks.schedule(db, event_source, action_payload, dispatch_entry)
 
         # Dispatch alerts
         dispatch_results = alert_dispatcher.dispatch(

@@ -43,6 +43,7 @@ def client(tmp_path):
     event_manager.events.clear()
     for log in external_apis.external_data.values():
         log.clear()
+    external_apis.latest_action.clear()
 
     app = FastAPI()
     app.include_router(readings.router)
@@ -200,3 +201,34 @@ def test_clean_air_is_standby_and_does_not_count(client):
     gate = _latest_gate(client, 30)
     assert gate["status"] == "standby" and gate["total"] == 7
     assert not _cond(gate, "aqi")["met"] and not _cond(gate, "duration")["met"]
+
+
+def test_action_data_says_where_when_source_and_intensity(client, monkeypatch):
+    from app.services import webhooks
+    sent = []
+
+    async def fake_schedule(db, source, payload, entry=None):
+        sent.append((source, payload))
+        return False
+
+    monkeypatch.setattr(webhooks, "schedule", fake_schedule)
+    latest = lambda: client.get("/api/v1/external/latest/30").json()  # noqa: E731
+    _run(client, monkeypatch, [(0, DUST), (150, DUST)])
+    assert latest()["payload"] is None    # nothing is shown before an action runs
+
+    _run(client, monkeypatch, [(300, DUST)])
+    kept = latest()
+    p = kept["payload"]
+    assert p == sent[-1][1] and kept["delivery"] == "logged_only" and kept["ended_at"] is None
+    assert p["where"]["radius_m"] == 50 and (p["where"]["lat"], p["where"]["lon"]) == (0, 0)
+    assert p["when"] == {"utc": "2026-12-05T06:05:00Z", "local": "2026-12-05 12:05:00", "timezone": "Asia/Dhaka"}
+    assert p["pollution_class"] == "construction_dust" and p["classifier_confidence"] == 0.9
+    assert p["intensity"]["aqi"] == p["aqi"] >= 101 and p["intensity"]["pm10_ug_m3"] > 0
+    assert p["action"]["teams"] and p["node"]["simulated"] is False
+
+    # The stand-down goes to the endpoint of the source the action was for.
+    _run(client, monkeypatch, [(305, BURN)])
+    source, off = sent[-1]
+    assert source == off["pollution_class"] == "construction_dust" and off["event"] == "action_stood_down"
+    assert off["classifier_confidence"] is None
+    assert latest()["ended_at"] == "2026-12-05T06:05:05Z" and latest()["payload"] == p
