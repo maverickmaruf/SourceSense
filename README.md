@@ -265,7 +265,11 @@ curl -X POST http://localhost:8000/api/v1/classifier/retrain \
                    skips this wait); a different or unknown source, AQI
                    ≤ 100 or going offline (10 s of silence; 3 min for a
                    bandwidth-saver node) restarts the timer. An action
-                   runs only when all conditions are met
+                   runs only when all conditions are met.
+                   Dashboard wording: AQI ≤ 100 always shows the class
+                   "Moderate / clean" and "Monitoring" (the stored label stays
+                   the model's); above 100, "Analysing" under 80% confidence,
+                   else "Monitoring" with the conditions it waits for
 5. Plan action   : cloud playbook (services/ai/actions.py) picks an action per
                    source class and situation (AQI severity, PM10 trend,
                    time of day, humidity); no action while AQI ≤ 100

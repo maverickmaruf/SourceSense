@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ActionScene3D from './ActionScene3D';
 import { Sparkles } from 'lucide-react';
+import { actionState, waitingFor } from '../utils/format';
 
 // What the cloud asks for, per source class. Edge nodes have no actuator; the
 // scene is an illustration of the dispatched response, not a live device.
@@ -13,13 +14,15 @@ const ACTIONS = {
   regional_haze: { title: 'Public health advisory', who: 'City-wide haze, no local source at this node' },
 };
 
-const TONES = {
-  ok: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'All clear' },
-  held: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Held' },
-  on: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Running' },
+const STATES = {
+  running: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Running' },
+  clean: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'Monitoring', title: 'Monitoring', subtitle: 'Moderate / clean air' },
+  monitoring: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Monitoring', title: 'Monitoring' },
+  analysing: { dot: 'bg-violet-500', badge: 'tech-badge-cyber', label: 'Analysing', title: 'Analysing', subtitle: 'Identifying the pollution source' },
+  waiting: { dot: 'bg-slate-400', badge: 'tech-badge-muted', label: 'Waiting', title: 'Waiting', subtitle: 'No AQI reading yet' },
 };
 
-export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, offline = false }) {
+export default function ActionWindow({ reading, offline = false }) {
   const [preview, setPreview] = useState(0); // seconds left in the preview animation
   const timer = useRef(null);
   useEffect(() => () => clearInterval(timer.current), []);
@@ -35,27 +38,17 @@ export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, of
     }, 1000);
   };
 
-  const isOn = !!isRelayOn || preview > 0;
-  const label = isGoodAqi && !preview ? 'clean' : classifierLabel;
+  const classifierLabel = reading?.classifier_label;
   const action = ACTIONS[classifierLabel];
-
-  let state = 'ok';
-  let title = 'Monitoring';
-  let subtitle = 'Air quality is within limits';
-  if (isOn && action) {
-    state = 'on';
-    title = action.title;
-    subtitle = action.who;
-  } else if (!isGoodAqi && action) {
-    state = 'held';
-    title = `${action.title} on hold`;
-    subtitle = 'Waiting for all conditions';
-  } else if (!isGoodAqi && !isOn) {
-    state = 'held';
-    title = 'Identifying source';
-    subtitle = 'No action until the source is known';
-  }
-  const tone = TONES[state];
+  const live = actionState(reading);
+  const isOn = live === 'running' || preview > 0;
+  const state = isOn && action ? 'running' : live;
+  const S = STATES[state];
+  const title = state === 'running' ? action?.title || 'Action running' : S.title;
+  const subtitle = state === 'running' ? action?.who || 'Dispatched by the cloud'
+    : state === 'monitoring' ? waitingFor(reading) : S.subtitle;
+  // The scene shows a source only once it is certain enough to name.
+  const label = isOn || state === 'monitoring' ? classifierLabel : state === 'clean' ? 'clean' : 'unknown';
 
   // No live data: nothing to show or preview (OfflineGuard marks the card).
   if (offline) {
@@ -80,15 +73,15 @@ export default function ActionWindow({ classifierLabel, isRelayOn, isGoodAqi, of
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
-              {state === 'on' && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-70" />}
-              <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${tone.dot}`} />
+              {state === 'running' && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-70" />}
+              <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${S.dot}`} />
             </span>
             <span key={title} className="text-[14px] font-semibold text-slate-900 truncate ss-swap">{title}</span>
           </div>
-          <p key={subtitle} className="text-[12px] text-slate-500 m-0 mt-0.5 truncate ss-swap">{subtitle}</p>
+          <p key={subtitle} className="text-[12px] text-slate-500 m-0 mt-0.5 line-clamp-2 ss-swap" title={subtitle}>{subtitle}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className={`tech-badge ${tone.badge}`}>{preview > 0 ? `Preview ${preview}s` : tone.label}</span>
+          <span className={`tech-badge ${S.badge}`}>{preview > 0 ? `Preview ${preview}s` : S.label}</span>
           <button
             onClick={startPreview}
             disabled={preview > 0}

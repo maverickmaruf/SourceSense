@@ -24,7 +24,7 @@ import LiveReadingsCard from '../components/LiveReadingsCard';
 import LabelSessionPanel from '../components/LabelSessionPanel';
 import KpiTile from '../components/ui/KpiTile';
 import PageHeader from '../components/ui/PageHeader';
-import { humanize, sourceLabel } from '../utils/format';
+import { humanize, isCleanAqi, readingSource, sourceLabel } from '../utils/format';
 import AQIBadge from '../components/AQIBadge';
 import TimelineChart from '../components/TimelineChart';
 import DataQualityPanel from '../components/DataQualityPanel';
@@ -344,9 +344,7 @@ export default function Dashboard() {
             {/* 3D Action Window */}
             <div className="h-[310px] shrink-0">
               <ActionWindow
-                classifierLabel={currentReading?.classifier_label}
-                isRelayOn={currentReading?.relay_state}
-                isGoodAqi={(currentReading?.aqi || 0) <= 100}
+                reading={currentReading}
                 offline={nodeOffline}
               />
             </div>
@@ -393,10 +391,11 @@ export default function Dashboard() {
             <div className="tech-card-body flex-1 min-h-0 flex flex-col">
               {currentReading?.classifier_label ? (
                 <div className="flex-1 flex flex-col">
-                  <div className="text-[10px] font-mono text-slate-500 uppercase">Most likely source</div>
+                  <div className="text-[10px] font-mono text-slate-500 uppercase">{isCleanAqi(currentReading.aqi) ? 'Class at AQI 100 or below' : 'Most likely source'}</div>
                   <div className="text-lg font-extrabold text-violet-700 tracking-tight mt-0.5 font-sans">
-                    {sourceLabel(currentReading.classifier_label)}
+                    {readingSource(currentReading)}
                   </div>
+                  {!isCleanAqi(currentReading.aqi) && (
                   <div className="mt-3">
                     <div className="flex justify-between text-xs font-mono mb-1">
                       <span className="text-slate-500">Model confidence</span>
@@ -411,6 +410,7 @@ export default function Dashboard() {
                       />
                     </div>
                   </div>
+                  )}
                   {/* The two signals the classifier weighs, shown as measured */}
                   {(() => {
                     const pm25 = currentReading.pm2_5_raw, pm10 = currentReading.pm10_raw;

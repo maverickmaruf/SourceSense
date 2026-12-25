@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { sourceLabel } from '../utils/format';
+import { readingSource } from '../utils/format';
 import { ShieldAlert, AlertTriangle, Zap, BarChart2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import QualityFlagBadge from './QualityFlagBadge';
@@ -196,7 +196,7 @@ export default function DataQualityPanel({ readings = [] }) {
                       {r.humidity_percent != null ? `${r.humidity_percent}%` : '—'}
                     </td>
                     <td><QualityFlagBadge flags={countedFlags(r)} compact /></td>
-                    <td style={{ fontSize: '0.72rem', fontWeight: 500 }}>{sourceLabel(r.classifier_label)}</td>
+                    <td style={{ fontSize: '0.72rem', fontWeight: 500 }}>{readingSource(r)}</td>
                     <td className="font-mono font-semibold">{r.aqi ?? '—'}</td>
                   </tr>
                 ))}

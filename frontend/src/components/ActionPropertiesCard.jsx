@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Check, Hourglass, Megaphone, ShieldCheck, Play, Pause } from 'lucide-react';
-import { humanize } from '../utils/format';
+import { Check, Hourglass, Megaphone, ShieldCheck, Play, Search } from 'lucide-react';
+import { actionState, humanize, waitingFor } from '../utils/format';
 
 // Action status: is a cloud action running for this node right now, or held,
 // and how far each condition for running it is filled. The conditions and their
@@ -11,8 +11,9 @@ import { humanize } from '../utils/format';
 
 const STATUS = {
   running: { label: 'Running', badge: 'tech-badge-critical', dot: 'bg-rose-500', icon: Play, ring: '#f43f5e' },
-  held: { label: 'Held', badge: 'tech-badge-warning', dot: 'bg-amber-500', icon: Pause, ring: '#f59e0b' },
-  standby: { label: 'Standby', badge: 'tech-badge-clean', dot: 'bg-emerald-500', icon: ShieldCheck, ring: '#10b981' },
+  monitoring: { label: 'Monitoring', badge: 'tech-badge-warning', dot: 'bg-amber-500', icon: Hourglass, ring: '#f59e0b' },
+  analysing: { label: 'Analysing', badge: 'tech-badge-cyber', dot: 'bg-violet-500', icon: Search, ring: '#8b5cf6' },
+  clean: { label: 'Monitoring', badge: 'tech-badge-clean', dot: 'bg-emerald-500', icon: ShieldCheck, ring: '#10b981' },
   waiting: { label: 'Waiting', badge: 'tech-badge-muted', dot: 'bg-slate-400', icon: Hourglass, ring: '#94a3b8' },
 };
 
@@ -93,24 +94,22 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
   const reading = offline ? null : latest; // an old reading says nothing about now
   const plan = reading?.action_plan || null;
   const gate = plan?.gate || null;
-  const isRunning = !!reading?.relay_state;
-  const status = !reading ? 'waiting'
-    : gate?.status || (isRunning ? 'running' : (reading?.aqi || 0) > 100 ? 'held' : 'standby');
+  const status = actionState(reading);
   const S = STATUS[status] || STATUS.waiting;
   const StatusIcon = S.icon;
   const steps = plan?.steps || [];
-  const hasAction = plan?.action && plan.action !== 'NONE';
   const now = useNow(status === 'running');
   const since = parseTs(gate?.running_since);
   const conditions = gate?.conditions || [];
 
   const title = status === 'running' ? plan?.title || 'Action running'
-    : status === 'held' ? hasAction ? plan.title : 'Identifying source'
-      : status === 'standby' ? 'No action needed' : 'Waiting for the first reading';
+    : status === 'clean' || status === 'monitoring' ? 'Monitoring'
+      : status === 'analysing' ? 'Analysing' : 'Waiting for a reading';
   const subtitle = status === 'running'
     ? (since ? `Running for ${duration((now - since.getTime()) / 1000)}` : 'Dispatched by the cloud')
-    : status === 'held' ? 'Runs when all conditions are met'
-      : status === 'standby' ? 'Air quality is within limits' : '';
+    : status === 'clean' ? 'Moderate / clean air, no action needed'
+      : status === 'monitoring' ? waitingFor(reading)
+        : status === 'analysing' ? 'Identifying the pollution source' : '';
 
   if (offline) {
     return (
@@ -141,8 +140,9 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
         <div key={status + title} className="ss-swap flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/55 border border-white/90">
           <div className={`w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center border ${
             status === 'running' ? 'bg-rose-50 text-rose-600 border-rose-200/80'
-              : status === 'held' ? 'bg-amber-50 text-amber-600 border-amber-200/80'
-                : status === 'standby' ? 'bg-emerald-50 text-emerald-600 border-emerald-200/80'
+              : status === 'monitoring' ? 'bg-amber-50 text-amber-600 border-amber-200/80'
+                : status === 'analysing' ? 'bg-violet-50 text-violet-600 border-violet-200/80'
+                : status === 'clean' ? 'bg-emerald-50 text-emerald-600 border-emerald-200/80'
                   : 'bg-white/80 text-slate-400 border-white'}`}>
             <StatusIcon size={18} />
           </div>
@@ -153,7 +153,7 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
                 <span className={`tech-badge shrink-0 ${PRIORITY_STYLE[plan.priority] || 'tech-badge-muted'}`}>{humanize(plan.priority)}</span>
               )}
             </div>
-            {subtitle && <div className="text-[11.5px] text-slate-500 mt-0.5 truncate" title={reading?.action_reason || undefined}>{subtitle}</div>}
+            {subtitle && <div className="text-[11.5px] text-slate-500 mt-0.5 line-clamp-2" title={reading?.action_reason || undefined}>{subtitle}</div>}
           </div>
           {gate && <Ring met={gate.met} total={gate.total} color={S.ring} />}
         </div>

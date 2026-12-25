@@ -437,7 +437,7 @@ function Monitoring({ unclear }) {
       <SensorNode position={[0, 0, 0.2]} led={unclear ? '#f59e0b' : '#10b981'} />
       <Label position={[0.22, 1.05, 0.2]} kind="node" align="right">SourceSense sensor measuring</Label>
       <Label position={[0, 0.25, 1.15]} kind={unclear ? 'waiting' : 'action'}>
-        {unclear ? 'Identifying source: operator reviews first' : 'Air within limits: nothing to do'}
+        {unclear ? 'Analysing the source' : 'Air within limits: nothing to do'}
       </Label>
     </group>
   );
