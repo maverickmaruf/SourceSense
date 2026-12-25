@@ -91,14 +91,11 @@ def _suggested_intensity(plan: dict, source: str, confidence, aqi, level, trend)
 
 
 def _send_to(plan: dict) -> list[dict]:
-    """Everyone this action is meant for: the billboard, then each team with its tasks."""
-    targets = []
-    if plan.get("billboard"):
-        targets.append({"target": "Digital billboard", "message": plan["billboard"]["message"]})
+    """Everyone this action is meant for: each team with its tasks."""
     tasks: dict[str, list] = {}
     for step in plan.get("steps") or []:
         tasks.setdefault(step["responder"], []).append(step["task"])
-    return targets + [{"target": team, "message": " ".join(t)} for team, t in tasks.items()]
+    return [{"target": team, "message": " ".join(t)} for team, t in tasks.items()]
 
 
 def build_payload(*, event: str, node, reading: dict, plan: dict, source: str,
@@ -142,7 +139,6 @@ def build_payload(*, event: str, node, reading: dict, plan: dict, source: str,
         },
         "suggested_intensity": _suggested_intensity(plan, source, confidence, aqi, aqi_category, trend),
         "send_to": _send_to(plan),
-        "billboard": plan.get("billboard"),
         "reading": reading,
         "action": {
             "code": plan.get("action"),

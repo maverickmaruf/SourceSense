@@ -229,8 +229,7 @@ def test_action_data_says_where_when_source_and_intensity(client, monkeypatch):
     assert p["suggested_intensity"]["level"].upper() == p["action"]["priority"]
     assert f"AQI {p['aqi']}" in p["suggested_intensity"]["reason"] and "90% confidence" in p["suggested_intensity"]["reason"]
     targets = [t["target"] for t in p["send_to"]]
-    assert targets == ["Digital billboard", *p["action"]["teams"]] and all(t["message"] for t in p["send_to"])
-    assert "Construction dust" in p["billboard"]["message"]
+    assert targets == p["action"]["teams"] and all(t["message"] for t in p["send_to"])
 
     # The stand-down goes to the endpoint of the source the action was for.
     _run(client, monkeypatch, [(305, BURN)])

@@ -240,18 +240,6 @@ PLAYBOOK = {
 HEALTH_CLASSES = ("humid_haze", "regional_haze")
 
 
-# One short line for a digital billboard: the source and what people should do.
-BILLBOARD_TEXT = {
-    "construction_dust": "Construction dust nearby. Wear a mask and keep windows closed.",
-    "vehicle_combustion": "Heavy traffic fumes. Use another route or wear a mask.",
-    "waste_burning": "Smoke from burning waste. Stay indoors and close windows.",
-    "industrial_emissions": "Factory emissions nearby. Limit time outdoors.",
-    "mixed_industrial": "Factory emissions nearby. Limit time outdoors.",
-    "humid_haze": "Haze in the air. Avoid long outdoor exercise.",
-    "regional_haze": "City-wide haze. Wear an N95 mask outdoors.",
-}
-
-
 def build_action_plan(
     classifier_label: str,
     situation: Situation,
@@ -264,7 +252,6 @@ def build_action_plan(
         "confidence": round(confidence_pct, 1),
         "steps": [],
         "public_advisory": None,
-        "billboard": None,
         "priority": None,
         "intensity": None,
         "duration_min": None,
@@ -314,7 +301,5 @@ def build_action_plan(
         "duration_min": review,
         "steps": steps,
         "public_advisory": advisory,
-        "billboard": {"headline": f"Air quality: {sit.severity} (AQI {int(sit.aqi)})",
-                      "message": BILLBOARD_TEXT[classifier_label]},
         "reason": reason[:256],
     }
