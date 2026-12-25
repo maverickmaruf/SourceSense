@@ -10,7 +10,7 @@ import { actionState, humanize, waitingFor } from '../utils/format';
 // dispatched by the cloud to the responsible people and agencies.
 
 const STATUS = {
-  running: { label: 'Running', badge: 'tech-badge-critical', dot: 'bg-rose-500', icon: Play, ring: '#f43f5e' },
+  running: { label: 'Take action', badge: 'tech-badge-critical', dot: 'bg-rose-500', icon: Play, ring: '#f43f5e' },
   monitoring: { label: 'Monitoring', badge: 'tech-badge-warning', dot: 'bg-amber-500', icon: Hourglass, ring: '#f59e0b' },
   analysing: { label: 'Analysing', badge: 'tech-badge-cyber', dot: 'bg-violet-500', icon: Search, ring: '#8b5cf6' },
   clean: { label: 'Monitoring', badge: 'tech-badge-clean', dot: 'bg-emerald-500', icon: ShieldCheck, ring: '#10b981' },
@@ -102,11 +102,11 @@ export default function ActionPropertiesCard({ reading: latest, offline = false 
   const since = parseTs(gate?.running_since);
   const conditions = gate?.conditions || [];
 
-  const title = status === 'running' ? plan?.title || 'Action running'
+  const title = status === 'running' ? 'Take action'
     : status === 'clean' || status === 'monitoring' ? 'Monitoring'
       : status === 'analysing' ? 'Analysing' : 'Waiting for a reading';
   const subtitle = status === 'running'
-    ? (since ? `Running for ${duration((now - since.getTime()) / 1000)}` : 'Dispatched by the cloud')
+    ? [plan?.title, since ? `running for ${duration((now - since.getTime()) / 1000)}` : 'dispatched by the cloud'].filter(Boolean).join(' · ')
     : status === 'clean' ? 'Class: Moderate Clean. No action needed'
       : status === 'monitoring' ? waitingFor(reading)
         : status === 'analysing' ? 'Identifying the pollution source' : '';

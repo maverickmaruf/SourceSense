@@ -15,7 +15,7 @@ const ACTIONS = {
 };
 
 const STATES = {
-  running: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Running' },
+  running: { dot: 'bg-rose-500', badge: 'tech-badge-critical', label: 'Take action' },
   clean: { dot: 'bg-emerald-500', badge: 'tech-badge-clean', label: 'Monitoring', title: 'Monitoring', subtitle: 'Class: Moderate Clean' },
   monitoring: { dot: 'bg-amber-500', badge: 'tech-badge-warning', label: 'Monitoring', title: 'Monitoring' },
   analysing: { dot: 'bg-violet-500', badge: 'tech-badge-cyber', label: 'Analysing', title: 'Analysing', subtitle: 'Identifying the pollution source' },
@@ -44,8 +44,9 @@ export default function ActionWindow({ reading, offline = false }) {
   const isOn = live === 'running' || preview > 0;
   const state = isOn && action ? 'running' : live;
   const S = STATES[state];
-  const title = state === 'running' ? action?.title || 'Action running' : S.title;
-  const subtitle = state === 'running' ? action?.who || 'Dispatched by the cloud'
+  const title = live === 'running' ? 'Take action' : state === 'running' ? action.title : S.title;
+  const subtitle = live === 'running' ? [action?.title, action?.who].filter(Boolean).join(' · ') || 'Dispatched by the cloud'
+    : state === 'running' ? action.who
     : state === 'monitoring' ? waitingFor(reading) : S.subtitle;
   // The scene shows a source only once it is certain enough to name.
   const label = isOn || state === 'monitoring' ? classifierLabel : state === 'clean' ? 'clean' : 'unknown';
