@@ -20,10 +20,14 @@ from urllib.parse import urlparse
 
 import httpx
 
+from app.config import settings
+from app.services.reading_serialize import _local_parts, iso_utc
+
 logger = logging.getLogger(__name__)
 
 WEBHOOKS_KEY = "action_webhooks"   # app_settings key: {class: {"enabled": bool, "url": str}}
 TIMEOUT_S = 6.0
+ACTION_RADIUS_M = 50   # area an action covers around its node: fixed, not measured
 
 # Classes that have a cloud action, with the action they trigger.
 WEBHOOK_CLASSES = {
@@ -38,6 +42,10 @@ WEBHOOK_CLASSES = {
 # Last delivery per class, for the Settings page: {class: {...}}
 last_delivery: dict[str, dict] = {}
 _tasks: set[asyncio.Task] = set()
+
+
+def _round1(v) -> Optional[float]:
+    return round(float(v), 1) if v is not None else None
 
 
 def valid_url(url: str) -> bool:
@@ -69,7 +77,14 @@ async def load_webhooks(db) -> dict:
 
 
 def build_payload(*, event: str, node, reading: dict, plan: dict, source: str,
-                  confidence: Optional[float], aqi, aqi_category: Optional[str]) -> dict:
+                  confidence: Optional[float], aqi, aqi_category: Optional[str],
+                  measured_at: Optional[datetime] = None, trend: Optional[str] = None,
+                  simulated: Optional[bool] = None) -> dict:
+    """The JSON sent to a class's endpoint: where, when, which source, how
+    intense, and what is asked of whom. Everything comes from the reading that
+    triggered it; radius_m is a fixed area around the node, not a measured plume."""
+    lat, lon = getattr(node, "location_lat", None), getattr(node, "location_lon", None)
+    local_date, local_time = _local_parts(measured_at)
     return {
         "source": "SourceSense",
         "event": event,                      # "action_dispatched" | "action_stood_down" | "test"
@@ -82,8 +97,23 @@ def build_payload(*, event: str, node, reading: dict, plan: dict, source: str,
             "id": getattr(node, "id", None),
             "name": getattr(node, "name", None),
             "zone": getattr(node, "zone", None),
-            "lat": getattr(node, "location_lat", None),
-            "lon": getattr(node, "location_lon", None),
+            "lat": lat,
+            "lon": lon,
+            "simulated": simulated,
+        },
+        "where": {
+            "lat": lat, "lon": lon, "radius_m": ACTION_RADIUS_M,
+            "radius_basis": "fixed area around the node, not a measured spread",
+        },
+        "when": {
+            "utc": iso_utc(measured_at),
+            "local": f"{local_date} {local_time}" if local_date else None,
+            "timezone": settings.local_timezone or "Asia/Dhaka",
+        },
+        "intensity": {
+            "aqi": aqi, "level": aqi_category,
+            "pm2_5_ug_m3": _round1(reading.get("pm2_5")), "pm10_ug_m3": _round1(reading.get("pm10")),
+            "trend": trend, "forecast_aqi_30m": reading.get("forecast_aqi_30m"),
         },
         "reading": reading,
         "action": {
@@ -91,6 +121,7 @@ def build_payload(*, event: str, node, reading: dict, plan: dict, source: str,
             "title": plan.get("title"),
             "priority": plan.get("priority"),
             "review_in_min": plan.get("duration_min"),
+            "teams": list(dict.fromkeys(s["responder"] for s in plan.get("steps") or [])),
             "steps": plan.get("steps") or [],
             "public_advisory": plan.get("public_advisory"),
             "reason": plan.get("reason"),

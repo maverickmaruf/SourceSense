@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { sourceLabel } from '../utils/format';
+import { readingSource } from '../utils/format';
 import { ShieldAlert, AlertTriangle, Zap, BarChart2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import QualityFlagBadge from './QualityFlagBadge';
@@ -39,6 +39,9 @@ function StatCard({ icon: Icon, label, value, color }) {
   );
 }
 
+// MQ-7 is left out of the completeness check, so its flag does not count here.
+const countedFlags = (r) => Object.fromEntries(Object.entries(r.quality_flags || {}).filter(([k]) => k !== 'mq7'));
+
 /**
  * DataQualityPanel – shows flag statistics and per-row quality details.
  */
@@ -48,7 +51,7 @@ export default function DataQualityPanel({ readings = [] }) {
     let failedRead = 0, belowDetection = 0, sensorGlitch = 0, loggingGap = 0, possibleWarmup = 0;
 
     const flaggedRows = readings.filter(r => {
-      const flags = r.quality_flags || {};
+      const flags = countedFlags(r);
       const hasMqFailed = Object.entries(flags).some(
         ([k, v]) => k.startsWith('mq') && v === 'failed_read'
       );
@@ -163,7 +166,7 @@ export default function DataQualityPanel({ readings = [] }) {
             </span>
           </div>
           <span className="text-xs text-slate-500 font-mono">
-            Audit sample: {readings.filter(r => Object.keys(r.quality_flags || {}).length > 0).length} records
+            Audit sample: {readings.filter(r => Object.keys(countedFlags(r)).length > 0).length} records
           </span>
         </div>
         <div style={{ overflowX: 'auto' }}>
@@ -180,7 +183,7 @@ export default function DataQualityPanel({ readings = [] }) {
             </thead>
             <tbody>
               {readings
-                .filter(r => Object.keys(r.quality_flags || {}).length > 0)
+                .filter(r => Object.keys(countedFlags(r)).length > 0)
                 .map(r => (
                   <tr key={r.id}>
                     <td style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
@@ -192,8 +195,8 @@ export default function DataQualityPanel({ readings = [] }) {
                     <td style={{ color: r.quality_flags?.humidity === 'sensor_glitch' ? '#8b5cf6' : 'var(--text-secondary)' }} className="font-mono">
                       {r.humidity_percent != null ? `${r.humidity_percent}%` : '—'}
                     </td>
-                    <td><QualityFlagBadge flags={r.quality_flags || {}} compact /></td>
-                    <td style={{ fontSize: '0.72rem', fontWeight: 500 }}>{sourceLabel(r.classifier_label)}</td>
+                    <td><QualityFlagBadge flags={countedFlags(r)} compact /></td>
+                    <td style={{ fontSize: '0.72rem', fontWeight: 500 }}>{readingSource(r)}</td>
                     <td className="font-mono font-semibold">{r.aqi ?? '—'}</td>
                   </tr>
                 ))}

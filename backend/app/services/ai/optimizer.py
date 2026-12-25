@@ -54,4 +54,6 @@ def optimize_intervention(
     )
     plan = build_action_plan(classifier_label, situation, confidence)
     plan["zone"] = zone
+    plan["source_confidence"] = round((classifier_confidence or 0.0) * 100.0, 1)
+    plan["sensor_trust"] = round(_normalise_trust(sensor_trust) * 100.0, 1)
     return plan

@@ -61,11 +61,11 @@ def test_status_never_without_packets():
     assert node_status([], NOW)["status"] == "never"
 
 
-def test_continuous_node_live_then_delayed_then_offline():
+def test_continuous_node_is_offline_after_10_seconds():
     assert node_status(_times(10, 15, 20), NOW)["status"] == "live"
-    st = node_status(_times(60, 65, 70), NOW)
-    assert st["status"] == "delayed" and st["mode"] == "continuous"
-    assert node_status(_times(400, 405, 410), NOW)["status"] == "offline"
+    st = node_status(_times(11, 16, 21), NOW)
+    assert st["status"] == "offline" and st["mode"] == "continuous"
+    assert node_status(_times(11), NOW, "continuous")["status"] == "offline"
 
 
 def test_saver_node_inferred_from_gaps_stays_live_between_heartbeats():
@@ -77,7 +77,8 @@ def test_declared_saver_mode_wins_over_short_alert_gaps():
     # Just left alert mode: 5 s gaps, but the next packet is a 2 min heartbeat.
     st = node_status(_times(90, 95, 100), NOW, "bandwidth_saver")
     assert st["mode"] == "bandwidth_saver" and st["status"] == "live"
-    assert node_status(_times(90, 95, 100), NOW)["status"] == "delayed"
+    assert node_status(_times(90, 95, 100), NOW)["status"] == "offline"
+    assert node_status(_times(181, 301), NOW, "bandwidth_saver")["status"] == "offline"
 
 
 def test_single_packet_gets_heartbeat_allowance():
@@ -109,8 +110,23 @@ async def test_status_endpoint_and_declared_upload_mode(client):
     assert rows[30]["status"] == "live" and rows[30]["mode"] == "continuous"
     assert rows[30]["packets_1h"] == 1 and rows[30]["complete_pct"] == 100.0
     assert rows[31]["status"] == "never"
+    light = {n["node_id"]: n for n in (await client.get("/api/v1/nodes/status?health=false")).json()["nodes"]}
+    assert light[30]["status"] == "live" and "complete_pct" not in light[30]
     node = (await client.get("/api/v1/nodes/30")).json()
     assert node["upload_mode"] == "continuous"
+
+
+async def test_mq7_does_not_count_against_completeness(client):
+    now = datetime.now(timezone.utc)
+    await client.post("/api/v1/readings", json=packet(now, MQ7=0.0))
+    row = next(n for n in (await client.get("/api/v1/nodes/status")).json()["nodes"] if n["node_id"] == 30)
+    assert row["complete_pct"] == 100.0 and row["missing_now"] == []
+    # Another dead gas channel still does, and the MQ-7 flag itself is kept.
+    await client.post("/api/v1/readings", json=packet(now + timedelta(seconds=5), MQ7=0.0, MQ2=0.0))
+    row = next(n for n in (await client.get("/api/v1/nodes/status")).json()["nodes"] if n["node_id"] == 30)
+    assert row["complete_pct"] == 50.0 and row["missing_now"] == ["mq2"]
+    flags = (await client.get("/api/v1/readings?node_id=30&limit=1")).json()[0]["quality_flags"]
+    assert "mq7" in flags
 
 
 async def test_bad_upload_mode_rejected(client):

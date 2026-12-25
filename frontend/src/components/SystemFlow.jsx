@@ -1,5 +1,6 @@
 import { Radio, ShieldCheck, Cpu, TrendingUp, Zap } from 'lucide-react';
 import { getAQIInfo } from '../utils/aqiColors';
+import { actionState, CLEAN_CLASS, waitingFor } from '../utils/format';
 
 // "How SourceSense works", told with the selected node's latest packet, so a
 // judge can follow one reading from the sensor to the cloud action in a few
@@ -11,14 +12,16 @@ const nice = (s) => (s ? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase
 const FLAG_TEXT = {
   pm: 'no PM data', humidity: 'humidity issue', temperature: 'no temperature',
   pm10: 'PM10 read failed', pm_dual: 'PM near zero', timestamp: 'logging gap',
-  mq2: 'MQ-2 zero', mq7: 'MQ-7 zero', mq135: 'MQ-135 zero',
+  mq2: 'MQ-2 zero', mq135: 'MQ-135 zero',
 };
 
 export default function SystemFlow({ reading, isPhysical, status }) {
   const r = reading;
   const offline = status && (status.status === 'offline' || status.status === 'never');
-  const flags = Object.keys(r?.quality_flags || {}).filter((k) => k !== 'gap_minutes');
+  const flags = Object.keys(r?.quality_flags || {}).filter((k) => k !== 'gap_minutes' && k !== 'mq7'); // MQ-7 does not count as missing data
   const unknown = !r?.classifier_label || r.classifier_label === 'unknown';
+  const state = actionState(r);
+  const clean = state === 'clean';
   const dispatched = !!r?.relay_state;
   const plan = r?.action_plan || {};
   const firstResponder = plan.steps?.[0]?.responder;
@@ -42,10 +45,10 @@ export default function SystemFlow({ reading, isPhysical, status }) {
     },
     {
       icon: Cpu, title: 'Classify',
-      value: unknown ? 'Identifying…' : nice(r.classifier_label),
-      unit: !unknown && r?.classifier_confidence != null ? `${fmt(r.classifier_confidence * 100)}%` : '',
-      caption: unknown ? 'Still matching the pattern; no action sent yet' : 'Which source: PM ratio + gas pattern',
-      tone: unknown ? 'slate' : 'violet',
+      value: clean ? CLEAN_CLASS : unknown ? 'Identifying…' : nice(r.classifier_label),
+      unit: !clean && !unknown && r?.classifier_confidence != null ? `${fmt(r.classifier_confidence * 100)}%` : '',
+      caption: clean ? 'AQI is 100 or below' : unknown ? 'Still matching the pattern; no action sent yet' : 'Which source: PM ratio + gas pattern',
+      tone: clean ? 'emerald' : unknown ? 'slate' : 'violet',
     },
     {
       icon: TrendingUp, title: 'Forecast',
@@ -56,9 +59,9 @@ export default function SystemFlow({ reading, isPhysical, status }) {
     },
     {
       icon: Zap, title: 'Act',
-      value: dispatched ? (plan.title || nice(r?.action_type) || 'Action sent') : 'No action',
-      caption: dispatched ? (firstResponder ? `Sent to ${firstResponder}` : 'Sent to the responsible team')
-        : aqiNow != null && aqiNow <= 100 ? 'Air within limits' : unknown ? 'Waiting while the source is identified' : 'Waiting for the reading to persist',
+      value: dispatched ? 'Taking action' : state === 'analysing' ? 'Analysing' : 'Monitoring',
+      caption: dispatched ? `${plan.title || nice(r?.action_type) || 'Action'}, sent to ${firstResponder || 'the responsible team'}`
+        : clean ? 'Air within limits' : state === 'monitoring' ? waitingFor(r) : 'Identifying the source first',
       tone: dispatched ? 'rose' : 'slate',
       active: dispatched,
     },

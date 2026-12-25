@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CircleDot, Download, KeyRound, Square, Tag, Trash2 } from 'lucide-react';
+import OfflineGuard from './OfflineGuard';
 import { api, getAdminKey, setAdminKey } from '../utils/api';
 
 const LABEL_TEXT = {
@@ -24,7 +25,7 @@ const fmtDuration = (s) => {
  * Every reading the node sends while a session is open is linked to its label
  * on the server; the readings themselves are never edited.
  */
-export default function LabelSessionPanel({ nodeId }) {
+export default function LabelSessionPanel({ nodeId, offline = false }) {
   const [labels, setLabels] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [form, setForm] = useState({ label: 'clean', location: '', distance_m: '', operator: '', notes: '' });
@@ -85,6 +86,8 @@ export default function LabelSessionPanel({ nodeId }) {
   const input = 'w-full rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs text-slate-800';
 
   return (
+    // An open recording can still be stopped while the node is offline
+    <OfflineGuard offline={offline && !active}>
     <div className="glass-card p-4 space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
@@ -195,5 +198,6 @@ export default function LabelSessionPanel({ nodeId }) {
         )}
       </div>
     </div>
+    </OfflineGuard>
   );
 }

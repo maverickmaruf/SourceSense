@@ -16,6 +16,7 @@ import AqiOutlookCard from '../components/AqiOutlookCard';
 import NodeStatusPill from '../components/NodeStatusPill';
 import NodePicker from '../components/NodePicker';
 import { useNodeStatus, agoLabel } from '../utils/useNodeStatus';
+import OfflineGuard from '../components/OfflineGuard';
 import NodeMap from '../components/NodeMap';
 import ActionWindow from '../components/ActionWindow';
 import ActionPropertiesCard from '../components/ActionPropertiesCard';
@@ -23,7 +24,7 @@ import LiveReadingsCard from '../components/LiveReadingsCard';
 import LabelSessionPanel from '../components/LabelSessionPanel';
 import KpiTile from '../components/ui/KpiTile';
 import PageHeader from '../components/ui/PageHeader';
-import { humanize, sourceLabel } from '../utils/format';
+import { humanize, isCleanAqi, readingSource, sourceLabel } from '../utils/format';
 import AQIBadge from '../components/AQIBadge';
 import TimelineChart from '../components/TimelineChart';
 import DataQualityPanel from '../components/DataQualityPanel';
@@ -31,6 +32,7 @@ import DeviceHealthMonitor from '../components/DeviceHealthMonitor';
 import EconomicAnalysis from '../components/EconomicAnalysis';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { api } from '../utils/api';
+import AdvisoryCard from '../components/AdvisoryCard';
 import RecordStrip from '../components/RecordStrip';
 import { isPhysicalNode as isPhysical, readingIntervalLabel } from '../utils/nodeKind';
 
@@ -47,7 +49,7 @@ export default function Dashboard() {
   const [readings, setReadings] = useState([]);
   const [_loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('quality');
-  const { byId: statusById, ageNow } = useNodeStatus();
+  const { byId: statusById, ageNow, loaded: statusLoaded, serverDown } = useNodeStatus();
 
   // Every live packet is merged as it arrives, so a burst (or a backlog the
   // device flushes after a Wi-Fi drop) never loses a reading on screen.
@@ -139,6 +141,10 @@ export default function Dashboard() {
   const livePhysical = useMemo(() => nodes.filter((n) => isPhysical(n) && statusById[n.id]?.status === 'live').length, [nodes, statusById]);
   const liveCount = useMemo(() => nodes.filter((n) => statusById[n.id]?.status === 'live').length, [nodes, statusById]);
   const selectedStatus = statusById[selectedNodeId];
+  // Cards about the selected node are disabled while it is offline; the map and
+  // network totals only when no node at all is reporting.
+  const nodeOffline = serverDown || selectedStatus?.status === 'offline' || selectedStatus?.status === 'never';
+  const networkOffline = serverDown || (statusLoaded && nodes.length > 0 && !nodes.some((n) => isReporting(n.id)));
 
   // Fast live polling fallback (every 3s) for the physical node so continuous 5s packets show immediately
   useEffect(() => {
@@ -225,41 +231,45 @@ export default function Dashboard() {
         />
 
         {/* Not live: say so instead of passing old values off as current */}
-        {selectedStatus && (selectedStatus.status === 'offline' || selectedStatus.status === 'never') && (
-          <div className="tech-card px-4 py-3 flex items-center gap-3 border-rose-200/80 bg-rose-50/60">
+        {nodeOffline && (
+          <div className="tech-card px-4 py-3 flex items-center gap-3 border-rose-200/80 bg-rose-50/60" role="status">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
             <div className="text-[13px] text-slate-700">
-              <strong className="text-slate-900">{selectedNode?.name}</strong>{' '}
-              {selectedStatus.status === 'never'
-                ? 'has not sent any data yet.'
-                : <>has sent nothing for {agoLabel(ageNow(selectedNodeId)).replace(' ago', '')}. The values below are its last reading{currentReading?.timestamp ? ` (${new Date(currentReading.timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })})` : ''}.</>}
-              {isPhysicalNode && ' Check that the board has power and Wi-Fi.'}
+              {serverDown ? <><strong className="text-slate-900">The server is not answering.</strong> Cards turn back on when it does.</> : <>
+                <strong className="text-slate-900">{selectedNode?.name}</strong>{' '}
+                {selectedStatus?.status === 'never'
+                  ? 'has not sent any data yet.'
+                  : <>is offline: nothing received for {agoLabel(ageNow(selectedNodeId)).replace(' ago', '')}. Dimmed values are its last reading{currentReading?.timestamp ? ` (${new Date(currentReading.timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })})` : ''}.</>}
+                {isPhysicalNode && ' Check that the board has power and Wi-Fi.'}
+              </>}
             </div>
           </div>
         )}
 
         {/* ── Fleet KPIs ── */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <OfflineGuard offline={networkOffline} className="grid grid-cols-2 md:grid-cols-5 gap-3">
           <KpiTile icon={Server} tone={livePhysical > 0 ? 'emerald' : 'rose'} value={livePhysical} unit={`of ${physicalCount} live`}
             label={`Physical node · ${liveCount - livePhysical} simulated live`} />
           <KpiTile icon={Activity} tone="amber" value={typeof fleetAvgAqi === 'number' ? fleetAvgAqi : '—'} unit="AQI"
             label="Network average AQI, live nodes (CPCB)" />
           <KpiTile icon={Zap} tone={activeRelaysCount > 0 ? 'rose' : 'slate'} pulse={activeRelaysCount > 0}
             value={activeRelaysCount} unit="dispatched" label="Active mitigations" />
-          <KpiTile icon={TrendingUp} tone="violet" value={intervalLabel}
+          <KpiTile icon={TrendingUp} tone="violet" value={nodeOffline ? '—' : intervalLabel}
             label={`Upload interval · ${selectedStatus?.mode === 'bandwidth_saver' ? 'bandwidth saver' : isPhysicalNode ? 'ESP32 node' : 'selected node'}`} />
           <KpiTile icon={ShieldCheck} tone="emerald" className="col-span-2 md:col-span-1"
             value={typeof fleetAvgTrust === 'number' ? fleetAvgTrust : '—'} unit={typeof fleetAvgTrust === 'number' ? '%' : ''}
             label="Average sensor trust" />
-        </div>
+        </OfflineGuard>
 
         {/* ── How it works, live: one reading from sensor to action ── */}
-        <SystemFlow reading={currentReading} isPhysical={isPhysicalNode} status={selectedStatus} />
+        <OfflineGuard offline={nodeOffline}>
+          <SystemFlow reading={currentReading} isPhysical={isPhysicalNode} status={selectedStatus} />
+        </OfflineGuard>
 
         {/* ── Primary Row: Geospatial Map + 3D Action Center ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left Column (7 cols): Map & Hotspot Drawer */}
-          <div className="lg:col-span-7 flex flex-col gap-3 min-h-0">
+          <OfflineGuard offline={networkOffline} className="lg:col-span-7 flex flex-col gap-3 min-h-0">
             <div className="tech-card overflow-hidden flex-1 flex flex-col min-h-0 bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
               <div className="tech-card-header">
                 <span className="tech-card-title">
@@ -328,32 +338,27 @@ export default function Dashboard() {
                 })}
               </div>
             </div>
-          </div>
+          </OfflineGuard>
 
           {/* Right Column (5 cols): Action Command Center */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
+          <OfflineGuard offline={nodeOffline} className="lg:col-span-5 flex flex-col gap-4">
             {/* 3D Action Window */}
             <div className="h-[310px] shrink-0">
               <ActionWindow
-                classifierLabel={currentReading?.classifier_label}
-                isRelayOn={currentReading?.relay_state}
-                confidence={currentReading?.classifier_confidence}
-                reason={currentReading?.action_reason}
-                isGoodAqi={(currentReading?.aqi || 0) <= 100}
-                aqi={currentReading?.aqi}
-                intensity={currentReading?.intensity || 75}
+                reading={currentReading}
+                offline={nodeOffline}
               />
             </div>
 
             {/* Action status (running / held + conditions): fixed height so the row never jumps */}
             <div className="h-[440px] shrink-0">
-              <ActionPropertiesCard reading={currentReading} />
+              <ActionPropertiesCard reading={currentReading} offline={nodeOffline} />
             </div>
-          </div>
+          </OfflineGuard>
         </div>
 
         {/* ── Secondary Row: 4-Card Intelligence & Vitals ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <OfflineGuard offline={nodeOffline} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: CPCB AQI Matrix */}
           <div className="tech-card flex flex-col md:h-[320px]">
             <div className="tech-card-header">
@@ -387,10 +392,11 @@ export default function Dashboard() {
             <div className="tech-card-body flex-1 min-h-0 flex flex-col">
               {currentReading?.classifier_label ? (
                 <div className="flex-1 flex flex-col">
-                  <div className="text-[10px] font-mono text-slate-500 uppercase">Most likely source</div>
+                  <div className="text-[10px] font-mono text-slate-500 uppercase">{isCleanAqi(currentReading.aqi) ? 'Class at AQI 100 or below' : 'Most likely source'}</div>
                   <div className="text-lg font-extrabold text-violet-700 tracking-tight mt-0.5 font-sans">
-                    {sourceLabel(currentReading.classifier_label)}
+                    {readingSource(currentReading)}
                   </div>
+                  {!isCleanAqi(currentReading.aqi) && (
                   <div className="mt-3">
                     <div className="flex justify-between text-xs font-mono mb-1">
                       <span className="text-slate-500">Model confidence</span>
@@ -405,6 +411,7 @@ export default function Dashboard() {
                       />
                     </div>
                   </div>
+                  )}
                   {/* The two signals the classifier weighs, shown as measured */}
                   {(() => {
                     const pm25 = currentReading.pm2_5_raw, pm10 = currentReading.pm10_raw;
@@ -513,9 +520,15 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-        </div>
+        </OfflineGuard>
 
-        {/* ── Live packet stream + stored record for the selected node ── */}
+        {/* ── Public advisory and responder steps ── */}
+        <OfflineGuard offline={nodeOffline}>
+          <AdvisoryCard reading={currentReading} offline={nodeOffline} />
+        </OfflineGuard>
+
+        {/* ── Live packet stream + stored record for the selected node ──
+            Downloads of stored readings stay available while the node is offline. */}
         <RecordStrip
           nodeId={selectedNodeId}
           nodeName={selectedNode?.name}
@@ -523,34 +536,36 @@ export default function Dashboard() {
           connected={wsConnected}
           packets={wsPackets}
           lastPacketAt={lastPacketAt}
+          offline={nodeOffline}
         />
 
         {/* ── Tertiary Row: Live Sensor Telemetry ── */}
-        <div className="w-full">
+        <OfflineGuard offline={nodeOffline} className="w-full">
           <LiveReadingsCard
             reading={currentReading}
             readings={readings}
             isPhysicalNode={isPhysicalNode}
             selectedNode={selectedNode}
           />
-        </div>
+        </OfflineGuard>
 
         {/* ── Quaternary Row: PM Timeseries Chart ── */}
-        <div className="w-full">
+        <OfflineGuard offline={nodeOffline} className="w-full">
           <TimelineChart
             readings={readings}
             pm10Threshold={selectedNode?.pm10_threshold || 50}
           />
-        </div>
+        </OfflineGuard>
 
         {/* ── Ground-truth recording for the source classifier (physical node only) ── */}
         {isPhysicalNode && selectedNodeId && (
           <div className="w-full">
-            <LabelSessionPanel nodeId={selectedNodeId} />
+            <LabelSessionPanel nodeId={selectedNodeId} offline={nodeOffline} />
           </div>
         )}
 
         {/* ── Deep Technical Console (Tabbed Frosted Glass Center) ── */}
+        <OfflineGuard offline={nodeOffline}>
         <div className="tech-card bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
           <div className="tech-card-header border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-1 bg-slate-100/70 backdrop-blur-md p-1 rounded-xl border border-slate-200/80">
@@ -671,6 +686,7 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+        </OfflineGuard>
       </main>
 
       {/* ── Clean Frosted Footer ── */}

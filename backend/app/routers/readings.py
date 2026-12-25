@@ -31,14 +31,16 @@ from app.routers.label_sessions import get_active_session_id
 from app.services.action_dispatch import dispatch_action
 from app import node_catalog as cat
 from app.services import webhooks
+from app.services.reading_serialize import iso_utc
 from app.services import alert_dispatcher
 
 from app.services.trust import calculate_sensor_trust
 from app.security import check_device_key_db
 from app.services.event_manager import event_manager
+from app.services.live_limits import offline_after_s
 from app.services.ai import generate_forecast, optimize_intervention, safety_gate
 from app.services.ai.actions import ACTION_MIN_AQI
-from app.services.ai.safety import MIN_CONFIDENCE
+from app.services.ai.safety import MIN_CONFIDENCE, MIN_SENSOR_TRUST
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/readings", tags=["readings"])
@@ -53,7 +55,8 @@ _node_context: dict[int, dict] = {}
 _SLOPE_WINDOW_MIN = 10.0
 _SLOPE_MIN_POINTS = 3
 
-# Continuous pollution time required before a dispatch on nodes that are not instant.
+# The same pollution source must be detected for this long without a break before
+# a node dispatches an action. Only the simulated judge demo node skips the wait.
 PERSISTENCE_SEC = 300
 
 _PHYSICAL_KEYWORDS = ("hardware", "esp32", "esp8266", "physical")
@@ -68,65 +71,68 @@ def _is_physical_node(node: Node) -> bool:
 
 
 def _is_demo_sim_node(node: Node) -> bool:
-    """Simulated showcase nodes (Judge View) that skip quality gates for instant demos."""
+    """Simulated showcase nodes (Judge View) that skip sensor validation ."""
     if _is_physical_node(node):
         return False
     return "Judge" in (node.name or "") or node.zone in ["Demo", "Judge"]
 
 
-def _action_gate(*, relay_state, running_since, aqi, clf, plan, control_mode,
-                 instant, physical, required_sec, elapsed_sec, trust=None) -> dict:
-    """Every condition the cloud checks before it runs an action, with how full
-    each one is. Shown on the dashboard's Action status card; the decision
-    itself is made in ingest_reading, this only reports it."""
+def _source_wait_sec(node: Node) -> int:
+    """How long the same source must last on this node before an action runs."""
+    return 0 if _is_demo_sim_node(node) and "Judge" in (node.name or "") else PERSISTENCE_SEC
+
+
+def _action_conditions(*, aqi, clf, plan, control_mode, required_sec, elapsed_sec, trust) -> list[dict]:
+    """The conditions for running an action, with how full each one is.
+    ingest_reading dispatches only when all of them are met, and the same list
+    is shown on the dashboard's Action status card."""
     label = clf.get("label") or "unknown"
     missing = clf.get("missing_inputs") or []
     has_action = plan.get("action") not in (None, "NONE")
     aqi_ok = aqi is not None and aqi >= ACTION_MIN_AQI
-    conf = float(plan.get("confidence") or 0.0)
-    # Combined confidence = classifier confidence x sensor trust (optimizer.py).
-    # Show both parts so a strong source match held by low sensor trust reads
-    # as exactly that, not as a mystery low number.
-    clf_pct = float(clf.get("confidence") or 0.0) * 100.0
-    if trust is not None and label != "unknown" and plan.get("confidence") is not None:
-        trust_pct = float(trust) * 100.0 if float(trust) <= 1.0 else float(trust)
-        conf_detail = f"Source {clf_pct:.0f}% × sensor trust {trust_pct:.0f}% = {conf:.0f}%"
-    elif label == "unknown":
-        conf_detail = f"{conf:.0f}% (source not identified yet)"
-    else:
-        conf_detail = f"{conf:.0f}% combined"
+    aqi_low = aqi is not None and not aqi_ok  # shown as "Moderate Clean", whatever the model votes
+    conf = float(clf.get("confidence") or 0.0) * 100.0
+    trust_pct = float(trust or 0.0) * 100.0
     mode = (control_mode or "AUTONOMOUS").upper()
 
-    if instant:
-        dur = {"met": True, "progress": 1.0, "instant": True,
-               "detail": ("Always met on the physical node" if physical else "Always met on the judge demo node")}
-    elif required_sec == 0:
-        dur = {"met": aqi_ok, "progress": 1.0 if aqi_ok else 0.0, "instant": True,
-               "detail": "Skipped: trusted sensor and confident source"}
-    else:
-        done = elapsed_sec if aqi_ok else 0.0
-        dur = {"met": aqi_ok and done >= required_sec, "progress": min(done / required_sec, 1.0),
-               "instant": False, "value": round(done), "target": required_sec,
-               "detail": f"{int(done // 60)}:{int(done % 60):02d} of {required_sec // 60}:00 above AQI {ACTION_MIN_AQI}"}
+    # elapsed_sec is 0 unless the AQI is at the action level with a known source
+    # (services/event_manager.py), so it only counts one unbroken source.
+    src_text = label.replace("_", " ") if label not in ("unknown", "clean") and not aqi_low else "the same source"
+    dur = {"met": elapsed_sec >= required_sec, "progress": min(elapsed_sec / max(required_sec, 1), 1.0),
+           "value": round(elapsed_sec), "target": required_sec,
+           "detail": f"{int(elapsed_sec // 60)}:{int(elapsed_sec % 60):02d} of {required_sec // 60}:00 of {src_text}"}
 
-    conditions = [
+    dur_label = f"Same source for {required_sec // 60} min"
+    if not required_sec:  # judge demo node
+        dur_label = "5 min wait skipped"
+        dur = {"met": True, "progress": 1.0, "detail": "Judge demo node only"}
+
+    return [
         {"key": "data", "label": "Sensor data complete", "met": not missing,
          "progress": 0.0 if missing else 1.0,
          "detail": f"No {' or '.join(missing)} in this sample" if missing else "All inputs present"},
         {"key": "aqi", "label": f"AQI at or above {ACTION_MIN_AQI}", "met": aqi_ok,
          "progress": min((aqi or 0) / ACTION_MIN_AQI, 1.0), "value": aqi, "target": ACTION_MIN_AQI,
          "detail": f"AQI {aqi if aqi is not None else '—'} of {ACTION_MIN_AQI}"},
-        {"key": "source", "label": "Pollution source identified", "met": label != "unknown" and (has_action or not aqi_ok),
-         "progress": 0.0 if label == "unknown" else 1.0,
-         "detail": "Identifying source" if label == "unknown" else label.replace("_", " ").capitalize()},
-        {"key": "duration", "label": "Continuous pollution time", **dur},
-        {"key": "confidence", "label": f"Confidence {int(MIN_CONFIDENCE)}% or more", "met": conf >= MIN_CONFIDENCE,
+        {"key": "source", "label": "Pollution source identified", "met": label != "unknown" and has_action and not aqi_low,
+         "progress": 0.0 if label == "unknown" or aqi_low else 1.0,
+         "detail": "Moderate Clean" if aqi_low else "Identifying source" if label == "unknown" else label.replace("_", " ").capitalize()},
+        {"key": "duration", "label": dur_label, **dur},
+        {"key": "confidence", "label": f"Confidence {MIN_CONFIDENCE:.0f}% or more", "met": conf >= MIN_CONFIDENCE,
          "progress": min(conf / MIN_CONFIDENCE, 1.0), "value": round(conf, 1), "target": MIN_CONFIDENCE,
-         "detail": conf_detail},
+         "detail": f"{conf:.1f}% " + ("(source not identified yet)" if label == "unknown" else "source match")},
+        {"key": "trust", "label": f"Sensor trust {MIN_SENSOR_TRUST:.0f}% or more", "met": trust_pct >= MIN_SENSOR_TRUST,
+         "progress": min(trust_pct / MIN_SENSOR_TRUST, 1.0), "value": round(trust_pct, 1), "target": MIN_SENSOR_TRUST,
+         "detail": f"{trust_pct:.1f}% trust"},
         {"key": "mode", "label": "Control mode allows dispatch", "met": mode in ("AUTONOMOUS", "SIMULATION"),
          "progress": 1.0 if mode in ("AUTONOMOUS", "SIMULATION") else 0.0,
          "detail": "Waiting for operator approval" if mode == "MANUAL" else mode.capitalize()},
     ]
+
+
+def _action_gate(*, conditions, relay_state, running_since, aqi) -> dict:
+    """Running / held / standby plus the conditions, as stored with the reading."""
+    aqi_ok = aqi is not None and aqi >= ACTION_MIN_AQI
     status = "running" if relay_state else ("held" if aqi_ok else "standby")
     return {
         "status": status,
@@ -317,7 +323,7 @@ async def ingest_reading(
     }
 
     # ── Validate ──────────────────────────────────────────────────────────────
-    # Simulated Judge View / Demo nodes bypass quality gates for an instant showcase.
+    # Simulated Judge View / Demo nodes bypass quality gates for the showcase.
     # Physical hardware never does: real sensor faults must not trigger actions.
     demo_sim = _is_demo_sim_node(node)
     if demo_sim:
@@ -391,30 +397,22 @@ async def ingest_reading(
     # ── Real Intelligence Layer ─────────────────────────────────────────────────
     trust_score = calculate_sensor_trust(node.id, payload.PM10, quality_flags, payload.Timestamp)
     
-    # Continuous pollution time before a dispatch. The physical node and the
-    # Judge demo node act at once (the condition is always met for them); other
-    # simulated nodes act at once only on trusted, confident readings, else
-    # after PERSISTENCE_SEC of pollution above the action level.
-    physical = _is_physical_node(node)
     if demo_sim:
         trust_score = 1.0
-    instant_node = demo_sim or physical
-    if instant_node or (trust_score >= 0.50 and clf_result["confidence"] >= 0.50):
-        persistence_delay = 0
-    else:
-        persistence_delay = PERSISTENCE_SEC
 
-    # "Pollution" here is the same level the playbook acts on: AQI >= 101.
+    # Same pollution source, without a break, at the level the playbook acts on
+    # (AQI >= 101). Every node waits except the judge demo node.
+    wait_sec = _source_wait_sec(node)
     event_state = event_manager.process_reading(
         node_id=node.id,
-        pm10=aqi_result["aqi"],
+        aqi=aqi_result["aqi"],
         threshold=ACTION_MIN_AQI,
         classifier_label=clf_result["label"],
-        trust_score=trust_score,
         timestamp=payload.Timestamp,
-        persistence_sec=persistence_delay
+        persistence_sec=wait_sec,
+        max_gap_sec=offline_after_s(node.upload_mode),
     )
-    
+
     # Short-term forecast from a smoothed per-minute slope of corrected PM10
     pm10_slope = _update_pm10_slope(ctx, correction["pm10_corrected"], payload.Timestamp)
     time_factor = 1.0
@@ -436,6 +434,13 @@ async def ingest_reading(
          pm2_5=correction["pm2_5_corrected"],
     )
 
+    conditions = _action_conditions(
+        aqi=aqi_result["aqi"], clf=clf_result, plan=opt_plan,
+        control_mode=node.control_mode, required_sec=wait_sec,
+        elapsed_sec=event_manager.elapsed_sec(node.id, payload.Timestamp),
+        trust=trust_score,
+    )
+
     # Safety / approval gate (evidence based)
     if clf_result.get("missing_inputs"):
         safe_decision = {"relay_action": "OFF", "reason": f"No {' or '.join(clf_result['missing_inputs'])} data in this sample. Check the sensor; no action until readings return."}
@@ -444,10 +449,14 @@ async def ingest_reading(
         safe_decision = {"relay_action": "OFF", "reason": f"{why} Operator review needed before any action."}
     elif opt_plan.get("action") == "NONE":
         safe_decision = {"relay_action": "OFF", "reason": opt_plan.get("reason")}
-    elif event_state not in ["CONFIRMED", "AUTHORIZED", "ACTIVE_MITIGATION"]:
-        safe_decision = {"relay_action": "OFF", "reason": f"Held: AQI must stay at {ACTION_MIN_AQI}+ for {persistence_delay // 60} min in a row before {opt_plan.get('title', 'the action')} runs."}
+    elif event_state != "CONFIRMED":
+        safe_decision = {"relay_action": "OFF", "reason": f"Held: {clf_result['label'].replace('_', ' ')} must be detected for {PERSISTENCE_SEC // 60} min without a break before {opt_plan.get('title', 'the action')} runs."}
     else:
         safe_decision = safety_gate(node.id, node.control_mode, opt_plan)
+    # Nothing is dispatched unless every condition on the card is met.
+    unmet = [c["label"] for c in conditions if not c["met"]]
+    if safe_decision["relay_action"] == "ON" and unmet:
+        safe_decision = {"relay_action": "OFF", "reason": f"Held: waiting on {', '.join(unmet)}."}
     if clf_result.get("input_notes") and clf_result["label"] != "unknown":
         # Say which sensor was left out, so the label is read with that in mind.
         safe_decision = {**safe_decision,
@@ -463,20 +472,19 @@ async def ingest_reading(
     else:
         relay_action = None
     ctx["prev_relay_state"] = relay_state
+    if action_changed:
+        ctx.pop("running_since", None)  # a new action starts its own clock
     if relay_state:
         ctx.setdefault("running_since", payload.Timestamp)
     else:
         ctx.pop("running_since", None)
-    gate = _action_gate(
-        relay_state=relay_state, running_since=ctx.get("running_since"),
-        aqi=aqi_result["aqi"], clf=clf_result, plan=opt_plan,
-        control_mode=node.control_mode, instant=instant_node, physical=physical,
-        required_sec=persistence_delay,
-        elapsed_sec=event_manager.elapsed_sec(node.id, payload.Timestamp),
-        trust=trust_score,
-    )
+    gate = _action_gate(conditions=conditions, relay_state=relay_state,
+                        running_since=ctx.get("running_since"), aqi=aqi_result["aqi"])
     event_plan = opt_plan if relay_state else (prev_plan or opt_plan)
     ctx["active_plan"] = opt_plan if relay_state else None
+    # A stand-down is about the source its action was for, not the newest vote.
+    event_source = clf_result["label"] if relay_state else ctx.get("active_source") or clf_result["label"]
+    ctx["active_source"] = clf_result["label"] if relay_state else None
 
     # ── Ground-truth label session (open recording on this node, if any) ───────
     label_session_id = await get_active_session_id(db, node.id)
@@ -555,32 +563,31 @@ async def ingest_reading(
             zone=node.zone,
             dispatch=relay_action,
             plan=event_plan,
-            source=clf_result["label"],
+            source=event_source,
             aqi=aqi_result["aqi"],
             reason=safe_decision.get("reason", ""),
         )
 
         # Per-class webhook from the Settings page (sent in the background)
-        await webhooks.schedule(
-            db, clf_result["label"],
-            webhooks.build_payload(
-                event="action_dispatched" if relay_action == "ON" else "action_stood_down",
-                node=node,
-                reading={
-                    "timestamp": payload.Timestamp.isoformat() + "Z",
-                    "pm2_5": correction["pm2_5_corrected"], "pm10": correction["pm10_corrected"],
-                    "pm2_5_raw": payload.PM2_5, "pm10_raw": payload.PM10,
-                    "temperature_c": payload.Temperature_C, "humidity_percent": payload.Humidity_Percent,
-                    "mq2": payload.MQ2, "mq7": payload.MQ7, "mq135": payload.MQ135,
-                    "forecast_aqi_30m": forecast_aqi["forecast_aqi_30m"],
-                    "sensor_trust_pct": round(trust_score * 100.0, 1),
-                },
-                plan=event_plan, source=clf_result["label"],
-                confidence=clf_result["confidence"], aqi=aqi_result["aqi"],
-                aqi_category=aqi_result["aqi_category"],
-            ),
-            dispatch_entry,
+        action_payload = webhooks.build_payload(
+            event="action_dispatched" if relay_action == "ON" else "action_stood_down",
+            node=node,
+            reading={
+                "timestamp": iso_utc(payload.Timestamp),
+                "pm2_5": correction["pm2_5_corrected"], "pm10": correction["pm10_corrected"],
+                "pm2_5_raw": payload.PM2_5, "pm10_raw": payload.PM10,
+                "temperature_c": payload.Temperature_C, "humidity_percent": payload.Humidity_Percent,
+                "mq2": payload.MQ2, "mq7": payload.MQ7, "mq135": payload.MQ135,
+                "forecast_aqi_30m": forecast_aqi["forecast_aqi_30m"],
+                "sensor_trust_pct": round(trust_score * 100.0, 1),
+            },
+            plan=event_plan, source=event_source,
+            confidence=clf_result["confidence"] if event_source == clf_result["label"] else None,
+            aqi=aqi_result["aqi"], aqi_category=aqi_result["aqi_category"],
+            measured_at=payload.Timestamp, trend=(opt_plan.get("situation") or {}).get("trend"),
+            simulated=not _is_physical_node(node),
         )
+        await webhooks.schedule(db, event_source, action_payload, dispatch_entry)
 
         # Dispatch alerts
         dispatch_results = alert_dispatcher.dispatch(

@@ -10,6 +10,7 @@ from app.models.node import Node
 from app.models.reading import Reading
 from app.schemas.node import NodeCreate, NodeUpdate, NodeOut
 from app.security import require_admin
+from app.services.live_limits import offline_after_s
 
 router = APIRouter(prefix="/api/v1/nodes", tags=["nodes"])
 
@@ -59,10 +60,10 @@ async def get_maintenance_dashboard(db: AsyncSession = Depends(get_db)):
 # "Live" is decided from when the server last RECEIVED a packet (created_at), not
 # from the device's own timestamp, so a node that stopped sending shows offline
 # even if its last packet carried a future or back-dated time.
-CONTINUOUS_LIVE_S = 30          # 5 s uploads: 6 missed packets = no longer live
-SAVER_LIVE_S = 180              # bandwidth saver: 2 min heartbeat + margin
 SAVER_MIN_GAP_S = 60            # median gap above this = bandwidth-saver mode
-DATA_FLAGS = ("pm", "pm10", "humidity", "temperature", "pm_dual", "mq2", "mq7", "mq135")
+# Flags that make a packet incomplete. MQ-7 is left out on purpose: its flag is
+# still stored with the reading, but it does not count against completeness.
+DATA_FLAGS = ("pm", "pm10", "humidity", "temperature", "pm_dual", "mq2", "mq135")
 
 
 def _as_utc(dt: Optional[datetime]) -> Optional[datetime]:
@@ -89,16 +90,11 @@ def node_status(received: list[datetime], now: datetime, declared_mode: Optional
         saver = declared_mode == "bandwidth_saver"
     # One packet so far: the mode is unknown, so allow a heartbeat's time.
     known = median_gap is not None or declared_mode is not None
-    limit = CONTINUOUS_LIVE_S if (known and not saver) else SAVER_LIVE_S
-    if age <= limit:
-        status = "live"
-    elif age <= SAVER_LIVE_S:
-        status = "delayed"   # a 5 s node has gone quiet; offline if it stays quiet
-    else:
-        status = "offline"
+    mode = "bandwidth_saver" if saver else ("continuous" if known else "unknown")
+    status = "live" if age <= offline_after_s(mode) else "offline"
     return {
         "status": status,
-        "mode": "bandwidth_saver" if saver else ("continuous" if known else "unknown"),
+        "mode": mode,
         "last_seen": times[0].isoformat(),
         "age_s": round(age, 1),
         "expected_interval_s": round(median_gap, 1) if median_gap is not None else None,
@@ -106,7 +102,10 @@ def node_status(received: list[datetime], now: datetime, declared_mode: Optional
 
 
 @router.get("/status")
-async def nodes_status(db: AsyncSession = Depends(get_db)):
+async def nodes_status(
+    health: bool = Query(True, description="Include last-hour data health; false is cheap enough to poll every 2 s"),
+    db: AsyncSession = Depends(get_db),
+):
     """Per node: live/offline, upload mode, last seen, and last-hour data health."""
     now = datetime.now(timezone.utc)
     hour_ago = now - timedelta(hours=1)
@@ -118,6 +117,9 @@ async def nodes_status(db: AsyncSession = Depends(get_db)):
             .order_by(desc(Reading.id)).limit(7)
         )).scalars().all()
         st = node_status(list(recent), now, node.upload_mode)
+        if not health:
+            out.append({"node_id": node.id, "name": node.name, **st})
+            continue
         rows = (await db.execute(
             select(Reading.quality_flags, Reading.sensor_trust_score, Reading.battery_level,
                    Reading.is_solar_charging, Reading.aqi)
