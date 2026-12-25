@@ -32,6 +32,28 @@ def record_dispatch(channel: str, payload: dict) -> dict:
     return payload
 
 
+# The last action data sent per node, for the dashboard: {node_id: {...}}.
+# In memory, like the log above: empty after a restart.
+latest_action: dict[int, dict] = {}
+
+
+def remember_action(node_id: int, payload: dict, entry: dict) -> None:
+    """Keep the data of an action, or mark the kept one as ended."""
+    if payload["event"] == "action_dispatched":
+        latest_action[node_id] = {"payload": payload, "entry": entry, "ended_at": None}
+    elif node_id in latest_action:
+        latest_action[node_id]["ended_at"] = payload["when"]["utc"]
+
+
+@router.get("/latest/{node_id}")
+async def get_latest_action(node_id: int):
+    """What was sent the last time an action ran for this node, and where it went."""
+    kept = latest_action.get(node_id)
+    if kept is None:
+        return {"payload": None, "delivery": None, "ended_at": None}
+    return {"payload": kept["payload"], "delivery": kept["entry"].get("delivery"), "ended_at": kept["ended_at"]}
+
+
 @router.get("/logs")
 async def get_external_logs():
     return external_data

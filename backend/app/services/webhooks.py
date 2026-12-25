@@ -76,6 +76,31 @@ async def load_webhooks(db) -> dict:
     return value if isinstance(value, dict) else {}
 
 
+def _suggested_intensity(plan: dict, source: str, confidence, aqi, level, trend) -> Optional[dict]:
+    """How strongly to act: the plan's priority (AQI band, one step up when the
+    30 min trend is rising, lower for haze) with the values it rests on."""
+    if not plan.get("priority"):
+        return None
+    why = [f"AQI {aqi} ({level})"]
+    if trend and trend != "unknown":
+        why.append({"stable": "steady"}.get(trend, trend))
+    why.append(source.replace("_", " ") + (f" at {confidence:.0%} confidence" if confidence is not None else ""))
+    if source in ("humid_haze", "regional_haze"):
+        why.append("no local source to act on")
+    return {"level": plan["priority"].capitalize(), "reason": ", ".join(why)}
+
+
+def _send_to(plan: dict) -> list[dict]:
+    """Everyone this action is meant for: the billboard, then each team with its tasks."""
+    targets = []
+    if plan.get("billboard"):
+        targets.append({"target": "Digital billboard", "message": plan["billboard"]["message"]})
+    tasks: dict[str, list] = {}
+    for step in plan.get("steps") or []:
+        tasks.setdefault(step["responder"], []).append(step["task"])
+    return targets + [{"target": team, "message": " ".join(t)} for team, t in tasks.items()]
+
+
 def build_payload(*, event: str, node, reading: dict, plan: dict, source: str,
                   confidence: Optional[float], aqi, aqi_category: Optional[str],
                   measured_at: Optional[datetime] = None, trend: Optional[str] = None,
@@ -115,6 +140,9 @@ def build_payload(*, event: str, node, reading: dict, plan: dict, source: str,
             "pm2_5_ug_m3": _round1(reading.get("pm2_5")), "pm10_ug_m3": _round1(reading.get("pm10")),
             "trend": trend, "forecast_aqi_30m": reading.get("forecast_aqi_30m"),
         },
+        "suggested_intensity": _suggested_intensity(plan, source, confidence, aqi, aqi_category, trend),
+        "send_to": _send_to(plan),
+        "billboard": plan.get("billboard"),
         "reading": reading,
         "action": {
             "code": plan.get("action"),

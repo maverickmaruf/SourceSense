@@ -43,6 +43,7 @@ def client(tmp_path):
     event_manager.events.clear()
     for log in external_apis.external_data.values():
         log.clear()
+    external_apis.latest_action.clear()
 
     app = FastAPI()
     app.include_router(readings.router)
@@ -223,9 +224,19 @@ def test_action_data_says_where_when_source_and_intensity(client, monkeypatch):
     assert p["intensity"]["aqi"] == p["aqi"] >= 101 and p["intensity"]["pm10_ug_m3"] > 0
     assert p["action"]["teams"] and p["node"]["simulated"] is False
 
+    kept = client.get("/api/v1/external/latest/30").json()
+    assert kept == {"payload": p, "delivery": "logged_only", "ended_at": None}
+    assert p["suggested_intensity"]["level"].upper() == p["action"]["priority"]
+    assert f"AQI {p['aqi']}" in p["suggested_intensity"]["reason"] and "90% confidence" in p["suggested_intensity"]["reason"]
+    targets = [t["target"] for t in p["send_to"]]
+    assert targets == ["Digital billboard", *p["action"]["teams"]] and all(t["message"] for t in p["send_to"])
+    assert "Construction dust" in p["billboard"]["message"]
+
     # The stand-down goes to the endpoint of the source the action was for.
     _run(client, monkeypatch, [(305, BURN)])
     source, off = sent[-1]
     assert source == off["pollution_class"] == "construction_dust" and off["event"] == "action_stood_down"
     assert off["classifier_confidence"] is None
     assert off["when"]["utc"] == "2026-12-05T06:05:05Z"
+    kept = client.get("/api/v1/external/latest/30").json()
+    assert kept["payload"] == p and kept["ended_at"] == "2026-12-05T06:05:05Z"

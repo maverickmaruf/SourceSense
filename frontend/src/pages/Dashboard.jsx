@@ -32,7 +32,8 @@ import DeviceHealthMonitor from '../components/DeviceHealthMonitor';
 import EconomicAnalysis from '../components/EconomicAnalysis';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { api } from '../utils/api';
-import AdvisoryCard from '../components/AdvisoryCard';
+import ActionDataCard from '../components/ActionDataCard';
+import BillboardAdvisory from '../components/BillboardAdvisory';
 import RecordStrip from '../components/RecordStrip';
 import { isPhysicalNode as isPhysical, readingIntervalLabel } from '../utils/nodeKind';
 
@@ -522,9 +523,10 @@ export default function Dashboard() {
           </div>
         </OfflineGuard>
 
-        {/* ── Public advisory and responder steps ── */}
-        <OfflineGuard offline={nodeOffline}>
-          <AdvisoryCard reading={currentReading} offline={nodeOffline} />
+        {/* ── Billboard message, then the full message of the action ── */}
+        <OfflineGuard offline={nodeOffline} className="flex flex-col gap-4">
+          <BillboardAdvisory reading={currentReading} offline={nodeOffline} />
+          <ActionDataCard nodeId={selectedNodeId} offline={nodeOffline} />
         </OfflineGuard>
 
         {/* ── Live packet stream + stored record for the selected node ──
